@@ -1,5 +1,5 @@
 // Offline support: app shell is cached; the page itself is fetched fresh when online.
-const V = 'mindmap-v4';
+const V = 'mindmap-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   if (u.hostname.endsWith('supabase.co')) return;
   if (u.origin === location.origin) {
     if (r.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html')) {
-      e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })
+      e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })
         .catch(() => caches.match(r).then(m => m || caches.match('index.html'))));
       return;
     }
