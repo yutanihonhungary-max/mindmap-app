@@ -117,7 +117,19 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .pebox{flex:none;display:grid;place-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--soft);min-height:220px;overflow:hidden}
 .pebox.chk{background:repeating-conic-gradient(light-dark(#e6e4dc,#303135) 0 25%,light-dark(#fff,#222326) 0 50%) 0 0/18px 18px}
 .pebox.chk canvas{box-shadow:none}
-.pebox canvas{touch-action:none;cursor:crosshair;border-radius:4px;box-shadow:0 2px 10px rgb(0 0 0/.15)}
+.pebox canvas{touch-action:none;cursor:crosshair;border-radius:4px}
+.pestack{position:relative;box-shadow:0 2px 10px rgb(0 0 0/.15);border-radius:4px}
+.pebox.chk .pestack{box-shadow:none}
+.pestack canvas{position:absolute;left:0;top:0}
+.card .petext{position:absolute;margin:0;padding:0 2px;width:auto;min-height:0;border:1.5px dashed rgb(224 69 123/.8);border-radius:4px;background:rgb(255 255 255/.12);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;font-weight:800;resize:none;overflow:hidden;white-space:pre;outline:none;min-height:0}
+.peopt{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.peopt[hidden],.perim[hidden]{display:none}
+.pecols{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pecol{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--c);cursor:pointer;padding:0;position:relative}
+.pecol[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+.pecus{background:conic-gradient(#e0457b,#f5c400,#3fa34d,#2f7fd8,#8a5cc9,#e0457b);overflow:hidden;display:inline-block}
+.pecus input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.perim{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
 .shp{display:grid;grid-template-columns:repeat(4,96px);gap:8px}
 .shp button{height:84px;border:1px solid var(--line);border-radius:14px;background:var(--panel);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:13px;color:var(--ink)}
 .shp button.on{border:2px solid var(--ink)}
@@ -1004,52 +1016,113 @@ function stickerCv(src){
 function fitCv(c,M){const k=Math.min(1,M/Math.max(c.width,c.height));if(k===1)return c;const o=mkCv(c.width*k,c.height*k);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return o}
 async function openPhotoEditor(n){
  const d=n.img&&IMGS[n.img];if(!d)return;closePops();
- const orig=d.o||{s:d.s,w:d.w,h:d.h};let work,cut=!!d.cut,tool='lasso',adj={b:100,c:100,s:100};const hs=[];
+ const orig=d.o||{s:d.s,w:d.w,h:d.h};let work,ink,cut=!!d.cut,tool='lasso',adj={b:100,c:100,s:100};const hs=[];
+ // drawing options (kept between edits)
+ const PO=window.__peOpt||(window.__peOpt={col:'#e0457b',pw:1,mw:1,ts:1,rim:true});
+ const COLS=['#e0457b','#f08a24','#f5c400','#3fa34d','#2f7fd8','#8a5cc9','#222222','#ffffff'];
  try{work=await cvFrom(d.e||d.s)}catch(e){toast('写真を開けませんでした');return}
+ ink=mkCv(work.width,work.height);
+ if(d.k){try{const k0=await cvFrom(d.k);ink.getContext('2d').drawImage(k0,0,0,ink.width,ink.height)}catch(e){}}
+ const W=()=>Math.max(work.width,work.height);
+ const penW=()=>W()*[.005,.01,.02][PO.pw],mkW=()=>W()*[.025,.045,.075][PO.mw],txS=()=>Math.max(12,W()*[.05,.08,.12][PO.ts]);
  modal(`<h3>写真を編集</h3>
- <div class="petools"><div class="seg" id="peTool"><button class="opt" data-t="lasso" aria-pressed="true">✂ フリーハンドで切り抜き</button><button class="opt" data-t="rect" aria-pressed="false">□ 四角で切り抜き</button></div>
-  <div class="seg"><button class="btn" id="peRot" title="90°回転">↻ 回転</button><button class="btn" id="peFlip" title="左右反転">⇋ 反転</button><button class="btn" id="peUndo" disabled>元に戻す</button><button class="btn" id="peReset">最初の写真に戻す</button></div></div>
- <div class="pebox" id="peBox"><canvas id="peCv" aria-label="編集中の写真"></canvas></div>
+ <div class="petools"><div class="seg" id="peTool"><button class="opt" data-t="lasso" aria-pressed="true">✂ フリーハンドで切り抜き</button><button class="opt" data-t="rect" aria-pressed="false">□ 四角で切り抜き</button><button class="opt" data-t="pen" aria-pressed="false">✏ ペン</button><button class="opt" data-t="mark" aria-pressed="false">🖍 マーカー</button><button class="opt" data-t="text" aria-pressed="false">A 文字</button></div>
+  <div class="seg"><button class="btn" id="peRot" title="90°回転">↻ 回転</button><button class="btn" id="peFlip" title="左右反転">⇋ 反転</button><button class="btn" id="peUndo" disabled>元に戻す</button><button class="btn" id="peClrInk" title="ペン・マーカー・文字だけを消す">書き込みを消す</button><button class="btn" id="peReset">最初の写真に戻す</button></div></div>
+ <div class="peopt" id="peOpt" hidden><div class="pecols" id="peCols">${COLS.map(c=>`<button class="pecol" data-c="${c}" style="--c:${c}" aria-label="色 ${c}" aria-pressed="${c===PO.col}"></button>`).join('')}<label class="pecol pecus" title="ほかの色"><input type="color" id="peCus" value="${PO.col}"></label></div>
+  <div class="seg" id="peW"></div><label class="perim" id="peRimL"><input type="checkbox" id="peRim" ${PO.rim?'checked':''}> 白いふち</label></div>
+ <div class="pebox" id="peBox"><div class="pestack" id="peStack"><canvas id="peCv" aria-label="編集中の写真"></canvas><canvas id="peInk" aria-label="書き込み"></canvas></div></div>
  <p class="note" id="peHint"></p>
  <div class="gsl"><label for="peB">明るさ <b id="peBv"></b></label><input type="range" id="peB" min="50" max="150" value="100"><label for="peC">コントラスト <b id="peCv2"></b></label><input type="range" id="peC" min="50" max="150" value="100"><label for="peS">あざやかさ <b id="peSv"></b></label><input type="range" id="peS" min="0" max="200" value="100"></div>
  <div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="peOk">適用</button></div>`,c=>{
   c.classList.add('wide');
-  const cv=c.querySelector('#peCv'),box=c.querySelector('#peBox'),hint=c.querySelector('#peHint');let k=1,pts=null,start=null;
-  const hints={lasso:'写真の上を指やマウスでなぞって囲むと、その形で切り抜きます(背景は透明になり、シールのような白いふちが付きます)',rect:'写真の上をドラッグして、残したい範囲を四角で選びます'};
+  const cv=c.querySelector('#peCv'),ov=c.querySelector('#peInk'),box=c.querySelector('#peBox'),stack=c.querySelector('#peStack'),hint=c.querySelector('#peHint');let k=1,pts=null,tbox=null;
+  const hints={lasso:'写真の上を指やマウスでなぞって囲むと、その形で切り抜きます(背景は透明になり、シールのような白いふちが付きます)',rect:'写真の上をドラッグして、残したい範囲を四角で選びます',
+   pen:'写真の上をなぞると線が引けます。色と太さは上で選べます',mark:'蛍光マーカーです。強調したいところをなぞると、半透明の太い線で塗れます',text:'文字を置きたい場所をクリック(タップ)して入力し、Enterで確定します。Shift+Enterで改行'};
+  const strokeTo=(x,P,kind)=>{x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=PO.col;
+   if(kind==='mark'){x.globalAlpha=.38;x.lineWidth=mkW();x.globalCompositeOperation='multiply'}else x.lineWidth=penW();
+   x.beginPath();x.moveTo(P[0].x,P[0].y);if(P.length===1)x.lineTo(P[0].x+.01,P[0].y);
+   for(let i=1;i<P.length-1;i++){const m={x:(P[i].x+P[i+1].x)/2,y:(P[i].y+P[i+1].y)/2};x.quadraticCurveTo(P[i].x,P[i].y,m.x,m.y)}
+   if(P.length>1)x.lineTo(P[P.length-1].x,P[P.length-1].y);x.stroke();x.restore()};
   const show=()=>{
    if(!cv.isConnected)return;
    const bw=Math.max(200,box.clientWidth-20),bh=Math.max(180,Math.min(innerHeight*.42,480));k=Math.min(bw/work.width,bh/work.height,2);
-   const dpr=devicePixelRatio||1;cv.width=Math.round(work.width*k*dpr);cv.height=Math.round(work.height*k*dpr);cv.style.width=work.width*k+'px';cv.style.height=work.height*k+'px';
+   const dpr=devicePixelRatio||1,sw=work.width*k+'px',sh=work.height*k+'px';
+   for(const el of [cv,ov]){el.width=Math.round(work.width*k*dpr);el.height=Math.round(work.height*k*dpr);el.style.width=sw;el.style.height=sh}
+   stack.style.width=sw;stack.style.height=sh;
    const x=cv.getContext('2d');x.setTransform(dpr*k,0,0,dpr*k,0,0);x.clearRect(0,0,work.width,work.height);x.drawImage(work,0,0);
-   if(pts&&pts.length>1){x.save();if(tool==='lasso'){x.beginPath();x.rect(0,0,work.width,work.height);x.moveTo(pts[0].x,pts[0].y);pts.forEach(q=>x.lineTo(q.x,q.y));x.closePath();x.fillStyle='rgba(0,0,0,.45)';x.fill('evenodd');
-     x.beginPath();x.moveTo(pts[0].x,pts[0].y);pts.forEach(q=>x.lineTo(q.x,q.y));x.closePath()}
-    else{const a=pts[0],b=pts[pts.length-1];x.beginPath();x.rect(0,0,work.width,work.height);x.rect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));x.fillStyle='rgba(0,0,0,.45)';x.fill('evenodd');x.beginPath();x.rect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y))}
-    x.lineWidth=2.5/k;x.strokeStyle='#fff';x.stroke();x.setLineDash([7/k,6/k]);x.strokeStyle='#e0457b';x.stroke();x.restore()}
+   const o=ov.getContext('2d');o.setTransform(dpr*k,0,0,dpr*k,0,0);o.clearRect(0,0,work.width,work.height);o.drawImage(ink,0,0);
+   if(pts&&(tool==='pen'||tool==='mark'))strokeTo(o,pts,tool);
+   else if(pts&&pts.length>1){o.save();if(tool==='lasso'){o.beginPath();o.rect(0,0,work.width,work.height);o.moveTo(pts[0].x,pts[0].y);pts.forEach(q=>o.lineTo(q.x,q.y));o.closePath();o.fillStyle='rgba(0,0,0,.45)';o.fill('evenodd');
+     o.beginPath();o.moveTo(pts[0].x,pts[0].y);pts.forEach(q=>o.lineTo(q.x,q.y));o.closePath()}
+    else{const a=pts[0],b=pts[pts.length-1];o.beginPath();o.rect(0,0,work.width,work.height);o.rect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y));o.fillStyle='rgba(0,0,0,.45)';o.fill('evenodd');o.beginPath();o.rect(Math.min(a.x,b.x),Math.min(a.y,b.y),Math.abs(b.x-a.x),Math.abs(b.y-a.y))}
+    o.lineWidth=2.5/k;o.strokeStyle='#fff';o.stroke();o.setLineDash([7/k,6/k]);o.strokeStyle='#e0457b';o.stroke();o.restore()}
    cv.style.filter=`brightness(${adj.b}%) contrast(${adj.c}%) saturate(${adj.s}%)`;
+   ov.style.cursor=tool==='text'?'text':'crosshair';
    box.classList.toggle('chk',cut);hint.textContent=hints[tool];c.querySelector('#peUndo').disabled=!hs.length;
    c.querySelector('#peBv').textContent=adj.b+'%';c.querySelector('#peCv2').textContent=adj.c+'%';c.querySelector('#peSv').textContent=adj.s+'%';
+   if(tbox)placeTbox();
   };
-  const commitOp=(nw,ncut)=>{hs.push({w:work,cut});if(hs.length>20)hs.shift();work=nw;cut=ncut;pts=null;show()};
-  const toImg=e=>{const r=cv.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width*work.width,0,work.width),y:clamp((e.clientY-r.top)/r.height*work.height,0,work.height)}};
-  cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);pts=[toImg(e)];show()});
-  cv.addEventListener('pointermove',e=>{if(!pts)return;const q=toImg(e),l=pts[pts.length-1];if(tool==='rect'){pts=[pts[0],q];show();return}if(Math.hypot(q.x-l.x,q.y-l.y)*k>2.5){pts.push(q);show()}});
+  const snap=()=>{hs.push({w:work,i:ink,cut});if(hs.length>25)hs.shift()};
+  const copyInk=()=>{const o=mkCv(ink.width,ink.height);o.getContext('2d').drawImage(ink,0,0);return o};
+  // geometric operations transform the photo and the drawing layer together
+  const both=(fn,ncut)=>{snap();work=fn(work);ink=fn(ink);cut=ncut;pts=null;show()};
+  const inkOp=f=>{snap();const o=copyInk();f(o.getContext('2d'));ink=o;show()};
+  const toImg=e=>{const r=ov.getBoundingClientRect();return{x:clamp((e.clientX-r.left)/r.width*work.width,0,work.width),y:clamp((e.clientY-r.top)/r.height*work.height,0,work.height)}};
+  // --- text tool: a live text box over the photo, burned into the drawing layer on Enter/blur
+  const placeTbox=()=>{const s=txS()*k;Object.assign(tbox.el.style,{left:tbox.x*k+'px',top:tbox.y*k-s*.62+'px',fontSize:s+'px',lineHeight:1.25,color:PO.col,
+   textShadow:PO.rim?(PO.col.toLowerCase()==='#ffffff'?'0 0 3px #000,0 0 3px #000':'0 0 3px #fff,0 0 3px #fff,0 0 2px #fff'):'none'});
+   tbox.el.style.height='auto';tbox.el.style.height=tbox.el.scrollHeight+'px';tbox.el.style.width='auto';tbox.el.style.width=Math.max(40,Math.min(tbox.el.scrollWidth+4,(work.width-tbox.x)*k))+'px'};
+  const endText=keep=>{if(!tbox)return;const t=tbox;tbox=null;const v=t.el.value.replace(/\s+$/,'');t.el.remove();
+   if(!keep||!v.trim())return;const s=txS();
+   inkOp(x=>{x.font=`800 ${s}px "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif`;x.textBaseline='middle';x.lineJoin='round';
+    v.split('\n').forEach((ln,i)=>{const y=t.y+i*s*1.25;if(PO.rim){x.lineWidth=s*.2;x.strokeStyle=PO.col.toLowerCase()==='#ffffff'?'#222':'#fff';x.strokeText(ln,t.x,y)}x.fillStyle=PO.col;x.fillText(ln,t.x,y)})})};
+  const startText=p=>{endText(true);const el=document.createElement('textarea');el.className='petext';el.rows=1;el.setAttribute('aria-label','写真に入れる文字');stack.appendChild(el);const s0=txS();tbox={el,x:Math.min(p.x,Math.max(0,work.width-s0)),y:clamp(p.y,s0*.65,Math.max(s0*.65,work.height-s0*.65))};placeTbox();
+   el.addEventListener('input',placeTbox);
+   el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();endText(true)}else if(e.key==='Escape'){e.preventDefault();endText(false)}});
+   el.addEventListener('blur',()=>setTimeout(()=>{if(tbox&&tbox.el===el&&document.activeElement!==el)endText(true)},150));
+   el.focus();setTimeout(()=>{if(tbox&&tbox.el===el)el.focus()},0)};
+  ov.addEventListener('pointerdown',e=>{e.preventDefault();if(tool==='text'){const p=toImg(e);if(tbox){endText(true);return}startText(p);return}
+   ov.setPointerCapture(e.pointerId);pts=[toImg(e)];show()});
+  ov.addEventListener('pointermove',e=>{if(!pts)return;const q=toImg(e),l=pts[pts.length-1];if(tool==='rect'){pts=[pts[0],q];show();return}if(Math.hypot(q.x-l.x,q.y-l.y)*k>(tool==='lasso'?2.5:1.5)){pts.push(q);show()}});
   const up=()=>{if(!pts)return;const P=pts;pts=null;
+   if(tool==='pen'||tool==='mark'){inkOp(x=>strokeTo(x,P,tool));return}
    if(tool==='lasso'){if(P.length<6){show();return}let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;P.forEach(q=>{x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)});
-    if((x1-x0)<8||(y1-y0)<8){show();return}const o=mkCv(x1-x0,y1-y0),x=o.getContext('2d');x.translate(-x0,-y0);x.beginPath();x.moveTo(P[0].x,P[0].y);P.forEach(q=>x.lineTo(q.x,q.y));x.closePath();x.clip();x.drawImage(work,0,0);commitOp(o,true);toast('切り抜きました(「元に戻す」で取り消せます)')}
-   else{const a=P[0],b=P[P.length-1],w=Math.abs(b.x-a.x),h=Math.abs(b.y-a.y);if(P.length<2||w<8||h<8){show();return}const o=mkCv(w,h);o.getContext('2d').drawImage(work,Math.min(a.x,b.x),Math.min(a.y,b.y),w,h,0,0,o.width,o.height);commitOp(o,cut)}};
-  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{pts=null;show()});
-  c.querySelector('#peTool').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tool=b.dataset.t;c.querySelectorAll('#peTool .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));show()});
-  c.querySelector('#peRot').onclick=()=>{const o=mkCv(work.height,work.width),x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(work,0,0);commitOp(o,cut)};
-  c.querySelector('#peFlip').onclick=()=>{const o=mkCv(work.width,work.height),x=o.getContext('2d');x.translate(o.width,0);x.scale(-1,1);x.drawImage(work,0,0);commitOp(o,cut)};
-  c.querySelector('#peUndo').onclick=()=>{const h=hs.pop();if(h){work=h.w;cut=h.cut;show()}};
-  c.querySelector('#peReset').onclick=async()=>{try{const o=await cvFrom(orig.s);commitOp(o,false);adj={b:100,c:100,s:100};['peB','peC','peS'].forEach(id=>c.querySelector('#'+id).value=100);show()}catch(e){}};
+    if((x1-x0)<8||(y1-y0)<8){show();return}
+    both(src=>{const o=mkCv(x1-x0,y1-y0),x=o.getContext('2d');x.translate(-x0,-y0);x.beginPath();x.moveTo(P[0].x,P[0].y);P.forEach(q=>x.lineTo(q.x,q.y));x.closePath();x.clip();x.drawImage(src,0,0);return o},true);toast('切り抜きました(「元に戻す」で取り消せます)')}
+   else{const a=P[0],b=P[P.length-1],w=Math.abs(b.x-a.x),h=Math.abs(b.y-a.y);if(P.length<2||w<8||h<8){show();return}
+    both(src=>{const o=mkCv(w,h);o.getContext('2d').drawImage(src,Math.min(a.x,b.x),Math.min(a.y,b.y),w,h,0,0,o.width,o.height);return o},cut)}};
+  ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',()=>{pts=null;show()});
+  // option bar (colour / width / text size / rim)
+  const optUI=()=>{const on=tool==='pen'||tool==='mark'||tool==='text';c.querySelector('#peOpt').hidden=!on;if(!on)return;
+   const lab=tool==='text'?['小','中','大']:['細','中','太'],key=tool==='pen'?'pw':tool==='mark'?'mw':'ts';
+   c.querySelector('#peW').innerHTML=`<span class="note">${tool==='text'?'大きさ':'太さ'}</span>`+lab.map((l,i)=>`<button class="opt" data-w="${i}" aria-pressed="${PO[key]===i}">${l}</button>`).join('');
+   c.querySelector('#peW').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;PO[key]=+b.dataset.w;optUI();if(tbox)placeTbox()};
+   c.querySelector('#peRimL').hidden=tool!=='text';
+   c.querySelectorAll('.pecol[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===PO.col));};
+  const setCol=v=>{PO.col=v;optUI();if(tbox){placeTbox();tbox.el.focus()}};
+  c.querySelector('#peCols').addEventListener('pointerdown',e=>{if(e.target.closest('[data-c]'))e.preventDefault()});
+  c.querySelector('#peCols').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)setCol(b.dataset.c)});
+  c.querySelector('#peCus').oninput=e=>setCol(e.target.value);
+  c.querySelector('#peRim').onchange=e=>{PO.rim=e.target.checked;if(tbox)placeTbox()};
+  c.querySelector('#peTool').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;endText(true);tool=b.dataset.t;c.querySelectorAll('#peTool .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));optUI();show()});
+  c.querySelector('#peRot').onclick=()=>{endText(true);both(src=>{const o=mkCv(src.height,src.width),x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);return o},cut)};
+  c.querySelector('#peFlip').onclick=()=>{endText(true);both(src=>{const o=mkCv(src.width,src.height),x=o.getContext('2d');x.translate(o.width,0);x.scale(-1,1);x.drawImage(src,0,0);return o},cut)};
+  c.querySelector('#peUndo').onclick=()=>{endText(false);const h=hs.pop();if(h){work=h.w;ink=h.i;cut=h.cut;show()}};
+  c.querySelector('#peClrInk').onclick=()=>{endText(false);snap();ink=mkCv(work.width,work.height);show()};
+  c.querySelector('#peReset').onclick=async()=>{endText(false);try{const o=await cvFrom(orig.s);snap();work=o;ink=mkCv(o.width,o.height);cut=false;adj={b:100,c:100,s:100};['peB','peC','peS'].forEach(id=>c.querySelector('#'+id).value=100);show()}catch(e){}};
   [['peB','b'],['peC','c'],['peS','s']].forEach(([id,key])=>{const el=c.querySelector('#'+id);el.value=adj[key];el.oninput=()=>{adj[key]=+el.value;show()}});
   c.querySelector('#peOk').onclick=()=>{
-   const base=fitCv(adjustCv(work,adj),720),fin=cut?stickerCv(base):base;
-   const ph={s:cut?fin.toDataURL('image/png'):fin.toDataURL('image/jpeg',.85),w:fin.width,h:fin.height,o:orig};if(cut){ph.cut=true;ph.e=base.toDataURL('image/png')}
+   endText(true);
+   const photo=adjustCv(work,adj),hasInk=inkUsed(),comp=mkCv(work.width,work.height),cx=comp.getContext('2d');cx.drawImage(photo,0,0);if(hasInk)cx.drawImage(ink,0,0);
+   const S=fitCv(comp,720),fin=cut?stickerCv(S):S;
+   const ph={s:cut?fin.toDataURL('image/png'):fin.toDataURL('image/jpeg',.85),w:fin.width,h:fin.height,o:orig};if(cut)ph.cut=true;
+   // keep the photo and the drawing apart so they stay editable next time
+   if(cut||hasInk){const P=fitCv(photo,720);ph.e=cut?P.toDataURL('image/png'):P.toDataURL('image/jpeg',.85)}
+   if(hasInk)ph.k=fitCv(ink,720).toDataURL('image/png');
    $('#modal').hidden=true;c.innerHTML='';push();n.img=storePhoto(ph);render();queueSave();toast('写真を更新しました');
   };
-  new ResizeObserver(()=>show()).observe(box);show();
+  const inkUsed=()=>{const d=ink.getContext('2d').getImageData(0,0,ink.width,ink.height).data;for(let i=3;i<d.length;i+=16)if(d[i])return true;return false};
+  new ResizeObserver(()=>show()).observe(box);optUI();show();
  });
 }
 function openPhoto(n,btn){
