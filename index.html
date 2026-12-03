@@ -226,7 +226,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
   <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off">
-  <div class="hint">ダブルクリックで編集 · Tab 子トピック · Enter 同じ階層 · Shift+クリックで複数選択 → Ctrl+G でグループ · ドラッグで付け替え · 枝先の ⊖ で折りたたみ(Ctrl+/) · ホイールで拡大縮小</div>
+  <div class="hint">ダブルクリックで編集 · Tab 子トピック · Enter 同じ階層 · Shift+クリックで複数選択 → Ctrl+G でグループ · ドラッグで付け替え · 枝先の ⊖ で折りたたみ(Ctrl+クリックで先の枝まで) · ホイールで拡大縮小</div>
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <div class="zoom">
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
@@ -753,8 +753,8 @@ function render(){
  visible().forEach(n=>{if(isG(n))return;if(isR(n))h+=`<ellipse data-id="${n.id}" cx="${n._ox}" cy="${n._oy}" rx="${n._rx}" ry="${n._ry}" fill="transparent"/>`;else{const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="transparent"/>`}});
  visible().forEach(n=>{if(n._ub&&n.url)h+=`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-url="1"><title>${esc(n.url)}</title><circle cx="${n._ub.x.toFixed(1)}" cy="${n._ub.y.toFixed(1)}" r="${Math.max(16,(isR(n)?34:n._lk)*.75).toFixed(1)}" fill="transparent"/></a>`});
  visible().forEach(n=>{if(isR(n)||!n.children.length||!n._P2||!n._ed)return;const c=n._c||'#888',x=n._P2.x+n._ed.x*18,y=n._P2.y+(isG(n)?0:n._ed.y*18);
-  if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開</title></circle>`;
-  else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
+  if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開(Ctrl+クリックでこの先もすべて展開)</title></circle>`;
+  else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ(Ctrl+クリックでこの先もすべて)</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
  world.innerHTML=h;if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
@@ -923,7 +923,7 @@ const ptrs=new Map();let rdrag=null,down=null,pinch=null,dragN=null,dropT=null,l
 const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(n===skip||isDesc(skip,n)))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
 svg.addEventListener('pointerdown',e=>{
  if(e.target.closest('a[data-url]')&&!linkFrom)return;
- const fdE=e.target.closest('[data-fold]');if(fdE&&!linkFrom&&!moveFrom&&!ptrs.size){closePops();if(editing)commit();const fn=index[fdE.dataset.fold];if(fn){e.preventDefault();toggleFold(fn)}return}
+ const fdE=e.target.closest('[data-fold]');if(fdE&&!linkFrom&&!moveFrom&&!ptrs.size){closePops();if(editing)commit();const fn=index[fdE.dataset.fold];if(fn){e.preventDefault();toggleFold(fn,e.ctrlKey||e.metaKey)}return}
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
@@ -961,6 +961,7 @@ function endPtr(e){
  if(dragN){const w=toWorld(e.clientX,e.clientY);dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
+svg.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fold]'))e.preventDefault()});
 svg.addEventListener('pointerleave',()=>{if(hovF&&hovF!==sel){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.remove('on')}hovF=null});
 svg.addEventListener('pointermove',e=>{
  if(moveFrom&&!ptrs.size){const w=toWorld(e.clientX,e.clientY),T=hitNode(w,null);let h='';if(T&&!moveFrom.includes(T.id)){const c=col(T);if(isR(T))h=`<ellipse cx="${T._ox}" cy="${T._oy}" rx="${T._rx+10}" ry="${T._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=T._lb;h=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3"/>`}}over.innerHTML=h;return}
@@ -1276,8 +1277,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
  if(mod&&e.key.toLowerCase()==='v'){clearTimeout(pasteT);pasteT=setTimeout(()=>pasteClip(),80);return}
  if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();makeGroup(msel.size?msel:[sel]);return}
- if(mod&&(e.key==='/'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n);return}
- if(mod&&e.shiftKey&&(e.key==='?'||e.key==='/')){e.preventDefault();return}
+ if(mod&&(e.key==='/'||e.key==='?'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n,e.shiftKey);return}
  if(e.key==='Escape'){closePops();if(moveFrom){stopMove();render();return}if(linkFrom){stopLink();render();return}if(msel.size||multi){msel.clear();setMulti(false);render();return}sel=null;selLink=null;render();return}
  if(selLink&&!sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delLink();return}
  if(msel.size>1&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMany();return}
@@ -1301,7 +1301,14 @@ function setFold(n,v,silent){
  const s0=index[sel];if(v&&s0&&s0!==n&&isDesc(n,s0))sel=n.id;msel.forEach(id=>{const m=index[id];if(v&&m&&isDesc(n,m))msel.delete(id)});
  render();queueSave();if(!silent)toast(v?`${descCount(n)}本の枝を折りたたみました`:'展開しました');
 }
-const toggleFold=n=>setFold(n,!n.collapsed);
+const toggleFold=(n,deep)=>deep?setFoldDeep(n,!n.collapsed):setFold(n,!n.collapsed);
+// Ctrl(⌘)+click: fold this branch and every branch inside it, so it opens again one level at a time; on a folded branch it opens everything inside
+function setFoldDeep(n,v){
+ if(!canFold(n))return;push();let k=0;walk(n,m=>{if(!isR(m)&&m.children.length&&!!m.collapsed!==v){m.collapsed=v;k++}});
+ if(!k){hist.pop();return}
+ const s0=index[sel];if(v&&s0&&s0!==n&&isDesc(n,s0))sel=n.id;if(v)msel.forEach(id=>{const m=index[id];if(m&&m!==n&&isDesc(n,m))msel.delete(id)});
+ render();queueSave();toast(v?'この先の枝もすべて折りたたみました':'この先の枝もすべて展開しました');
+}
 function foldAll(level,base){
  // level: 0 = expand everything, k = show k levels below the base (or the centres)
  push();let k=0;const B=base?[base]:[doc,...(doc.roots||[])];
@@ -1329,7 +1336,7 @@ function updateBar(){
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
  q('side').hidden=!isR(n._p);q('del').hidden=n===doc;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
- q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=(n.collapsed?'展開する':'折りたたむ')+' (Ctrl+/)';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
+ q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);
  if(G){q('photo').hidden=true}
  if(G){['sib','icon','hl','url','side'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';q('del').textContent='枠ごと削除'}else{q('edit').textContent='編集';q('del').textContent='削除'}$('#hlDot').style.background=n.hl||'transparent';
@@ -1362,7 +1369,7 @@ bar.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;
  if(a==='child')addChild(n);else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
  else if(a==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n)}
- else if(a==='fold')toggleFold(n);
+ else if(a==='fold')toggleFold(n,e.ctrlKey||e.metaKey);
  else if(a==='color'){markColors();openPop($('#popColor'),b,true)}
  else if(a==='hl'){document.querySelectorAll('#hsws .sw').forEach(x=>x.classList.toggle('on',x.dataset.c===n.hl));$('#hOff').disabled=!n.hl;openPop($('#popHl'),b,true)}
  else if(a==='group'){setMulti(true);render();toast('まとめる枝をタップして「グループにする」')}
