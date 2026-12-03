@@ -775,9 +775,9 @@ function posEditor(){
  Object.assign(ed.style,{left:cx-w/2+'px',top:cy-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:s.wt,textAlign:'center',color:tcol(col(n),isDark())});
 }
 function commit(cancel){
- if(!editing)return;const n=editing;if(edNew==='ins'&&(cancel||!ed.value.trim())){editing=null;ed.style.display='none';const js=hist.pop();if(js){fut=[];restore(js)}return}editing=null;ed.style.display='none';ed.blur();
+ if(!editing)return;const n=editing;if(edNew==='ins'&&(cancel||(!ed.value.trim()&&!n.img))){editing=null;ed.style.display='none';const js=hist.pop();if(js){fut=[];restore(js)}return}editing=null;ed.style.display='none';ed.blur();
  const v=ed.value.trim();
- if(!cancel&&!v&&n.img&&!edNew){if(edOld){n.text=edOld;push();}n.text=''}
+ if(!cancel&&!v&&n.img){if(!edNew&&edOld){n.text=edOld;push()}n.text=''}
  else if(cancel||!v){if(edNew){hist.pop();const p=n._p;p.children.splice(p.children.indexOf(n),1);sel=p.id}else n.text=edOld}
  else{n.text=v.slice(0,120);if(!edNew&&v!==edOld){n.text=edOld;push();n.text=v.slice(0,120)}}
  render();queueSave();svg.focus?.();
@@ -791,7 +791,18 @@ ed.addEventListener('keydown',e=>{
  else if(e.key==='Tab'){e.preventDefault();const n=editing;commit();if(index[n.id])addChild(n)}
  e.stopPropagation();
 });
-ed.addEventListener('blur',()=>{if(editing)commit()});
+ed.addEventListener('blur',()=>{if(editing&&!pastingImg)commit()});
+// paste a copied image straight into the text box: it becomes this topic's photo (extra images become photo branches)
+let pastingImg=false;
+ed.addEventListener('paste',async e=>{
+ const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length||!editing)return;
+ e.preventDefault();const n=editing;pastingImg=true;
+ try{const ph=await loadPhoto(fs[0]);if(editing!==n)return;push();n.img=storePhoto(ph);
+  for(const f of fs.slice(1,8)){try{const q=await loadPhoto(f);n.children.push(N('',{img:storePhoto(q)}))}catch(err){}}
+  render();queueSave();toast(fs.length>1?`写真を${fs.length}枚貼り付けました`:'写真を貼り付けました(文字はそのまま入力できます)');
+ }catch(err){toast('この画像は貼り付けられませんでした')}
+ finally{pastingImg=false;if(editing===n){ed.focus();posEditor()}}
+});
 /* ---------- pointer: select, pan, drag, pinch ---------- */
 const ptrs=new Map();let rdrag=null,down=null,pinch=null,dragN=null,dropT=null,lastTap={id:null,t:0};
 const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(n===skip||isDesc(skip,n)))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
