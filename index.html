@@ -106,6 +106,17 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
 #svg [data-fold]{cursor:pointer}
+#pips{position:absolute;inset:0;z-index:3;pointer-events:none}
+.pip{pointer-events:auto;position:absolute;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0/.28),0 2px 8px rgb(0 0 0/.12);overflow:hidden;min-width:160px;min-height:120px;touch-action:none}
+.pip.flash{animation:pipf .5s}@keyframes pipf{0%{box-shadow:0 0 0 4px #e0457b}100%{box-shadow:0 14px 40px rgb(0 0 0/.28)}}
+.piph{display:flex;align-items:center;gap:2px;height:40px;padding:0 4px 0 12px;cursor:move;border-bottom:1px solid var(--line);flex:none;user-select:none;-webkit-user-select:none}
+.pipt{flex:1;min-width:0;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pipb{width:34px;height:34px;border:0;background:none;border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink);flex:none}
+.pipb:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.pipv{position:relative;flex:1;overflow:hidden;cursor:zoom-in;background:color-mix(in srgb,var(--ink) 4%,var(--panel))}
+.pip.cut .pipv{background:repeating-conic-gradient(color-mix(in srgb,var(--ink) 7%,transparent) 0 25%,transparent 0 50%) 0 0/16px 16px}
+.pipv img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pipr{position:absolute;right:0;bottom:0;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,color-mix(in srgb,var(--ink) 30%,transparent) 50% 58%,transparent 58% 70%,color-mix(in srgb,var(--ink) 30%,transparent) 70% 78%,transparent 78%)}
 #svg .fdt{opacity:0;pointer-events:none;transition:opacity .15s}#svg .fdt.on{opacity:1;pointer-events:auto}
 #svg .fdt:hover circle+circle{stroke-width:3}
 .btn .fcnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;line-height:18px}
@@ -666,7 +677,7 @@ function build(dark,withSel,bgc){
   if(withSel&&(sel===n.id||msel.has(n.id))&&L.halo.length)lab.push({t:'halo',d:capsule(L.halo,s.fs*1.5),c});
   if(editing!==n&&L.gl.length)lab.push({t:'gl',g:L.gl,fs:s.fs,wt:s.wt,f:tcol(c,dark)});
   if(L.ic)lab.push({t:'ic',k:n.icon,x:L.ic.x,y:L.ic.y,a:L.ic.a,z:s.icon,c,bg:bgc||(dark?'#17181a':'#ffffff')});
-  if(n._im)lab.push({t:'img',k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
+  if(n._im)lab.push({t:'img',id:n.id,k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
   if(n._ub)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
  });
@@ -680,7 +691,7 @@ function build(dark,withSel,bgc){
   if(editing!==r)it.push({t:'tx',x:o.x,y:o.y+ry,s:r.text,fs:RS.fs,wt:RS.wt,f:tcol(rc,dark),mid:1});
   r._ub=null;if(r.url){const z=34;r._ub={x:o.x+r._tw/2+14+z/2,y:o.y+ry-RS.fs*.36,a:0};it.push({t:'url',x:r._ub.x,y:r._ub.y,a:0,z,c:rc,bg:fb,href:r.url})}
   if(r.hl){const hy=o.y+ry-RS.fs*.36;hls.push({t:'hl',d:`M${(o.x-r._tw/2-6).toFixed(1)} ${hy.toFixed(1)}L${(o.x+r._tw/2+6).toFixed(1)} ${hy.toFixed(1)}`,w:RS.fs*1.16,c:r.hl,op:dark?.42:.62})}
-  if(r._ih)it.push({t:'img',k:r.img,x:o.x,y:o.y+ry+12+r._ih/2,a:0,w:r._iw,h:r._ih,c:rc,bg:dark?'#222326':'#ffffff'});
+  if(r._ih)it.push({t:'img',id:r.id,k:r.img,x:o.x,y:o.y+ry+12+r._ih/2,a:0,w:r._iw,h:r._ih,c:rc,bg:dark?'#222326':'#ffffff'});
   else if(r.icon&&ICONS[r.icon])it.push({t:'ic',k:r.icon,x:o.x,y:o.y+o.ry*.43,z:68,c:rc,bg:fb});
  });
  (doc.links||[]).forEach(l=>{
@@ -758,7 +769,7 @@ function render(){
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
  world.innerHTML=h;if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
- applyView();updateBar();
+ applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
 }
 function applyView(){
@@ -957,7 +968,8 @@ function endPtr(e){
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
   if(!multi)msel.clear();
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
-  render();return}
+  const ph=hitPhoto(toWorld(e.clientX,e.clientY));
+  render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY});return}
  if(dragN){const w=toWorld(e.clientX,e.clientY);dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
@@ -1083,6 +1095,87 @@ $('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-mo]'
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
 $('#zFold').onclick=e=>{e.stopPropagation();openFoldMenu($('#zFold'))};
+/* ---------- floating photo viewer (picture-in-picture style) ---------- */
+const PIPS=new Map();let pipZ=1,pipN=0;
+// own layer: above the map and zoom buttons, below the toolbar, menus, messages and dialogs
+const pipLayer=()=>{let l=$('#pips');if(!l){l=document.createElement('div');l.id='pips';stage.appendChild(l)}return l};
+function hitPhoto(w){
+ // topmost photo under a world point → node
+ const its=S&&S.it?S.it.filter(o=>o.t==='img'&&o.id):[];
+ for(let i=its.length-1;i>=0;i--){const o=its[i],a=-(o.a||0)*Math.PI/180,dx=w.x-o.x,dy=w.y-o.y,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);
+  if(Math.abs(x)<=o.w/2+4&&Math.abs(y)<=o.h/2+4)return index[o.id]||null}
+ return null;
+}
+function openPip(n,at){
+ const d=n&&n.img&&IMGS[n.img];if(!d)return;
+ let ex=PIPS.get(n.id);if(ex&&ex.dead){if(ex.os&&ex.os.win&&!ex.os.win.closed){try{ex.os.win.focus()}catch(e){}return}PIPS.delete(n.id);ex=null}
+ if(ex){ex.el.style.zIndex=++pipZ;ex.el.classList.remove('flash');void ex.el.offsetWidth;ex.el.classList.add('flash');return}
+ if(PIPS.size>=8){const first=PIPS.values().next().value;closePip(first)}
+ const R=stage.getBoundingClientRect(),mob=R.width<560,ar=d.w/d.h;
+ let W=Math.round(mob?R.width*.72:Math.min(380,Math.max(240,R.width*.3))),H=Math.round(W/ar)+40;if(H>R.height*.6){H=Math.round(R.height*.6);W=Math.round((H-40)*ar)}W=Math.max(180,W);
+ const k=pipN++%6,RW=R.width-(mob?8:70);let x=at?at.x-R.left+28:RW-W-20,y=(at?at.y-R.top-H/2:80)+k*22;
+ if(at&&x+W>RW)x=at.x-R.left-W-28;x=clamp(x+k*22,8,Math.max(8,RW-W));y=clamp(y,8,Math.max(8,R.height-H-90));
+ const el=document.createElement('div');el.className='pip';el.setAttribute('role','dialog');el.style.zIndex=++pipZ;
+ el.innerHTML=`<div class="piph"><span class="pipt"></span><button class="pipb" data-p="zoom" title="等倍・全体表示を切り替え(ダブルクリックでも)" aria-label="拡大表示の切り替え">⤢</button>${'documentPictureInPicture' in window?'<button class="pipb" data-p="os" title="ほかのアプリより手前に出す小窓で開く" aria-label="最前面の小窓で開く">⧉</button>':''}<button class="pipb" data-p="edit" title="写真を編集" aria-label="写真を編集">✎</button><button class="pipb" data-p="x" title="閉じる" aria-label="閉じる">✕</button></div><div class="pipv"><img alt="" draggable="false"></div><div class="pipr" aria-hidden="true"></div>`;
+ pipLayer().appendChild(el);
+ const P={id:n.id,key:n.img,el,img:el.querySelector('img'),v:el.querySelector('.pipv'),z:1,px:0,py:0};PIPS.set(n.id,P);
+ const place=(nx,ny,nw,nh)=>{const r=stage.getBoundingClientRect();nw=clamp(nw,160,r.width-8);nh=clamp(nh,120,r.height-8);nx=clamp(nx,4-nw+80,r.width-80);ny=clamp(ny,4,r.height-40);Object.assign(el.style,{left:nx+'px',top:ny+'px',width:nw+'px',height:nh+'px'});P.x=nx;P.y=ny;P.w=nw;P.h=nh};
+ place(x,y,W,H);pipSync(P);
+ const front=()=>{el.style.zIndex=++pipZ};
+ el.addEventListener('pointerdown',e=>{front();e.stopPropagation()});
+ el.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();const r=P.v.getBoundingClientRect();pipZoom(P,P.z*Math.exp(-e.deltaY*.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ // move by the title bar, resize from the corner
+ const drag=(h,fn)=>h.addEventListener('pointerdown',e=>{if(e.target.closest('.pipb'))return;e.preventDefault();h.setPointerCapture(e.pointerId);const s={x:e.clientX,y:e.clientY,X:P.x,Y:P.y,W:P.w,H:P.h};
+  const mv=ev=>fn(s,ev.clientX-s.x,ev.clientY-s.y),up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};
+  h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)});
+ drag(el.querySelector('.piph'),(s,dx,dy)=>place(s.X+dx,s.Y+dy,s.W,s.H));
+ drag(el.querySelector('.pipr'),(s,dx,dy)=>{place(s.X,s.Y,s.W+dx,s.H+dy);pipZoom(P,P.z)});
+ // pan / pinch inside the picture
+ const pts=new Map();let g=null;
+ P.v.addEventListener('pointerdown',e=>{e.preventDefault();P.v.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const a=[...pts.values()];g=a.length===2?{d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z:P.z}:{x:e.clientX,y:e.clientY,px:P.px,py:P.py}});
+ P.v.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!g)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const a=[...pts.values()];
+  if(a.length===2&&g.d){const r=P.v.getBoundingClientRect();pipZoom(P,g.z*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/g.d,(a[0].x+a[1].x)/2-r.left,(a[0].y+a[1].y)/2-r.top)}
+  else if(a.length===1&&g.x!=null&&P.z>1){P.px=g.px+e.clientX-g.x;P.py=g.py+e.clientY-g.y;pipZoom(P,P.z)}});
+ const pu=e=>{pts.delete(e.pointerId);g=pts.size===1?(()=>{const a=[...pts.values()][0];return{x:a.x,y:a.y,px:P.px,py:P.py}})():null};
+ P.v.addEventListener('pointerup',pu);P.v.addEventListener('pointercancel',pu);
+ P.v.addEventListener('dblclick',e=>{const r=P.v.getBoundingClientRect();pipZoom(P,P.z>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+ el.querySelector('.piph').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k2=b.dataset.p,nn=index[P.id];
+  if(k2==='x')closePip(P);else if(k2==='zoom')pipZoom(P,P.z>1.01?1:2.5,P.w/2,(P.h-40)/2);else if(k2==='edit'&&nn)openPhotoEditor(nn);else if(k2==='os')pipToOS(P)});
+ el.querySelector('.piph').addEventListener('dblclick',e=>{if(!e.target.closest('.pipb'))pipZoom(P,P.z>1.01?1:2.5,P.w/2,(P.h-40)/2)});
+}
+function pipZoom(P,z,cx,cy){
+ const vw=P.v.clientWidth,vh=P.v.clientHeight,d=IMGS[P.key]||{w:1,h:1},f=Math.min(vw/d.w,vh/d.h);z=clamp(z,1,8);
+ const dims=zz=>[d.w*f*zz,d.h*f*zz];let [iw,ih]=dims(P.z),L=(vw-iw)/2+P.px,T=(vh-ih)/2+P.py;
+ if(cx!=null&&z!==P.z){const k=z/P.z;L=cx-(cx-L)*k;T=cy-(cy-T)*k}
+ [iw,ih]=dims(z);
+ // keep the picture inside the window (centred when it is smaller)
+ L=iw>vw?clamp(L,vw-iw,0):(vw-iw)/2;T=ih>vh?clamp(T,vh-ih,0):(vh-ih)/2;
+ P.z=z;P.px=L-(vw-iw)/2;P.py=T-(vh-ih)/2;
+ Object.assign(P.img.style,{width:iw+'px',height:ih+'px',left:L+'px',top:T+'px'});
+ P.v.style.cursor=z>1?'grab':'zoom-in';
+}
+function pipSync(P){
+ const n=index[P.id],d=n&&n.img&&IMGS[n.img];if(!d){closePip(P);return}
+ P.el.querySelector('.pipt').textContent=(n.text||'').trim()||'写真';
+ if(P.img.dataset.k!==n.img){P.key=n.img;P.img.dataset.k=n.img;P.img.src=d.s;P.el.classList.toggle('cut',!!d.cut);P.z=1;P.px=P.py=0}
+ requestAnimationFrame(()=>pipZoom(P,P.z));
+ if(P.os&&P.os.img&&P.os.img.dataset.k!==n.img){P.os.img.src=d.s;P.os.img.dataset.k=n.img}
+}
+function closePip(P){if(!P)return;P.el.remove();PIPS.delete(P.id);if(P.os&&P.os.win&&!P.os.win.closed)P.os.win.close()}
+async function pipToOS(P){
+ // real always-on-top window (Chrome / Edge on computers)
+ const d=IMGS[P.key];if(!d)return;
+ try{const ar=d.w/d.h,w=Math.round(Math.min(520,Math.max(240,P.w))),win=await documentPictureInPicture.requestWindow({width:w,height:Math.round(w/ar)});
+  win.document.title=P.el.querySelector('.pipt').textContent;
+  win.document.body.style.cssText='margin:0;background:'+(isDark()?'#17181a':'#fff')+';display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden';
+  const im=win.document.createElement('img');im.src=d.s;im.dataset.k=P.key;im.style.cssText='max-width:100%;max-height:100%;object-fit:contain';win.document.body.appendChild(im);
+  P.os={win,img:im};win.addEventListener('pagehide',()=>{P.os=null});P.el.remove();PIPS.delete(P.id);PIPS.set(P.id,{...P,el:document.createElement('div'),dead:true});
+  toast('最前面の小窓で開きました');
+ }catch(e){toast('このブラウザでは最前面の小窓を開けませんでした')}
+}
+function syncPips(){PIPS.forEach(P=>{if(P.dead){if(!P.os||P.os.win.closed){PIPS.delete(P.id);return}const n=index[P.id];if(!n||!n.img||!IMGS[n.img]){P.os.win.close();PIPS.delete(P.id);return}if(P.os.img.dataset.k!==n.img){P.os.img.src=IMGS[n.img].s;P.os.img.dataset.k=n.img}return}pipSync(P)})}
+addEventListener('resize',()=>PIPS.forEach(P=>{if(!P.dead)pipZoom(P,P.z)}));
 /* ---------- photo editor ---------- */
 const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const cvFrom=src=>new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const c=mkCv(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=ng;im.src=src});
@@ -1211,12 +1304,13 @@ async function openPhotoEditor(n){
 }
 function openPhoto(n,btn){
  const has=!!(n.img&&IMGS[n.img]),cur=n.imgS||'m',body=$('#phBody');
- body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真の枝を追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button>':''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
+ body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真の枝を追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>':''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
  const q=id=>body.querySelector(id);
  q('#phAdd')&&(q('#phAdd').onclick=()=>pickPhoto('add',n.id));
  q('#phSet').onclick=()=>pickPhoto('set',n.id);
  q('#phClip').onclick=()=>{closePops();pasteFromClipboard(n,false)};
  q('#phEdit')&&(q('#phEdit').onclick=()=>openPhotoEditor(n));
+ q('#phPip')&&(q('#phPip').onclick=()=>{closePops();openPip(n)});
  q('#phOff')&&(q('#phOff').onclick=()=>{push();delete n.img;delete n.imgS;if(!n.text&&!isR(n))n.text='写真';render();queueSave();closePops()});
  body.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const k=b.dataset.sz;if((n.imgS||'m')===k)return;push();if(k==='m')delete n.imgS;else n.imgS=k;render();queueSave();body.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  openPop($('#popPhoto'),btn,true);
