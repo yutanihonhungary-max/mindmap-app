@@ -31,8 +31,15 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow:hidden;display:flex;flex-direction:column}
 button,input,textarea{font:inherit;color:inherit}
-header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:5}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+header{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));border-bottom:1px solid var(--line);background:var(--panel);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0;flex:0 1 auto}
+header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar::-webkit-scrollbar{display:none}
+#bar.ovr,#mbar.ovr,#lbar.ovr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+#bar.ovl,#mbar.ovl,#lbar.ovl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px);mask-image:linear-gradient(90deg,transparent,#000 56px)}
+#bar.ovl.ovr,#mbar.ovl.ovr,#lbar.ovl.ovr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
+.barnav{position:absolute;bottom:max(20px,calc(env(safe-area-inset-bottom) + 6px));width:40px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);box-shadow:0 4px 14px rgb(0 0 0/.15);font-size:20px;font-weight:800;color:var(--ink);cursor:pointer;z-index:5}
+.barnav[hidden]{display:none}
+#navL{left:6px}#navR{right:6px}
 .brand svg{flex:none}
 .brand b{font-size:17px;font-weight:800;white-space:nowrap}
 .dn{border:0;background:none;color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw;min-height:36px;padding:0 8px;border-radius:9px;cursor:pointer}
@@ -91,6 +98,8 @@ header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-ins
 .chip{position:absolute;left:14px;top:44px;max-width:calc(100% - 90px);font-size:13px;background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:10px}
 .zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .zoom .btn{padding:0;width:44px;font-size:13px}
+@media(max-height:600px){.zoom{flex-direction:row;top:8px;right:8px}.zoom .btn{width:40px;height:40px}.hint,.chip{display:none}#bar .btn,#mbar .btn,#lbar .btn{height:40px}}
+@media(max-width:420px){header .btn{height:40px;min-width:40px;padding:0 8px}.brand svg{width:28px;height:28px}.dn{max-width:24vw;padding:0 4px}.sy{max-width:64px}.zoom{right:8px}}
 #bar,#lbar,#mbar{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgb(0 0 0/.12);max-width:calc(100% - 24px);overflow-x:auto;z-index:4;scrollbar-width:none}
 #bar[hidden],#lbar[hidden],#mbar[hidden]{display:none}
 .lbt{align-self:center;font-weight:800;font-size:14px;padding:0 6px 0 8px;color:var(--mute);white-space:nowrap}
@@ -254,6 +263,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 
   <div class="pop" id="popColor" hidden><h4>枝の色</h4><div class="sws" id="sws"></div><div class="prow"><label class="btn" for="cCustom">自由な色</label><input type="color" id="cCustom" aria-label="自由な色"><button class="btn" id="cInherit">親と同じ</button></div></div>
   <div class="pop" id="popIcon" hidden><h4>アイコン</h4><div class="ics" id="ics"></div></div>
+  <button class="barnav" id="navL" hidden aria-label="ツールを左へ">‹</button><button class="barnav" id="navR" hidden aria-label="ツールを右へ">›</button>
   <div id="toast" role="status"></div>
 </main>
 <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,application/json,text/plain,text/markdown" hidden>
@@ -507,7 +517,14 @@ function bpath(n){
  return 'M'+A.map(f).join('L')+`A${e} ${e} 0 0 0 `+f(B[B.length-1])+'L'+B.reverse().map(f).join('L')+'Z';
 }
 /* ---------- relationship arrows ---------- */
-const ctr=n=>isR(n)?{x:n._ox,y:n._oy}:{x:n._lb.x+n._lb.w/2,y:n._lb.y+n._lb.h/2};
+const txtMid=n=>!isG(n)&&!n._ph&&n._mk&&n._mk.length?n._mk[Math.floor(n._mk.length/2)]:null;
+const ctr=n=>isR(n)?{x:n._ox,y:n._oy}:n._ph&&n._card?{x:n._card.x,y:n._card.y}:txtMid(n)||{x:n._lb.x+n._lb.w/2,y:n._lb.y+n._lb.h/2};
+function anchor(n,to){
+ if(n._ph&&n._card){const C=n._card,c={x:C.x,y:C.y},dx=to.x-c.x,dy=to.y-c.y,hw=C.W/2+8,hh=C.H/2+8,k=Math.min(Math.abs(dx)>1e-6?hw/Math.abs(dx):1e9,Math.abs(dy)>1e-6?hh/Math.abs(dy):1e9);return{x:c.x+dx*k,y:c.y+dy*k}}
+ if(isR(n)||isG(n)||!n._mk||!n._mk.length)return exitPt(n,ctr(n),to);
+ let best=n._mk[0],bd=1e18;n._mk.forEach(q=>{const d=(q.x-to.x)**2+(q.y-to.y)**2;if(d<bd){bd=d;best=q}});
+ const dd=nrm(to.x-best.x,to.y-best.y),off=n._st.fs*.6+8;return{x:best.x+dd.x*off,y:best.y+dd.y*off};
+}
 function exitPt(n,from,to){
  const dx=to.x-from.x,dy=to.y-from.y;
  if(isR(n)){const o=RO(n),a=Math.atan2(dy/o.ry,dx/o.rx);return{x:o.x+(o.rx+8)*Math.cos(a),y:o.y+(o.ry+8)*Math.sin(a)}}
@@ -516,7 +533,7 @@ function exitPt(n,from,to){
 }
 function linkGeom(l){
  const A=index[l.a],B=index[l.b];if(!A||!B||!A._vis||!B._vis)return null;if((!isR(A)&&!A._lb)||(!isR(B)&&!B._lb))return null;
- const ca=ctr(A),cb=ctr(B),P0=exitPt(A,ca,cb),P3=exitPt(B,cb,ca);
+ const cb=ctr(B),P0=anchor(A,cb),P3=anchor(B,P0);
  const dx=P3.x-P0.x,dy=P3.y-P0.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,mx=(P0.x+P3.x)/2,my=(P0.y+P3.y)/2;
  const sg=((mx*nx+my*ny)>=0?1:-1)*(l.s||1),bend=Math.min(180,L*.3)*sg;
  const c1={x:P0.x+dx*.25+nx*bend,y:P0.y+dy*.25+ny*bend},c2={x:P0.x+dx*.75+nx*bend,y:P0.y+dy*.75+ny*bend};
@@ -816,7 +833,7 @@ function endPtr(e){
 svg.addEventListener('pointerup',endPtr);
 svg.addEventListener('pointermove',e=>{
  if(moveFrom&&!ptrs.size){const w=toWorld(e.clientX,e.clientY),T=hitNode(w,null);let h='';if(T&&!moveFrom.includes(T.id)){const c=col(T);if(isR(T))h=`<ellipse cx="${T._ox}" cy="${T._oy}" rx="${T._rx+10}" ry="${T._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=T._lb;h=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3"/>`}}over.innerHTML=h;return}
- if(!linkFrom||ptrs.size)return;const A=index[linkFrom];if(!A)return;const w=toWorld(e.clientX,e.clientY),c=mix(col(A),'#000000',.18),P0=exitPt(A,ctr(A),w),T=hitNode(w,null);
+ if(!linkFrom||ptrs.size)return;const A=index[linkFrom];if(!A)return;const w=toWorld(e.clientX,e.clientY),c=mix(col(A),'#000000',.18),P0=anchor(A,w),T=hitNode(w,null);
  let h='';if(T&&T!==A){if(isR(T))h+=`<ellipse cx="${T._ox}" cy="${T._oy}" rx="${T._rx+10}" ry="${T._ry+10}" fill="none" stroke="${c}" stroke-width="3"/>`;else{const b=T._lb;h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="2.5"/>`}}
  over.innerHTML=h+`<path d="M${P0.x} ${P0.y}L${w.x} ${w.y}" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="9 7" stroke-linecap="round" pointer-events="none"/>`;
 });
@@ -1079,13 +1096,16 @@ function updateBar(){
  if(G){q('photo').hidden=true}
  if(G){['sib','icon','hl','url','side','fold'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';q('del').textContent='枠ごと削除'}else{q('edit').textContent='編集';q('del').textContent='削除'}$('#hlDot').style.background=n.hl||'transparent';q('fold').textContent=n.collapsed?'ひらく':'折りたたむ';
  $('#curDot').style.background=isR(n)?(n.color||ROOTC):col(n);
+ window.__barUpd&&requestAnimationFrame(window.__barUpd);
 }
 function closePops(){document.querySelectorAll('.pop').forEach(p=>p.hidden=true)}
 function openPop(p,btn,above){
  closePops();p.hidden=false;const r=btn.getBoundingClientRect(),pw=p.offsetWidth,ph=p.offsetHeight;
  const host=p.offsetParent?p.offsetParent.getBoundingClientRect():{left:0,top:0};
- let x=clamp(r.left+r.width/2-pw/2,12,innerWidth-pw-12),y=above?r.top-ph-10:r.bottom+8;
- if(!above)x=clamp(r.right-pw,12,innerWidth-pw-12);
+ p.style.maxHeight='';p.style.overflowY='';let x=clamp(r.left+r.width/2-pw/2,8,Math.max(8,innerWidth-pw-8)),y=above?r.top-ph-10:r.bottom+8;
+ if(!above)x=clamp(r.right-pw,8,Math.max(8,innerWidth-pw-8));
+ if(above&&y<8){y=8;p.style.maxHeight=Math.max(160,r.top-18)+'px';p.style.overflowY='auto'}
+ if(!above&&y+ph>innerHeight-8){p.style.maxHeight=Math.max(160,innerHeight-y-12)+'px';p.style.overflowY='auto'}
  p.style.left=x-host.left+'px';p.style.top=y-host.top+'px';
 }
 $('#sws').innerHTML=PAL.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('');
