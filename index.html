@@ -105,6 +105,11 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .lbt{align-self:center;font-weight:800;font-size:14px;padding:0 6px 0 8px;color:var(--mute);white-space:nowrap}
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
+#svg [data-fold]{cursor:pointer}
+#svg .fdt{opacity:0;pointer-events:none;transition:opacity .15s}#svg .fdt.on{opacity:1;pointer-events:auto}
+#svg .fdt:hover circle+circle{stroke-width:3}
+.btn .fcnt{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:12px;line-height:18px}
+.menu .mh{font-size:12px;font-weight:800;opacity:.6;padding:4px 10px 6px}
 .banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;background:var(--ink);color:var(--bg);border-radius:14px;font-weight:700;z-index:4;white-space:nowrap}
 .banner[hidden]{display:none}
 .banner .btn{height:36px;min-width:0;color:var(--ink)}
@@ -221,12 +226,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
   <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off">
-  <div class="hint">ダブルクリックで編集 · Tab 子トピック · Enter 同じ階層 · Shift+クリックで複数選択 → Ctrl+G でグループ · ドラッグで付け替え · ホイールで拡大縮小</div>
+  <div class="hint">ダブルクリックで編集 · Tab 子トピック · Enter 同じ階層 · Shift+クリックで複数選択 → Ctrl+G でグループ · ドラッグで付け替え · 枝先の ⊖ で折りたたみ(Ctrl+/) · ホイールで拡大縮小</div>
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <div class="zoom">
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
     <button class="btn" id="zPct" aria-label="倍率を100%に">100%</button>
     <button class="btn" id="zOut" aria-label="縮小">－</button>
+    <button class="btn" id="zFold" aria-label="折りたたみ・階層の表示" title="折りたたみ・階層の表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M8 12h8M8 18h8M4 6v12M4 12h4M4 18h4"/><circle cx="19" cy="6" r="2.2"/></svg></button>
     <button class="btn" id="zFit" aria-label="全体を表示" title="全体を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
   <div id="bar" hidden>
@@ -605,7 +611,7 @@ function exitPt(n,from,to){
  return{x:from.x+dx*k,y:from.y+dy*k};
 }
 function linkGeom(l){
- const A=index[l.a],B=index[l.b];if(!A||!B||!A._vis||!B._vis)return null;if((!isR(A)&&!A._lb)||(!isR(B)&&!B._lb))return null;
+ let A=index[l.a],B=index[l.b];if(!A||!B)return null;if(!A._vis)A=hiddenBy(A);if(!B._vis)B=hiddenBy(B);if(!A||!B||A===B||!A._vis||!B._vis)return null;if((!isR(A)&&!A._lb)||(!isR(B)&&!B._lb))return null;
  const cb=ctr(B),P0=anchor(A,cb),P3=anchor(B,P0);
  const dx=P3.x-P0.x,dy=P3.y-P0.y,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,mx=(P0.x+P3.x)/2,my=(P0.y+P3.y)/2;
  const sg=((mx*nx+my*ny)>=0?1:-1)*(l.s||1),bend=Math.min(180,L*.3)*sg;
@@ -641,12 +647,13 @@ function build(dark,withSel,bgc){
 
  visible().forEach(n=>{
   n._vis=true;if(isR(n))return;
-  if(isG(n)){const fb=n._fb,c=col(n),bgx=bgc||(dark?'#17181a':'#ffffff');if(!fb)return;
+  if(isG(n)){const fb=n._fb,c=col(n),bgx=bgc||(dark?'#17181a':'#ffffff');if(!fb)return;n._c=c;
+   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
    gr.push({t:'frm',x:fb.x0,y:fb.y0,w:fb.x1-fb.x0,h:fb.y1-fb.y0,c:mix(c,bgx,.1),f:mix(c,bgx,dark?.8:.9)});ext(fb.x0-4,fb.y0-18,fb.x1+4,fb.y1+4);
    if(withSel&&(sel===n.id))lab.push({t:'fsel',x:fb.x0-7,y:fb.y0-7,w:fb.x1-fb.x0+14,h:fb.y1-fb.y0+14,c});
    if(n.text){mc.font=`800 15px ${FONT}`;const w=mc.measureText(n.text).width+22,x=n._s>0?fb.x0+18:fb.x1-18-w;lab.push({t:'gtag',x,y:fb.y0-13,w,s:n.text,c:mix(c,bgx,.05),tc:'#ffffff'})}
    return}
-  const s=n._st,c=col(n);geom(n);
+  const s=n._st,c=col(n);geom(n);n._c=c;
   it.push({t:'p',d:bpath(n),f:c});
   const L=n._ph?photoLabel(n):label(n);
   if(n.hl&&n._mk)hls.push({t:'hl',d:pl(n._mk),w:s.fs*1.16,c:n.hl,op:dark?.42:.62});
@@ -657,7 +664,7 @@ function build(dark,withSel,bgc){
   if(L.ic)lab.push({t:'ic',k:n.icon,x:L.ic.x,y:L.ic.y,a:L.ic.a,z:s.icon,c,bg:bgc||(dark?'#17181a':'#ffffff')});
   if(n._im)lab.push({t:'img',k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
   if(n._ub)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
-  if(n.collapsed&&n.children.length){let k=0;walk(n,()=>k++);const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:k-1});ext(bx-14,by-14,bx+14,by+14)}
+  if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
  });
  it.unshift(...gr);
  [doc,...(doc.roots||[])].forEach(r=>{
@@ -733,6 +740,7 @@ function drawCanvas(ctx,it){
  });
 }
 /* ---------- render ---------- */
+let hovF=null,hovRaf=0;
 const svg=$('#svg'),world=$('#world'),over=$('#over'),cam=$('#cam'),stage=$('#stage'),ed=$('#ed');
 function render(){
  if(sel)selLink=null;layout();S=build(isDark(),true);
@@ -740,8 +748,11 @@ function render(){
  visible().forEach(n=>{if(isG(n)&&n._hb){const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" rx="22" fill="transparent"/>`}});
  visible().forEach(n=>{if(isG(n))return;if(isR(n))h+=`<ellipse data-id="${n.id}" cx="${n._ox}" cy="${n._oy}" rx="${n._rx}" ry="${n._ry}" fill="transparent"/>`;else{const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="transparent"/>`}});
  visible().forEach(n=>{if(n._ub&&n.url)h+=`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-url="1"><title>${esc(n.url)}</title><circle cx="${n._ub.x.toFixed(1)}" cy="${n._ub.y.toFixed(1)}" r="${Math.max(16,(isR(n)?34:n._lk)*.75).toFixed(1)}" fill="transparent"/></a>`});
+ visible().forEach(n=>{if(isR(n)||!n.children.length||!n._P2||!n._ed)return;const c=n._c||'#888',x=n._P2.x+n._ed.x*18,y=n._P2.y+(isG(n)?0:n._ed.y*18);
+  if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開</title></circle>`;
+  else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
- world.innerHTML=h;
+ world.innerHTML=h;if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
@@ -817,14 +828,15 @@ function moveSib(n,dir){
  while(j>=0&&j<arr.length&&isR(p)&&arr[j].side!==n.side)j+=dir;
  if(j<0||j>=arr.length)return;push();[arr[i],arr[j]]=[arr[j],arr[i]];render();queueSave();
 }
+const descCount=n=>{let k=-1;walk(n,m=>{if(!isG(m))k++});return isG(n)?k+1:k};
 const isDesc=(a,b)=>{let ok=false;walk(a,x=>{if(x===b)ok=true});return ok};
 function nav(k){
  let n=index[sel]||doc;let t=null;
  const near=(L,y)=>L.reduce((a,c)=>!a||Math.abs(c._y-y)<Math.abs(a._y-y)?c:a,null);
- if(isG(n)){const s=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(s===n._s)t=near(n.children,n._y);else if(s)t=index[n.members[0]];if(t){sel=t.id;render();ensureVisible(t)}return}
+ if(isG(n)){const s=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(s===n._s){if(n.collapsed&&n.children.length)setFold(n,false,true);t=near(n.children,n._y)}else if(s)t=index[n.members[0]];if(t){sel=t.id;render();ensureVisible(t)}return}
  if(k==='ArrowLeft'||k==='ArrowRight'){const s=k==='ArrowRight'?1:-1;
   if(isR(n))t=near(n.children.filter(c=>c.side===s),n._oy);
-  else if(n._s===s)t=n.collapsed?null:near(n.children,n._y);else t=n._p}
+  else if(n._s===s){if(n.collapsed&&n.children.length){setFold(n,false,true);n=index[n.id];t=near(n.children,n._y)}else t=near(n.children,n._y)}else t=n._p}
  else{if(isR(n)||!n._p.children.includes(n))return;const sib=isR(n._p)?n._p.children.filter(c=>c.side===n.side):n._p.children;t=sib[sib.indexOf(n)+(k==='ArrowDown'?1:-1)]}
  if(t){sel=t.id;render();ensureVisible(t)}
 }
@@ -907,13 +919,17 @@ const ptrs=new Map();let rdrag=null,down=null,pinch=null,dragN=null,dropT=null,l
 const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(n===skip||isDesc(skip,n)))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
 svg.addEventListener('pointerdown',e=>{
  if(e.target.closest('a[data-url]')&&!linkFrom)return;
+ const fdE=e.target.closest('[data-fold]');if(fdE&&!linkFrom&&!moveFrom&&!ptrs.size){closePops();if(editing)commit();const fn=index[fdE.dataset.fold];if(fn){e.preventDefault();toggleFold(fn)}return}
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
  const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
 });
+function hoverFold(e){if(hovRaf)return;const cx=e.clientX,cy=e.clientY;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const w=toWorld(cx,cy),n=hitNode(w);let id=n&&!isR(n)&&n.children.length&&!n.collapsed?n.id:null;
+ const r=20/Math.min(1,view.k);visible().forEach(m=>{if(isR(m)||m.collapsed||!m.children.length||!m._P2||!m._ed)return;const x=m._P2.x+m._ed.x*18,y=m._P2.y+(isG(m)?0:m._ed.y*18);if(Math.hypot(w.x-x,w.y-y)<r)id=m.id});if(id===hovF)return;
+ if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o&&hovF!==sel)o.classList.remove('on')}hovF=id;if(id){const o=world.querySelector(`.fdt[data-fold="${id}"]`);if(o)o.classList.add('on')}})}
 svg.addEventListener('pointermove',e=>{
- if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
  if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
@@ -941,6 +957,7 @@ function endPtr(e){
  if(dragN){const w=toWorld(e.clientX,e.clientY);dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
+svg.addEventListener('pointerleave',()=>{if(hovF&&hovF!==sel){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.remove('on')}hovF=null});
 svg.addEventListener('pointermove',e=>{
  if(moveFrom&&!ptrs.size){const w=toWorld(e.clientX,e.clientY),T=hitNode(w,null);let h='';if(T&&!moveFrom.includes(T.id)){const c=col(T);if(isR(T))h=`<ellipse cx="${T._ox}" cy="${T._oy}" rx="${T._rx+10}" ry="${T._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=T._lb;h=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3"/>`}}over.innerHTML=h;return}
  if(!linkFrom||ptrs.size)return;const A=index[linkFrom];if(!A)return;const w=toWorld(e.clientX,e.clientY),c=mix(col(A),'#000000',.18),P0=anchor(A,w),T=hitNode(w,null);
@@ -1060,6 +1077,7 @@ $('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-mo]'
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
+$('#zFold').onclick=e=>{e.stopPropagation();openFoldMenu($('#zFold'))};
 /* ---------- photo editor ---------- */
 const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
 const cvFrom=src=>new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const c=mkCv(im.naturalWidth,im.naturalHeight);c.getContext('2d').drawImage(im,0,0);ok(c)};im.onerror=ng;im.src=src});
@@ -1254,6 +1272,8 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
  if(mod&&e.key.toLowerCase()==='v'){clearTimeout(pasteT);pasteT=setTimeout(()=>pasteClip(),80);return}
  if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();makeGroup(msel.size?msel:[sel]);return}
+ if(mod&&(e.key==='/'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n);return}
+ if(mod&&e.shiftKey&&(e.key==='?'||e.key==='/')){e.preventDefault();return}
  if(e.key==='Escape'){closePops();if(moveFrom){stopMove();render();return}if(linkFrom){stopLink();render();return}if(msel.size||multi){msel.clear();setMulti(false);render();return}sel=null;selLink=null;render();return}
  if(selLink&&!sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delLink();return}
  if(msel.size>1&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMany();return}
@@ -1266,6 +1286,35 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(n)}
  else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown'))moveSib(n,e.key==='ArrowUp'?-1:1);else nav(e.key)}
 });
+/* ---------- folding ---------- */
+const kidsOf=n=>[...n.children,...(n.groups||[])];
+const canFold=n=>!isR(n)&&n.children.length>0;
+
+function hiddenBy(n){let h=null;for(let p=n._p;p;p=p._p)if(p.collapsed)h=p;return h}
+function revealNode(n){let ch=false;for(let p=n&&n._p;p;p=p._p)if(p.collapsed){p.collapsed=false;ch=true}return ch}
+function setFold(n,v,silent){
+ if(!canFold(n)||!!n.collapsed===v)return;push();n.collapsed=v;
+ const s0=index[sel];if(v&&s0&&s0!==n&&isDesc(n,s0))sel=n.id;msel.forEach(id=>{const m=index[id];if(v&&m&&isDesc(n,m))msel.delete(id)});
+ render();queueSave();if(!silent)toast(v?`${descCount(n)}本の枝を折りたたみました`:'展開しました');
+}
+const toggleFold=n=>setFold(n,!n.collapsed);
+function foldAll(level,base){
+ // level: 0 = expand everything, k = show k levels below the base (or the centres)
+ push();let k=0;const B=base?[base]:[doc,...(doc.roots||[])];
+ B.forEach(b=>{const f=(n,d)=>{if(!isR(n)&&n.children.length){const v=!!level&&d>=level;if(!!n.collapsed!==v){n.collapsed=v;k++}}if(n.collapsed&&level)return;n.children.forEach(c=>f(c,d+1));(n.groups||[]).forEach(g=>f(g,d+1))};
+  if(isR(b)){b.children.forEach(c=>f(c,1));(b.groups||[]).forEach(g=>f(g,1))}else f(b,0)});
+ if(!k){hist.pop();toast(level?'すでにその状態です':'折りたたまれた枝はありません');return}
+ const s0=index[sel];if(s0){const h=hiddenBy(s0);if(h)sel=h.id}msel.clear();render();queueSave();
+ toast(level?`第${level}階層まで表示しました`:'すべて展開しました');
+}
+function openFoldMenu(btn){
+ const n=index[sel],it=[['all0','すべて展開','']];[1,2,3].forEach(l=>it.push(['all'+l,`第${l}階層まで表示`,l===1?'中心のすぐ外側だけ':'']));
+ if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','この枝の中をすべて展開',''],['sub1','この枝の子だけ表示','孫から先をたたむ'])}
+ $('#moreBody').innerHTML='<div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('');
+ openPop($('#popMore'),btn,true);
+}
+$('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;closePops();const k=b.dataset.fo,l=+k.slice(3);
+ if(k.startsWith('all'))foldAll(l);else{const n=index[sel];if(n)foldAll(l,n)}});
 /* ---------- bar & popovers ---------- */
 const bar=$('#bar');
 function updateBar(){
@@ -1274,10 +1323,10 @@ function updateBar(){
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
  q('side').hidden=!isR(n._p);q('del').hidden=n===doc;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
- q('fold').hidden=isR(n)||!n.children.length;q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
+ q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=(n.collapsed?'展開する':'折りたたむ')+' (Ctrl+/)';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);
  if(G){q('photo').hidden=true}
- if(G){['sib','icon','hl','url','side','fold'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';q('del').textContent='枠ごと削除'}else{q('edit').textContent='編集';q('del').textContent='削除'}$('#hlDot').style.background=n.hl||'transparent';q('fold').textContent=n.collapsed?'ひらく':'折りたたむ';
+ if(G){['sib','icon','hl','url','side'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';q('del').textContent='枠ごと削除'}else{q('edit').textContent='編集';q('del').textContent='削除'}$('#hlDot').style.background=n.hl||'transparent';
  $('#curDot').style.background=isR(n)?(n.color||ROOTC):col(n);
  window.__barUpd&&requestAnimationFrame(window.__barUpd);
 }
@@ -1307,7 +1356,7 @@ bar.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;
  if(a==='child')addChild(n);else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
  else if(a==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n)}
- else if(a==='fold'){push();n.collapsed=!n.collapsed;render();queueSave()}
+ else if(a==='fold')toggleFold(n);
  else if(a==='color'){markColors();openPop($('#popColor'),b,true)}
  else if(a==='hl'){document.querySelectorAll('#hsws .sw').forEach(x=>x.classList.toggle('on',x.dataset.c===n.hl));$('#hOff').disabled=!n.hl;openPop($('#popHl'),b,true)}
  else if(a==='group'){setMulti(true);render();toast('まとめる枝をタップして「グループにする」')}
@@ -1500,17 +1549,19 @@ const BGS={white:{n:'白',c:'#ffffff'},paper:{n:'紙色',c:'#FBF8EF'},dark:{n:'�
 const FMTS={png:{n:'PNG',d:'画像。スライドやSNSにそのまま貼れます。透明背景にも対応。',ras:1,tr:1,ext:'png'},jpg:{n:'JPEG',d:'ファイルが軽い画像。メール添付やチャット向け。',ras:1,ext:'jpg'},pdf:{n:'PDF',d:'印刷や配布向け。用紙サイズを選べます。',ras:1,pap:1,ext:'pdf'},svg:{n:'SVG',d:'拡大しても粗くならない図。デザインツールで編集できます。',tr:1,ext:'svg'},json:{n:'JSON',d:'バックアップ用。「ファイル › JSONを読み込む」で元に戻せます。',data:1,ext:'json'},md:{n:'Markdown',d:'見出しと箇条書きのテキスト。メモアプリやNotionに貼れます。',data:1,ext:'md'}};
 const PAPERS={fit:{n:'内容に合わせる'},a4:{n:'A4',w:595.28,h:841.89},a3:{n:'A3',w:841.89,h:1190.55},letter:{n:'レター',w:612,h:792}};
 const SCALES=[1,2,3,4];
-let XO={fmt:'png',bg:'white',margin:48,scale:2,paper:'fit',scope:'all'};
-try{const v=JSON.parse(LS.get('mm.exp')||'{}');if(v&&typeof v==='object'){if(FMTS[v.fmt])XO.fmt=v.fmt;if(BGS[v.bg])XO.bg=v.bg;if(SCALES.includes(v.scale))XO.scale=v.scale;if(PAPERS[v.paper])XO.paper=v.paper;if(typeof v.margin==='number')XO.margin=clamp(v.margin,0,200)}}catch(e){}
+let XO={fmt:'png',bg:'white',margin:48,scale:2,paper:'fit',scope:'all',fold:'keep'};
+try{const v=JSON.parse(LS.get('mm.exp')||'{}');if(v&&typeof v==='object'){if(FMTS[v.fmt])XO.fmt=v.fmt;if(BGS[v.bg])XO.bg=v.bg;if(SCALES.includes(v.scale))XO.scale=v.scale;if(PAPERS[v.paper])XO.paper=v.paper;if(typeof v.margin==='number')XO.margin=clamp(v.margin,0,200);if(v.fold==='open')XO.fold='open'}}catch(e){}
 const scopeNode=()=>{const n=index[sel];return XO.scope==='branch'&&n&&n!==doc?n:null};
 function subDoc(n){const c=JSON.parse(JSON.stringify(n,(k,v)=>k[0]==='_'?undefined:v));delete c.kind;delete c.pos;delete c.roots;const ids=new Set();walk(n,m=>ids.add(m.id));c.links=(doc.links||[]).filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({id:l.id,a:l.a,b:l.b,...(l.t?{t:l.t}:{}),...(l.s?{s:l.s}:{})}));delete c.group;c.color=col(n);delete c.side;delete c.collapsed;c.children.forEach(ch=>{if(!ch.color)ch.color=c.color;delete ch.side});return balance(c)}
 const bgOf=()=>{const b=BGS[XO.bg];return(!b.c&&!FMTS[XO.fmt].tr)?BGS.white:b};
+const unfolded=d=>{const f=n=>{delete n.collapsed;(n.children||[]).forEach(f);(n.groups||[]).forEach(f);(n.roots||[]).forEach(f)};f(d);return d};
+const anyFolded=n=>{let f=false;walk(n||doc,m=>{if(m.collapsed&&m.children&&m.children.length&&m!==n)f=true});return f};
 function sceneFor(){
- const b=bgOf(),dark=!!b.dark,bgc=b.c||'#ffffff',n=scopeNode();
- if(!n){layout();return build(dark,false,bgc)}
- const keep=doc;doc=subDoc(n);try{layout();return build(dark,false,bgc)}finally{doc=keep;layout()}
+ const b=bgOf(),dark=!!b.dark,bgc=b.c||'#ffffff',n=scopeNode(),open=XO.fold==='open';
+ if(!n&&!open){layout();return build(dark,false,bgc)}
+ const keep=doc;doc=n?subDoc(n):JSON.parse(ser());if(open)unfolded(doc);try{layout();return build(dark,false,bgc)}finally{doc=keep;layout()}
 }
-const exportRoot=()=>{const n=scopeNode();return n?subDoc(n):JSON.parse(ser())};
+const exportRoot=()=>{const n=scopeNode(),d=n?subDoc(n):JSON.parse(ser());return XO.fold==='open'?unfolded(d):d};
 function dims(sc){const m=XO.margin,b=sc.bb;return{w:b.x1-b.x0+2*m,h:b.y1-b.y0+2*m}}
 const MAXPX=16e6;
 const effScale=(w,h,k)=>w*h*k*k>MAXPX?Math.sqrt(MAXPX/(w*h)):k;
@@ -1561,6 +1612,7 @@ function openExport(){
   <div>
    <div class="fld"><span>形式</span>${seg('xFmt',FMTS,XO.fmt)}<p class="note" id="xNote"></p></div>
    <div class="fld"><span>範囲</span>${seg('xScope',sn?{all:{n:'マップ全体'},branch:{n:'選択中の枝「'+sn.text.slice(0,12)+'」'}}:{all:{n:'マップ全体'}},XO.scope)}</div>
+   <div class="fld" id="fFold"><span>折りたたんだ枝</span>${seg('xFold',{keep:{n:'画面のまま'},open:{n:'すべて展開して書き出す'}},XO.fold)}</div>
    <div class="fld" id="fBg"><span>背景</span>${seg('xBg',BGS,XO.bg,(k,v)=>`<i style="background:${v.c||'transparent'}"></i>${esc(v.n)}`)}</div>
    <div class="fld" id="fMargin"><label for="xMargin">余白 <b id="xMv"></b></label><input type="range" id="xMargin" min="0" max="200" step="8" value="${XO.margin}"></div>
    <div class="fld" id="fScale"><span id="xScaleL">解像度</span>${seg('xScale',Object.fromEntries(SCALES.map(s=>[s,{n:s+'倍'}])),XO.scale)}</div>
@@ -1574,10 +1626,11 @@ function openExport(){
   const nameIn=c.querySelector('#xName');let nameTouched=false;
   nameIn.addEventListener('input',()=>{nameTouched=true});
   const pick=(id,key,num)=>c.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;XO[key]=num?+b.dataset.v:b.dataset.v;b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));upd()});
-  pick('xFmt','fmt');pick('xScope','scope');pick('xBg','bg');pick('xScale','scale',1);pick('xPaper','paper');
+  pick('xFmt','fmt');pick('xScope','scope');pick('xFold','fold');pick('xBg','bg');pick('xScale','scale',1);pick('xPaper','paper');
   c.querySelector('#xMargin').addEventListener('input',e=>{XO.margin=+e.target.value;upd()});
   function upd(){
-   LS.set('mm.exp',JSON.stringify({fmt:XO.fmt,bg:XO.bg,margin:XO.margin,scale:XO.scale,paper:XO.paper}));
+   LS.set('mm.exp',JSON.stringify({fmt:XO.fmt,bg:XO.bg,margin:XO.margin,scale:XO.scale,paper:XO.paper,fold:XO.fold}));
+   c.querySelector('#fFold').hidden=!anyFolded(scopeNode());
    const F=FMTS[XO.fmt];c.querySelector('#xNote').textContent=F.d;
    c.querySelector('#fBg').hidden=c.querySelector('#fMargin').hidden=!!F.data;c.querySelector('#fScale').hidden=!F.ras;c.querySelector('#fPaper').hidden=!F.pap;
    c.querySelector('#xScaleL').textContent=XO.fmt==='pdf'?'画質':'解像度';
