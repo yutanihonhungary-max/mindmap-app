@@ -1574,6 +1574,13 @@ function initPWA(){
  showAppBtn();
 }
 $('#bApp').addEventListener('click',appAction);
+{const bars=['#bar','#mbar','#lbar'].map(q=>$(q)),cur=()=>bars.find(b=>!b.hidden&&b.scrollWidth>b.clientWidth+2);
+ const upd=()=>{bars.forEach(b=>{const o=!b.hidden&&b.scrollWidth>b.clientWidth+2;b.classList.toggle('ovl',o&&b.scrollLeft>4);b.classList.toggle('ovr',o&&b.scrollLeft<b.scrollWidth-b.clientWidth-4)});const b=cur();$('#navL').hidden=!b||b.scrollLeft<=4;$('#navR').hidden=!b||b.scrollLeft>=b.scrollWidth-b.clientWidth-4};
+ bars.forEach(b=>{b.addEventListener('scroll',upd,{passive:true});b.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&b.scrollWidth>b.clientWidth){b.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});new MutationObserver(upd).observe(b,{attributes:true,attributeFilter:['hidden'],subtree:true})});
+ new ResizeObserver(upd).observe(document.body);
+ $('#navL').onclick=()=>{const b=cur();if(b)b.scrollBy({left:-Math.max(160,b.clientWidth*.7),behavior:'smooth'})};
+ $('#navR').onclick=()=>{const b=cur();if(b)b.scrollBy({left:Math.max(160,b.clientWidth*.7),behavior:'smooth'})};
+ setTimeout(upd,300);window.__barUpd=upd;}
 document.addEventListener('copy',e=>{if(editing||e.target.matches('input,textarea')||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(false)});
 document.addEventListener('cut',e=>{if(editing||e.target.matches('input,textarea')||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(true)});
 /* ---------- boot ---------- */
