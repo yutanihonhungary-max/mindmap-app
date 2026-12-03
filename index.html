@@ -365,7 +365,11 @@ const RO=n=>({x:n._ox||0,y:n._oy||0,rx:n._rx||150,ry:n._ry||100});
 const mc=document.createElement('canvas').getContext('2d');
 const tw=(t,s)=>{mc.font=`${s.wt} ${s.fs}px ${FONT}`;return mc.measureText(t||'　').width};
 const FP=16,FPX=22;
-let EX={},LAYK=null,LAYX={};const exOf=u=>EX[u.c?u.c.id:u.g.id]||0;
+let EX={},LAYK=null,LAYX={};
+// folding normally keeps the map's shape: folded branches still hold their place, they are just not drawn
+let FOLDPACK=false;try{FOLDPACK=localStorage.getItem('mm.foldpack')==='1'}catch(e){}
+const LCo=n=>FOLDPACK&&!!n.collapsed;
+const laidOut=()=>{const out=[];const f=n=>{out.push(n);if(!LCo(n)){n.children.forEach(f);(n.groups||[]).forEach(f)}};f(doc);(doc.roots||[]).forEach(f);return out};const exOf=u=>EX[u.c?u.c.id:u.g.id]||0;
 function lay(n,d,side,par){
  const s=sp(d);n._d=d;n._s=side;n._p=par;n._st=s;
  n._tw=n.text||!n.img?textW(n.text,s):0;n._lk=Math.round(s.icon*.9);n._c0=n._tw+(n.icon?8+s.icon:0)+(n.url?8+n._lk:0);
@@ -374,11 +378,11 @@ function lay(n,d,side,par){
  n._ph=!!n._ih;if(n._ph){n._cap=n.text?s.fs*1.35:0;n._capW=n.text?n._tw+(n.icon?8+s.icon:0):0}
  n._w=n._ph?Math.max(n._iw+10,n._capW||0)+(d===1?14:8):n._cw+12+(d===1?30:18);
  n._h=n._ph?n._ih+10+n._cap+22:s.fs*1.3+s.w1+12;
- const r=layUnits(n,n.collapsed?[]:n.children,d+1,side);
+ const r=layUnits(n,LCo(n)?[]:n.children,d+1,side);
  n._U=r.U;n._kh=r.tot;n._sh=Math.max(n._h,r.tot);n._sw=n._w+r.sw;
 }
 function unitsOf(p,kids){
- const gs=p.collapsed?[]:(p.groups||[]),mem={};gs.forEach(g=>g.members.forEach(id=>mem[id]=g));
+ const gs=LCo(p)?[]:(p.groups||[]),mem={};gs.forEach(g=>g.members.forEach(id=>mem[id]=g));
  const U=[];kids.forEach(c=>{const g=mem[c.id];if(g){const l=U[U.length-1];if(l&&l.g===g)l.m.push(c);else U.push({g,m:[c]})}else U.push({c})});return U;
 }
 function layUnits(p,kids,d,side){
@@ -388,7 +392,7 @@ function layUnits(p,kids,d,side){
   else{const g=u.g,ss=sp(d);u.m.forEach(c=>lay(c,d,side,p));
    const mh=u.m.reduce((a,c)=>a+c._sh,0)+gy*(u.m.length-1),msw=Math.max(...u.m.map(c=>c._sw));
    g._d=d;g._s=side;g._p=p;g._st={...ss,w2:ss.w1};g._tw=0;
-   const gk=g.collapsed?[]:g.children;let gh=0,gsw=0;g._GU=gk.map(c=>({c}));gk.forEach((c,j)=>{lay(c,d+1,side,g);gh+=c._sh+(j?sp(d+1).gy+(EX[c.id]||0):0);gsw=Math.max(gsw,sp(d+1).gx+c._sw)});
+   const gk=LCo(g)?[]:g.children;let gh=0,gsw=0;g._GU=gk.map(c=>({c}));gk.forEach((c,j)=>{lay(c,d+1,side,g);gh+=c._sh+(j?sp(d+1).gy+(EX[c.id]||0):0);gsw=Math.max(gsw,sp(d+1).gx+c._sw)});
    g._kh=gh;g._mh=mh;u.top=g.text?16:0;u.h=Math.max(mh+FP*2+u.top,gh);
    sw=Math.max(sw,sp(d).gx+msw+FPX+gsw)}
   tot+=u.h+(i?gy+exOf(u):0);
@@ -397,8 +401,8 @@ function layUnits(p,kids,d,side){
 }
 function sbox(n,B){
  const s=n._st;B.x0=Math.min(B.x0,n._x,n._ex);B.x1=Math.max(B.x1,n._x,n._ex);if(n._ph){B.y0=Math.min(B.y0,n._y-n._ih/2-16);B.y1=Math.max(B.y1,n._y+n._ih/2+10+n._cap)}else{B.y0=Math.min(B.y0,n._y-s.fs*1.45-10);B.y1=Math.max(B.y1,n._y+16)}
- if(n.collapsed)return;n.children.forEach(c=>sbox(c,B));
- (n.groups||[]).forEach(g=>{if(g._fb){B.x0=Math.min(B.x0,g._fb.x0);B.x1=Math.max(B.x1,g._fb.x1);B.y0=Math.min(B.y0,g._fb.y0-14);B.y1=Math.max(B.y1,g._fb.y1)}if(!g.collapsed)g.children.forEach(c=>sbox(c,B))});
+ if(LCo(n))return;n.children.forEach(c=>sbox(c,B));
+ (n.groups||[]).forEach(g=>{if(g._fb){B.x0=Math.min(B.x0,g._fb.x0);B.x1=Math.max(B.x1,g._fb.x1);B.y0=Math.min(B.y0,g._fb.y0-14);B.y1=Math.max(B.y1,g._fb.y1)}if(!LCo(g))g.children.forEach(c=>sbox(c,B))});
 }
 function placeUnits(p,U,tot,ex,cy,d,side){
  const gx=sp(d).gx,gy=sp(d).gy;let y=cy-tot/2;
@@ -410,7 +414,7 @@ function placeUnits(p,U,tot,ex,cy,d,side){
    const fb={x0:B.x0-FPX,x1:B.x1+FPX,y0:B.y0-FP+6,y1:B.y1+FP-6};g._fb=fb;
    const edge=side>0?fb.x1:fb.x0;g._P2={x:edge,y:(fb.y0+fb.y1)/2};g._ed={x:side,y:0};g._x=g._ex=edge;g._y=g._P2.y;
    g._lb={x:fb.x0,y:fb.y0,w:fb.x1-fb.x0,h:fb.y1-fb.y0};g._hb={x:fb.x0,y:fb.y0-14,w:fb.x1-fb.x0,h:fb.y1-fb.y0+14};
-   const gk=g.collapsed?[]:g.children;let y2=g._P2.y-g._kh/2;gk.forEach((c,j)=>{if(j)y2+=EX[c.id]||0;place(c,edge+side*sp(d+1).gx,y2+c._sh/2);y2+=c._sh+sp(d+1).gy});
+   const gk=LCo(g)?[]:g.children;let y2=g._P2.y-g._kh/2;gk.forEach((c,j)=>{if(j)y2+=EX[c.id]||0;place(c,edge+side*sp(d+1).gx,y2+c._sh/2);y2+=c._sh+sp(d+1).gy});
   }
   y+=u.h+gy;
  });
@@ -472,22 +476,22 @@ function profMerge(P,Q){Q.forEach((v,k)=>{const o=P.get(k);if(o){if(v[0]<o[0])o[
 function subProf(n,SH,M){
  if(M.has(n))return M.get(n);const z=SH.get(n),P=new Map();
  if(z){z.S.forEach(b=>profAdd(P,b,0));z.A.forEach(b=>profAdd(P,b,0))}
- if(!n.collapsed){n.children.forEach(c=>profMerge(P,subProf(c,SH,M)));(n.groups||[]).forEach(g=>profMerge(P,subProf(g,SH,M)))}
+ if(!LCo(n)){n.children.forEach(c=>profMerge(P,subProf(c,SH,M)));(n.groups||[]).forEach(g=>profMerge(P,subProf(g,SH,M)))}
  M.set(n,P);return P;
 }
 function unitProf(u,SH,M){
  // like subProf, but without the top topics' own connector (siblings always meet where they leave the parent)
- const P=new Map(),top=n=>{const z=SH.get(n);if(z)z.S.forEach(b=>profAdd(P,b,0));if(!n.collapsed){n.children.forEach(c=>profMerge(P,subProf(c,SH,M)));(n.groups||[]).forEach(g=>profMerge(P,subProf(g,SH,M)))}};
+ const P=new Map(),top=n=>{const z=SH.get(n);if(z)z.S.forEach(b=>profAdd(P,b,0));if(!LCo(n)){n.children.forEach(c=>profMerge(P,subProf(c,SH,M)));(n.groups||[]).forEach(g=>profMerge(P,subProf(g,SH,M)))}};
  if(u.c)top(u.c);else{u.m.forEach(top);profMerge(P,subProf(u.g,SH,M))}
  return P;
 }
 function resolveOverlaps(){
  const SH=new Map(),cols=[],M=new Map();
- visible().forEach(n=>{SH.set(n,shapesOf(n))});
- visible().forEach(n=>{
+ const LO=laidOut();LO.forEach(n=>{SH.set(n,shapesOf(n))});
+ LO.forEach(n=>{
   if(isR(n))[1,-1].forEach(sd=>{const U=n._US&&n._US[sd];if(U&&U.length>1)cols.push({d:0,U})});
-  else if(isG(n)){if(!n.collapsed&&n._GU&&n._GU.length>1)cols.push({d:n._d+.5,U:n._GU})}
-  else if(!n.collapsed&&n._U&&n._U.length>1)cols.push({d:n._d,U:n._U});
+  else if(isG(n)){if(!LCo(n)&&n._GU&&n._GU.length>1)cols.push({d:n._d+.5,U:n._GU})}
+  else if(!LCo(n)&&n._U&&n._U.length>1)cols.push({d:n._d,U:n._U});
  });
  const fix=[];
  cols.forEach(cl=>{
@@ -508,7 +512,7 @@ function layout(){
  index={};walk(doc,n=>{index[n.id]=n;n._vis=false});
  doc.links=(doc.links||[]).filter(l=>index[l.a]&&index[l.b]&&l.a!==l.b);
  // the overlap check is the expensive part: redo it only when something that changes shapes changed
- const key=ser()+'|'+(document.fonts?document.fonts.size+document.fonts.status:'');
+ const key=(FOLDPACK?ser():ser().replace(/"collapsed":true,?/g,''))+'|'+(document.fonts?document.fonts.size+document.fonts.status:'');
  if(key===LAYK){EX=LAYX;placeAll()}
  else{EX={};placeAll();for(let pass=0;pass<12&&resolveOverlaps();pass++)placeAll();LAYK=key;LAYX=EX}
  R.rx=doc._rx;R.ry=doc._ry;
@@ -543,7 +547,7 @@ function photoLabel(n){
 }
 function geom(n){
  if(n._ph)return geomPhoto(n);
- const s=n._st,sd=n._s,p=n._p,kids=!n.collapsed&&n.children.length>0;
+ const s=n._st,sd=n._s,p=n._p,kids=!LCo(n)&&n.children.length>0;
  const r1=rnd(n.id,'a'),r2=rnd(n.id,'b'),r3=rnd(n.id,'c');
  const P1={x:n._x,y:n._y};let P0,pd,w0;
  if(isR(p)){const o=RO(p);P0={x:o.x+sd*o.rx*.42,y:o.y+clamp((n._y-o.y)*.3,-o.ry*.45,o.ry*.45)};pd=nrm(sd,clamp((P1.y-P0.y)/Math.max(80,Math.abs(P1.x-P0.x)),-1.4,1.4));w0=s.w0}
@@ -1310,10 +1314,12 @@ function foldAll(level,base){
 function openFoldMenu(btn){
  const n=index[sel],it=[['all0','すべて展開','']];[1,2,3].forEach(l=>it.push(['all'+l,`第${l}階層まで表示`,l===1?'中心のすぐ外側だけ':'']));
  if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','この枝の中をすべて展開',''],['sub1','この枝の子だけ表示','孫から先をたたむ'])}
+ it.push(['pack',(FOLDPACK?'☑':'☐')+' たたんだら枝を詰める',FOLDPACK?'たたむと周りの枝が寄ります':'オフ: たたんでも形はそのまま']);
  $('#moreBody').innerHTML='<div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('');
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;closePops();const k=b.dataset.fo,l=+k.slice(3);
+ if(k==='pack'){FOLDPACK=!FOLDPACK;try{localStorage.setItem('mm.foldpack',FOLDPACK?'1':'0')}catch(e){}LAYK=null;render();toast(FOLDPACK?'たたむと枝を詰めます':'たたんでも形を保ちます');return}
  if(k.startsWith('all'))foldAll(l);else{const n=index[sel];if(n)foldAll(l,n)}});
 /* ---------- bar & popovers ---------- */
 const bar=$('#bar');
