@@ -1406,7 +1406,7 @@ function setFoldDeep(n,v){
 function foldAll(level,base){
  // level: 0 = expand everything, k = show k levels below the base (or the centres)
  push();let k=0;const B=base?[base]:[doc,...(doc.roots||[])];
- B.forEach(b=>{const f=(n,d)=>{if(!isR(n)&&n.children.length){const v=!!level&&d>=level;if(!!n.collapsed!==v){n.collapsed=v;k++}}if(n.collapsed&&level)return;n.children.forEach(c=>f(c,d+1));(n.groups||[]).forEach(g=>f(g,d+1))};
+ B.forEach(b=>{const f=(n,d)=>{if(!isR(n)&&n.children.length){const v=!!level&&d>=level;if(!!n.collapsed!==v){n.collapsed=v;k++}}n.children.forEach(c=>f(c,d+1));(n.groups||[]).forEach(g=>f(g,d+1))};
   if(isR(b)){b.children.forEach(c=>f(c,1));(b.groups||[]).forEach(g=>f(g,1))}else f(b,0)});
  if(!k){hist.pop();toast(level?'すでにその状態です':'折りたたまれた枝はありません');return}
  const s0=index[sel];if(s0){const h=hiddenBy(s0);if(h)sel=h.id}msel.clear();render();queueSave();
