@@ -1135,6 +1135,7 @@ const PROV={
   pick(L,tier){const small=m=>/mini|nano|luna/.test(m.id),f=fn=>L.filter(fn).sort((a,b)=>b.t-a.t)[0];return tier==='quick'?(f(small)||f(()=>true)):(f(m=>!small(m)&&/^gpt-/.test(m.id))||f(()=>true))}}
 };
 function aiHttpErr(st,m){const e=new Error(m||String(st));
+ if(/API key not valid|API_KEY_INVALID|invalid x-api-key|Incorrect API key|invalid_api_key/i.test(m||''))st=401;
  e.userMsg=st===401||st===403?'APIキーが正しくないか、権限がありません。設定し直してください':st===429?'利用上限に達しました(無料枠の上限の場合もあります)。少し待ってからお試しください':st===529||st===503||st===500?'AIが混み合っています。少し待ってからお試しください':st===404?'選んだモデルが使えません。モデルを「自動」にしてお試しください':st===400&&/credit|billing|quota/i.test(m)?'APIの残高・支払い設定を確認してください':'AIへの接続に失敗しました('+st+(m?': '+m.slice(0,80):'')+')';return e}
 const aiProv=()=>PROV[LSg('mm.aiprov')]?LSg('mm.aiprov'):'claude';
 const aiKey=p=>LSg('mm.aikey.'+(p||aiProv()));
