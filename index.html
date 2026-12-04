@@ -191,19 +191,38 @@ body.memon .srch{top:66px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
 #row{flex:1;display:flex;min-height:0;position:relative}
-#outl{width:320px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+#outl{width:var(--olw,360px);flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0;position:relative}
+body.olR #outl{order:2;border-right:0;border-left:1px solid var(--line)}
 #outl[hidden]{display:none}
-.olh{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.olh b{font-size:14px}.olh .note{flex:1;font-size:11px;min-width:120px}
-.oll{flex:1;overflow:auto;padding:6px 0 80px}
-.olr{display:flex;align-items:center;gap:4px;padding:2px 8px 2px calc(6px + var(--d)*18px);min-height:32px;cursor:pointer;font-size:14px;line-height:1.35}
-.olr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.olr.on{background:color-mix(in srgb,#6FDDFF 22%,transparent)}
-.olr.root{font-weight:800;font-size:15px;margin-top:4px}.olr.grp .olt i{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--mute)}
-.olf{width:20px;height:24px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;flex:none;padding:0}.olf:disabled{cursor:default}
-.old{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
-.olt{flex:1;min-width:0;overflow-wrap:anywhere}.olt em{color:var(--mute)}
-.olc{font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:9px;padding:0 6px}
-.oli{flex:1;min-width:0;font:inherit;border:1.5px solid #6FDDFF;border-radius:6px;padding:2px 6px;background:var(--bg);color:var(--ink);outline:none}
-@media(max-width:699px){#outl{position:absolute;inset:0;width:auto;z-index:7}}
+.olrz{position:absolute;top:0;bottom:0;right:-4px;width:8px;cursor:col-resize;z-index:2}.olrz:hover,.olrz.on{background:color-mix(in srgb,#6FDDFF 55%,transparent)}body.olR .olrz{right:auto;left:-4px}
+.olh{display:flex;align-items:center;gap:2px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}.olh b{font-size:14.5px}.olsp{flex:1}
+.olcnt{margin-left:8px;font-size:11.5px;font-weight:700;color:var(--mute);background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:999px;padding:1px 8px}
+#olFade[aria-pressed=true]{color:#0a8fb8}
+.oll{flex:1;overflow:auto;padding:8px 6px 60px}
+.olr{position:relative;display:flex;align-items:center;gap:6px;padding:3px 6px 3px calc(8px + var(--d)*22px);min-height:36px;cursor:pointer;font-size:14.5px;line-height:1.4;border-radius:10px;margin:1px 0}
+.olr::before{content:'';position:absolute;left:8px;top:0;bottom:0;width:calc(var(--d)*22px);background:repeating-linear-gradient(90deg,transparent 0 10px,color-mix(in srgb,var(--ink) 13%,transparent) 10px 11.5px,transparent 11.5px 22px);pointer-events:none}
+.olr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.olr.hv{background:color-mix(in srgb,var(--c) 13%,transparent)}
+.olr.on{background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+.olr.ed{background:color-mix(in srgb,var(--c) 26%,var(--panel));box-shadow:inset 3px 0 0 var(--c)}
+.olr.anc .olt{font-weight:700}
+.olr.d1{font-weight:700;font-size:15px;margin-top:4px}
+.olr.root{font-weight:800;font-size:16.5px;padding:8px 10px;margin:0 0 6px;background:color-mix(in srgb,var(--c) 12%,transparent)}.olr.root.on,.olr.root.ed{background:color-mix(in srgb,var(--c) 24%,transparent)}
+.olr.grp .olt i{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--mute)}
+.olf{width:22px;height:26px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;flex:none;padding:0;border-radius:6px;position:relative;z-index:1}.olf:not(:disabled):hover{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}.olf:disabled{cursor:default}
+.old{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;position:relative;z-index:1;box-shadow:0 0 0 3px var(--panel)}.olr.d1 .old{width:11px;height:11px}.olr.root .old{width:13px;height:13px}.olr.fold .old{background:var(--panel);box-shadow:0 0 0 2px var(--c),0 0 0 4px var(--panel)}
+.olt{flex:1;min-width:0;overflow-wrap:anywhere}.olt em{color:var(--mute);font-weight:400}
+.olc{font-size:11px;font-weight:800;background:color-mix(in srgb,var(--c) 75%,var(--ink));color:#fff;border-radius:9px;padding:0 6px}
+.ola{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--mute);cursor:pointer;font-size:15px;line-height:1;opacity:0;transition:opacity .12s}.olr:hover .ola,.olr.on .ola{opacity:1}.ola:hover{color:var(--ink);border-color:var(--c)}
+.oli{flex:1;min-width:0;font:inherit;font-weight:600;border:2px solid var(--c,#6FDDFF);border-radius:9px;padding:5px 9px;background:var(--bg);color:var(--ink);outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--c,#6FDDFF) 22%,transparent)}
+.olft{border-top:1px solid var(--line);padding:8px 12px 10px;display:flex;flex-direction:column;gap:5px;background:color-mix(in srgb,var(--ink) 2%,var(--panel))}
+.olpath{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12.5px;min-height:20px}.olpath button{border:0;background:none;padding:1px 5px;border-radius:6px;cursor:pointer;color:var(--mute);font:inherit}.olpath button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}.olpath button.cur{color:var(--ink);font-weight:700}.olpath i{font-style:normal;color:var(--mute);font-size:11px}
+.olkeys{font-size:11px;color:var(--mute);line-height:1.5}.olkeys kbd{font:inherit;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 4px;background:var(--panel)}
+#svg .olm{pointer-events:none;fill:none}#svg .olm rect{stroke-linejoin:round}
+#svg .olm.ed rect.r1{stroke-dasharray:10 7;animation:olmd 1s linear infinite}@keyframes olmd{to{stroke-dashoffset:-34}}
+#svg .olm.ed rect.r0{animation:olmp 1.6s ease-in-out infinite}@keyframes olmp{0%,100%{opacity:.16}50%{opacity:.34}}
+@media(prefers-reduced-motion:reduce){#svg .olm rect{animation:none!important}}
+@media(max-width:699px){body.olon #row{flex-direction:column}#outl,body.olR #outl{order:2;width:auto;height:50%;border:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08)}.olrz{display:none}.olr.on .ola,.olr.ed .ola{opacity:1}.olr:not(.on):not(.ed) .ola{display:none}.olkeys{display:none}#olSide{display:none}.olh{padding:6px 8px 6px 14px}}
 body.presenting #outl{display:none}
 .srch{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);width:min(460px,calc(100% - 24px))}
 .srch[hidden]{display:none}.srch svg{width:18px;height:18px;flex:none;color:var(--mute)}
@@ -375,7 +394,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
 </header>
-<div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olh"><b>アウトライン</b><span class="note">Enter 追加 · Tab 下げる · Shift+Tab 上げる · Alt+↑↓ 並べ替え</span><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div></aside>
+<div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olrz" id="olRz" title="ドラッグで幅を変える"></div><div class="olh"><b>アウトライン</b><span class="olcnt" id="olCnt"></span><span class="olsp"></span><button class="ib2" id="olFade" title="編集中の枝以外を薄くする" aria-label="編集中の枝以外を薄くする" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/></svg></button><button class="ib2" id="olSide" title="左右を入れ替える" aria-label="パネルを反対側に移す">⇄</button><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div><div class="olft"><div class="olpath" id="olPath"></div><div class="olkeys" id="olKeys">クリックで選ぶ · もう一度クリック(ダブルクリック)で編集</div></div></aside>
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmpc" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.4"/></filter><filter id="mmbr" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="mmch" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.2"/></filter><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
   <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off"><button class="vmic" id="edMic" hidden aria-label="声で入力" title="声で入力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
@@ -970,13 +989,14 @@ function rootPath(shape,rx,ry,seed,k){
 const pl=pts=>'M'+pts.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join('L');
 /* ---------- scene ---------- */
 function build(dark,withSel,bgc){
- const it=[],lab=[],hls=[],gr=[];const bb={x0:doc._ox-doc._rx,x1:doc._ox+doc._rx,y0:doc._oy-doc._ry,y1:doc._oy+doc._ry};
+ const it=[],lab=[],hls=[],gr=[];const FOC=withSel&&!PRES?olFocus():null,FD=.3;const bb={x0:doc._ox-doc._rx,x1:doc._ox+doc._rx,y0:doc._oy-doc._ry,y1:doc._oy+doc._ry};
  const ext=(x0,y0,x1,y1)=>{bb.x0=Math.min(bb.x0,x0);bb.y0=Math.min(bb.y0,y0);bb.x1=Math.max(bb.x1,x1);bb.y1=Math.max(bb.y1,y1)};
 
  visible().forEach(n=>{
   if(PRES&&!PRES.show.has(n.id)){n._vis=true;return}
   const q0=[it.length,lab.length,hls.length,gr.length];if(cardMode()){n._vis=true;if(!isR(n)){const c=col(n);n._c=c;drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext)}}else drawNode(n);
   if(PRES&&!PRES.hot.has(n.id))[it,lab,hls,gr].forEach((A,k)=>{for(let q=q0[k];q<A.length;q++)A[q].po=PRES.dim});
+  if(FOC&&!FOC.has(n.id))[it,lab,hls,gr].forEach((A,k)=>{for(let q=q0[k];q<A.length;q++)A[q].po=FD});
  });
  function drawNode(n){
   n._vis=true;if(isR(n))return;
@@ -1025,6 +1045,7 @@ function build(dark,withSel,bgc){
   it.push({t:'lk',d:g.d,ah:g.ah,x0:g.P0.x,y0:g.P0.y,c,sel:withSel&&selLink===l.id});
   if(l.t){mc.font=`700 15px ${FONT}`;lab.push({t:'lt',x:g.mid.x,y:g.mid.y,w:mc.measureText(l.t).width+20,s:l.t,c,bg:bgc||(dark?'#17181a':'#ffffff')})}
   if(PRES&&!(PRES.hot.has(l.a)&&PRES.hot.has(l.b))){for(let q=lq[0];q<it.length;q++)it[q].po=PRES.dim;for(let q=lq[1];q<lab.length;q++)lab[q].po=PRES.dim}
+  if(FOC&&!(FOC.has(l.a)&&FOC.has(l.b))){for(let q=lq[0];q<it.length;q++)it[q].po=FD;for(let q=lq[1];q<lab.length;q++)lab[q].po=FD}
  });
  // on dark backgrounds a highlighter glows (screen blend) instead of muddying the colour under it
  if(dark)[hls,lab].forEach(A=>A.forEach(h=>{if(h.t==='hl')h.op=.9}));
@@ -1104,7 +1125,7 @@ function render(){
   if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開(Ctrl+クリックでこの先もすべて展開)</title></circle>`;
   else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ(Ctrl+クリックでこの先もすべて)</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
- h+=srMarks();world.innerHTML=h;if(OL.on)olRender();if(MEM.on)memPaint();if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
+ h+=srMarks()+olMarks();world.innerHTML=h;if(OL.on)olRender();if(MEM.on)memPaint();if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
@@ -1728,8 +1749,35 @@ function srMarks(){
  $('#srUp').onclick=()=>srGo(-1);$('#srDn').onclick=()=>srGo(1);$('#srX').onclick=srClose;$('#zFind').onclick=srOpen;
 }
 /* ---------- outline panel: the map as an editable bullet list ---------- */
-const OL={on:false,ed:null};
-try{OL.on=localStorage.getItem('mm.outline')==='1'&&innerWidth>=700}catch(e){}
+const OL={on:false,ed:null,hov:null,fade:true,side:'R',w:360};
+try{OL.on=localStorage.getItem('mm.outline')==='1'&&innerWidth>=700;const o=JSON.parse(localStorage.getItem('mm.olui')||'{}');if(o.fade===false)OL.fade=false;if(o.side==='L')OL.side='L';if(o.w>=260)OL.w=o.w}catch(e){}
+const olSaveUI=()=>{try{localStorage.setItem('mm.olui',JSON.stringify({fade:OL.fade,side:OL.side,w:OL.w}))}catch(e){}};
+function olApplyUI(){document.body.classList.toggle('olR',OL.side==='R');document.documentElement.style.setProperty('--olw',Math.round(Math.min(OL.w,Math.max(260,innerWidth*.6)))+'px');$('#olFade').setAttribute('aria-pressed',OL.fade)}
+// what stays bright on the map while a topic is being edited in the outline: its path, its neighbours and what grows from it
+function olFocus(){
+ if(!OL.on||!OL.ed||!OL.fade)return null;const n=index[OL.ed.id];if(!n||isR(n))return null;const f=new Set();
+ for(let p=n;p;p=p._p)f.add(p.id);subIds(n,f);const p=n._p;if(p){p.children.forEach(c=>f.add(c.id));(p.groups||[]).forEach(g=>f.add(g.id))}
+ (doc.roots||[]).forEach(r=>f.add(r.id));f.add(doc.id);return f;
+}
+// on the map: a moving ring and a tag on the topic being edited, a soft ring on the row under the pointer
+function olMarks(){
+ if(!OL.on)return'<g id="olmk"></g>';let h='';const k=view.k||1,u=1/Math.max(.35,Math.min(k,1.6));
+ const ring=(id,ed)=>{const n=index[id];if(!n||!n._vis||hiddenBy(n))return;const b=isR(n)?{x:n._ox-n._rx,y:n._oy-n._ry,w:2*n._rx,h:2*n._ry}:n._hb;if(!b)return;const c=isR(n)?(n.color||ROOTC):col(n),pd=7*u;
+  const x=b.x-pd,y=b.y-pd,w=b.w+pd*2,hh=b.h+pd*2,r=Math.min(16*u,hh/2);
+  h+=`<g class="olm${ed?' ed':''}"><rect class="r0" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${r.toFixed(1)}" fill="${c}" opacity="${ed?.22:.12}"/><rect class="r1" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${r.toFixed(1)}" stroke="${c}" stroke-width="${(ed?3:2)*u}"/>`;
+  if(ed){const fs=12*u,tw=fs*4.9,th=fs*1.75,tx=x+w-tw*.75,ty=y-th*.6;
+   h+=`<rect x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" width="${tw.toFixed(1)}" height="${th.toFixed(1)}" rx="${(th/2).toFixed(1)}" fill="${c}"/><text x="${(tx+tw/2).toFixed(1)}" y="${(ty+th*.68).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="800" fill="${(([r,g,b2])=>(r*.299+g*.587+b2*.114)/255)(hx(c))>.62?'#1d1e22':'#fff'}" style="font-family:system-ui,sans-serif">✎ 編集中</text>`}
+  h+='</g>'};
+ if(OL.hov&&(!OL.ed||OL.hov!==OL.ed.id))ring(OL.hov,false);if(OL.ed)ring(OL.ed.id,true);
+ return`<g id="olmk">${h}</g>`;
+}
+function olMarksPaint(){const g=world.querySelector('#olmk');if(g)g.outerHTML=olMarks()}
+function olPath(){
+ const box=$('#olPath');if(!box)return;const n=sel&&index[sel];if(!n){box.innerHTML='<span class="note">トピックを選ぶと、ここに位置が出ます</span>';return}
+ const ps=[];for(let p=n;p;p=p._p)ps.unshift(p);
+ box.innerHTML=ps.map((p,i)=>`${i?'<i>›</i>':''}<button data-go="${p.id}"${p===n?' class="cur"':''}>${esc((isG(p)?'枠 ':'')+(p.text||'(無題)')).slice(0,40)}</button>`).join('');
+ $('#olKeys').innerHTML=OL.ed?'<kbd>Enter</kbd> 追加 · <kbd>Tab</kbd> 下げる · <kbd>Shift</kbd>+<kbd>Tab</kbd> 上げる · <kbd>Alt</kbd>+<kbd>↑↓</kbd> 並べ替え · <kbd>Esc</kbd> 元に戻す':'もう一度クリック(ダブルクリック)で編集 · ＋で子を追加';
+}
 function olKids(n){
  // display order: for a centre the right side first, then the left; a group frame follows its last member
  let ks=isR(n)?[...n.children.filter(c=>c.side!==-1),...n.children.filter(c=>c.side===-1)]:[...n.children];
@@ -1742,27 +1790,33 @@ function olRender(force){
  if(OL.ed&&!force){olMark();return}
  const rows=olRows();
  box.innerHTML=rows.map(({n,d})=>{const kids=n.children.length>0,ph=n.img?'📷 ':'',c=isR(n)?(n.color||ROOTC):col(n);
-  return `<div class="olr${isR(n)?' root':''}${isG(n)?' grp':''}" data-id="${n.id}" style="--d:${d}"><button class="olf" tabindex="-1" ${kids&&!isR(n)?'':'disabled'} aria-label="${n.collapsed?'展開':'折りたたむ'}">${kids&&!isR(n)?(n.collapsed?'▸':'▾'):''}</button><span class="old" style="--c:${c}"></span><span class="olt">${isG(n)?'<i>枠</i> ':''}${ph}${esc(n.text||'')||'<em>(無題)</em>'}</span>${n.collapsed&&kids?`<span class="olc">${descCount(n)}</span>`:''}</div>`}).join('');
+  return `<div class="olr${isR(n)?' root':''}${isG(n)?' grp':''}${d===1?' d1':''}${n.collapsed&&kids?' fold':''}" data-id="${n.id}" style="--d:${isR(n)?0:d};--c:${c}"><button class="olf" tabindex="-1" ${kids&&!isR(n)?'':'disabled'} aria-label="${n.collapsed?'展開':'折りたたむ'}">${kids&&!isR(n)?(n.collapsed?'▸':'▾'):''}</button><span class="old"></span><span class="olt">${isG(n)?'<i>枠</i> ':''}${ph}${esc(n.text||'')||'<em>(無題)</em>'}</span>${n.collapsed&&kids?`<span class="olc">${descCount(n)}</span>`:''}<button class="ola" tabindex="-1" title="子を追加" aria-label="子を追加">＋</button></div>`}).join('');
+ let cnt=0;walk(doc,x=>{if(!isR(x)&&!isG(x))cnt++});$('#olCnt').textContent=cnt+' 本';
  olMark();
 }
-function olMark(){const box=$('#olList');box.querySelectorAll('.olr.on').forEach(r=>r.classList.remove('on'));const r=sel&&box.querySelector(`.olr[data-id="${sel}"]`);if(r){r.classList.add('on');const b=box.getBoundingClientRect(),q=r.getBoundingClientRect();if(q.top<b.top||q.bottom>b.bottom)r.scrollIntoView({block:'nearest'})}}
+function olMark(){const box=$('#olList');box.querySelectorAll('.olr.on,.olr.ed,.olr.anc').forEach(r=>r.classList.remove('on','ed','anc'));
+ const n=sel&&index[sel];if(n)for(let p=n._p;p;p=p._p){const a=box.querySelector(`.olr[data-id="${p.id}"]`);if(a)a.classList.add('anc')}
+ const r=sel&&box.querySelector(`.olr[data-id="${sel}"]`);if(r){r.classList.add(OL.ed&&OL.ed.id===sel?'ed':'on');const b=box.getBoundingClientRect(),q=r.getBoundingClientRect();if(q.top<b.top+8||q.bottom>b.bottom-8)r.scrollIntoView({block:'center',behavior:'smooth'})}
+ olPath()}
 function olToggle(v){
  OL.on=v===undefined?!OL.on:v;try{localStorage.setItem('mm.outline',OL.on?'1':'0')}catch(e){}
- document.body.classList.toggle('olon',OL.on);$('#outl').hidden=!OL.on;$('#bOutl').setAttribute('aria-pressed',OL.on);
+ document.body.classList.toggle('olon',OL.on);$('#outl').hidden=!OL.on;$('#bOutl').setAttribute('aria-pressed',OL.on);olApplyUI();if(!OL.on){OL.hov=null;OL.ed=null}
  if(OL.on)olRender(true);requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd()});
 }
 function olEdit(id,caret){
  const box=$('#olList'),row=box.querySelector(`.olr[data-id="${id}"]`);if(!row)return;const n=index[id];if(!n)return;
  if(OL.ed)olCommit();sel=id;msel.clear();
  const t=row.querySelector('.olt'),inp=document.createElement('input');inp.className='oli';inp.value=n.text||'';inp.setAttribute('aria-label','トピックの文字');
- t.replaceWith(inp);OL.ed={id,inp,orig:n.text||''};inp.focus();const L=inp.value.length;inp.setSelectionRange(caret==='start'?0:L,L);
+ t.replaceWith(inp);OL.ed={id,inp,orig:n.text||''};row.classList.add('ed');inp.focus();const L=inp.value.length;inp.setSelectionRange(caret==='start'?0:L,L);
  render();ensureVisible(n);
+ let raf=0;inp.addEventListener('input',()=>{if(!OL.ed||OL.ed.inp!==inp)return;n.text=inp.value.replace(/\s+/g,' ');cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{render();ensureVisible(n)})});
  inp.addEventListener('keydown',olKey);inp.addEventListener('blur',()=>setTimeout(()=>{if(OL.ed&&OL.ed.inp===inp&&document.activeElement!==inp){olCommit();olRender(true)}},0));
  inp.addEventListener('paste',e=>{const t2=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t2||!/\n/.test(t2.trim()))return;e.preventDefault();olPasteLines(t2)});
 }
 function olCommit(){
  const E=OL.ed;if(!E)return;OL.ed=null;const n=index[E.id];if(!n)return;const v=E.inp.value.replace(/\s+/g,' ').trim();
- if(v!==(n.text||'')&&!(isR(n)&&!v)){push();n.text=v;render();queueSave()}
+ // the map already shows what was typed; one undo step brings back the text from before
+ if(v!==E.orig&&!(isR(n)&&!v)){n.text=E.orig;push();n.text=v;render();queueSave()}else{n.text=E.orig;render()}
 }
 function olAfter(fn){
  // run a structural change, redraw and keep typing in the outline
@@ -1788,7 +1842,7 @@ function olKey(e){
  if(k==='Backspace'&&!inp.value&&!isR(n)&&!isG(n)&&!n.children.length){e.preventDefault();const R=rows(),prev=R[R.indexOf(n)-1];OL.ed=null;
   push();const p=n._p;p.children.splice(p.children.indexOf(n),1);sel=prev?prev.id:p.id;render();queueSave();olRender(true);if(prev)olEdit(prev.id);return}
  if(k==='Escape'){e.preventDefault();inp.value=E.orig;olCommit();olRender(true);svg.focus&&svg.focus();return}
- if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();OL.ed=null;e.shiftKey?redo():undo();olRender(true)}
+ if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();n.text=E.orig;OL.ed=null;e.shiftKey?redo():undo();olRender(true)}
 }
 function olPasteLines(t){
  // several lines pasted into a row become topics under it (indentation kept)
@@ -1799,13 +1853,28 @@ function olPasteLines(t){
 }
 $('#olList').addEventListener('click',e=>{const r=e.target.closest('.olr');if(!r)return;const n=index[r.dataset.id];if(!n)return;
  if(e.target.closest('.olf')){if(OL.ed)olCommit();toggleFold(n,e.ctrlKey||e.metaKey);olRender(true);return}
+ if(e.target.closest('.ola')){if(OL.ed)olCommit();olAfter(()=>{push();const m=N('');if(isR(n)){m.side=balSide(n);m.color=freeColor(n)}n.collapsed=false;n.children.push(m);return m.id});return}
  if(e.target.closest('.oli'))return;
  if(sel===n.id&&!OL.ed){olEdit(n.id);return}
  if(OL.ed)olCommit();sel=n.id;msel.clear();render();olRender(true);ensureVisible(n)});
 $('#olList').addEventListener('dblclick',e=>{const r=e.target.closest('.olr');if(r&&!e.target.closest('.olf,.oli'))olEdit(r.dataset.id)});
 $('#bOutl').onclick=()=>olToggle();$('#olX').onclick=()=>olToggle(false);
+$('#olList').addEventListener('pointerover',e=>{const r=e.target.closest('.olr'),id=r?r.dataset.id:null;if(id===OL.hov)return;OL.hov=id;olMarksPaint()});
+$('#olList').addEventListener('pointerleave',()=>{if(!OL.hov)return;OL.hov=null;olMarksPaint()});
+$('#olPath').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const n=index[b.dataset.go];if(!n)return;if(OL.ed)olCommit();sel=n.id;msel.clear();render();olRender(true);ensureVisible(n)});
+$('#olFade').onclick=()=>{OL.fade=!OL.fade;olSaveUI();olApplyUI();render();if(OL.ed)OL.ed.inp.focus()};
+$('#olSide').onclick=()=>{OL.side=OL.side==='R'?'L':'R';olSaveUI();olApplyUI();requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd()})};
+// the map tells the outline which row the pointer is on
+world.addEventListener('pointerover',e=>{if(!OL.on)return;const t=e.target.closest&&e.target.closest('[data-id]'),id=t?t.dataset.id:null,box=$('#olList');
+ box.querySelectorAll('.olr.hv').forEach(r=>r.classList.remove('hv'));if(id){const r=box.querySelector(`.olr[data-id="${id}"]`);if(r)r.classList.add('hv')}});
+// panel width: drag its inner edge
+(()=>{const z=$('#olRz');let st=null;
+ z.addEventListener('pointerdown',e=>{e.preventDefault();z.setPointerCapture(e.pointerId);z.classList.add('on');st={x:e.clientX,w:$('#outl').getBoundingClientRect().width}});
+ z.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x;OL.w=Math.max(260,Math.min(innerWidth*.6,st.w+(OL.side==='R'?-dx:dx)));olApplyUI();window.__barUpd&&window.__barUpd()});
+ const end=()=>{if(!st)return;st=null;z.classList.remove('on');olSaveUI();applyView()};z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);
+ z.addEventListener('dblclick',()=>{OL.w=360;olApplyUI();olSaveUI();applyView()})})();
 $('#olCopy').onclick=async()=>{try{await navigator.clipboard.writeText(outline());toast('箇条書きでコピーしました')}catch(e){textModal('アウトライン',outline())}};
-if(OL.on)setTimeout(()=>olToggle(true),0);
+olApplyUI();if(OL.on)setTimeout(()=>olToggle(true),0);
 /* ---------- memorise mode: hide topics, tap to reveal ---------- */
 const MEM={on:false,lv:'d2',rev:new Set()};
 try{const o=JSON.parse(localStorage.getItem('mm.mem')||'{}');if(o.lv)MEM.lv=o.lv}catch(e){}
