@@ -114,7 +114,8 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .aith button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff;cursor:pointer;font-size:12px}
 .airow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.airow input[type=password]{flex:1;min-width:180px}
 .aichk{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}.aichk label{display:flex;gap:6px;align-items:center}
-.aikey{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.aikey summary{cursor:pointer;font-weight:800;font-size:14px}
+.aikey{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.aikey{display:flex;flex-direction:column;gap:8px}.aikey select,.card .aikey input{height:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);color:var(--ink);font-size:14px}.aikey select{flex:1;min-width:0}.aikey summary{cursor:pointer;font-weight:800;font-size:14px}
 .aiprog{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}.aiprog[hidden]{display:none}
 .aibar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.aibar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#C9A2FF,#6FDDFF);animation:aib 1.2s ease-in-out infinite}
 @keyframes aib{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
@@ -1110,32 +1111,87 @@ $('#bRoot').onclick=addRoot;
 $('#bAI').onclick=openAI;
 $('#zFold').onclick=e=>{e.stopPropagation();openFoldMenu($('#zFold'))};
 /* ---------- ai provider ---------- */
-// Claude API with the person's own key (kept only on this device)
-const AIKEY='mm.aikey';
-const aiKey=()=>{try{return localStorage.getItem(AIKEY)||''}catch(e){return''}};
+// The person's own API key — Claude (Anthropic), Gemini (Google) or ChatGPT (OpenAI). Keys stay on this device.
+const LSg=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},LSs=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+if(LSg('mm.aikey')&&!LSg('mm.aikey.claude')){LSs('mm.aikey.claude',LSg('mm.aikey'));LSs('mm.aikey','')}
+const PROV={
+ claude:{n:'Claude',co:'Anthropic',url:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',ok:v=>/^sk-ant-/.test(v),
+  fb:{quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'},
+  async list(k){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+   return (j.data||[]).map(m=>({id:m.id,n:m.display_name||m.id,t:Date.parse(m.created_at)||0}))},
+  pick(L,tier){const f=re=>L.filter(m=>re.test(m.id)).sort((a,b)=>b.t-a.t)[0];return (tier==='quick'?f(/haiku/):tier==='complex'?f(/opus/):f(/sonnet/))||f(/sonnet|opus|haiku/)}},
+ gemini:{n:'Gemini',co:'Google',url:'https://aistudio.google.com/apikey',ph:'AIza...',ok:v=>/^AIza[\w-]{20,}$/.test(v),
+  fb:{quick:'gemini-flash-lite-latest',default:'gemini-flash-latest',complex:'gemini-pro-latest'},
+  async list(k){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+   return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini-/.test(m.name)&&!/tts|image|live|audio|embed|transcribe|robotics|translate|omni|vision|learnlm|aqa|exp-\d|computer/i.test(m.name))
+    .map(m=>({id:m.name.replace(/^models\//,''),n:m.displayName||m.name}))},
+  pick(L,tier){const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0},stable=m=>!/preview|exp|latest/.test(m.id);
+   const f=re=>L.filter(m=>re.test(m.id)).sort((a,b)=>ver(b.id)-ver(a.id)||(stable(b)-stable(a)))[0];
+   return tier==='quick'?(f(/flash-lite/)||f(/flash/)):tier==='complex'?(f(/-pro\b/)||f(/flash(?!-lite)/)):(f(/flash(?!-lite)/)||f(/./))}},
+ openai:{n:'ChatGPT',co:'OpenAI',url:'https://platform.openai.com/api-keys',ph:'sk-...',ok:v=>/^sk-/.test(v)&&!/^sk-ant-/.test(v),
+  fb:{quick:'gpt-5-mini',default:'gpt-5',complex:'gpt-5'},
+  async list(k){const r=await fetch('https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+k}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+   return (j.data||[]).filter(m=>/^(gpt-|o\d)/.test(m.id)&&!/audio|realtime|image|tts|transcribe|search|embed|codex|cyber|oss|instruct|moderation|chat-latest|\d{4}-\d\d-\d\d/.test(m.id)).map(m=>({id:m.id,n:m.id,t:m.created||0}))},
+  pick(L,tier){const small=m=>/mini|nano|luna/.test(m.id),f=fn=>L.filter(fn).sort((a,b)=>b.t-a.t)[0];return tier==='quick'?(f(small)||f(()=>true)):(f(m=>!small(m)&&/^gpt-/.test(m.id))||f(()=>true))}}
+};
+function aiHttpErr(st,m){const e=new Error(m||String(st));
+ e.userMsg=st===401||st===403?'APIキーが正しくないか、権限がありません。設定し直してください':st===429?'利用上限に達しました(無料枠の上限の場合もあります)。少し待ってからお試しください':st===529||st===503||st===500?'AIが混み合っています。少し待ってからお試しください':st===404?'選んだモデルが使えません。モデルを「自動」にしてお試しください':st===400&&/credit|billing|quota/i.test(m)?'APIの残高・支払い設定を確認してください':'AIへの接続に失敗しました('+st+(m?': '+m.slice(0,80):'')+')';return e}
+const aiProv=()=>PROV[LSg('mm.aiprov')]?LSg('mm.aiprov'):'claude';
+const aiKey=p=>LSg('mm.aikey.'+(p||aiProv()));
+const aiModels=p=>{try{return JSON.parse(LSg('mm.aimodels.'+p)||'null')}catch(e){return null}};
+async function aiRefreshModels(p){const L=await PROV[p].list(aiKey(p));if(L.length)LSs('mm.aimodels.'+p,JSON.stringify(L));return L}
+function aiModelFor(p,tier){const set=LSg('mm.aimodel.'+p);if(set)return set;const L=aiModels(p);const m=L&&PROV[p].pick(L,tier);return m?m.id:PROV[p].fb[tier]||PROV[p].fb.default}
 const b64=b=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ng;r.readAsDataURL(b)});
+async function* sseLines(r){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+ for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  while((i=buf.search(/\r?\n\r?\n/))>=0){const ev=buf.slice(0,i);buf=buf.slice(i).replace(/^\r?\n\r?\n/,'');for(const l of ev.split(/\r?\n/))if(l.startsWith('data:'))yield l.slice(5).trim()}}
+ if(buf.trim())for(const l of buf.split(/\r?\n/))if(l.startsWith('data:'))yield l.slice(5).trim()}
 const AI={ready:()=>true,images:async()=>true,needKey:()=>!aiKey(),
- keyUI:()=>`<details class="aikey" ${aiKey()?'':'open'}><summary>Claude APIキー ${aiKey()?'(設定済み)':'(未設定)'}</summary>
-  <p class="note">AIの利用には Anthropic の APIキーが必要です。<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> で作成できます。料金はキーの持ち主のアカウントに請求されます。キーはこの端末の中にだけ保存され、同期やほかへの送信はしません(AnthropicのAPIにだけ送ります)。</p>
-  <div class="airow"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-..." value=""><button class="btn" id="aiKeySave" type="button">保存</button>${aiKey()?'<button class="btn" id="aiKeyDel" type="button">削除</button>':''}</div></details>`,
- bindKey(c){const i=c.querySelector('#aiKey');if(!i)return;const save=()=>{const v=i.value.trim();if(!/^sk-/.test(v)){toast('APIキーは sk- で始まります');return}try{localStorage.setItem(AIKEY,v)}catch(e){}i.value='';c.querySelector('.aikey summary').textContent='Claude APIキー (設定済み)';c.querySelector('.aikey').open=false;toast('APIキーを保存しました')};
-  c.querySelector('#aiKeySave').onclick=save;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
-  const d=c.querySelector('#aiKeyDel');d&&(d.onclick=()=>{try{localStorage.removeItem(AIKEY)}catch(e){}c.querySelector('.aikey summary').textContent='Claude APIキー (未設定)';d.remove();toast('APIキーを削除しました')})},
+ keyUI(){const p=aiProv();return `<details class="aikey" ${aiKey()?'':'open'}><summary id="aiSum"></summary>
+  <div class="seg" id="aiProv" role="group">${Object.entries(PROV).map(([k,v])=>`<button class="opt" data-v="${k}" aria-pressed="${k===p}">${v.n}</button>`).join('')}</div>
+  <p class="note" id="aiKeyNote"></p>
+  <div class="airow"><input id="aiKey" type="password" autocomplete="off" value=""><button class="btn" id="aiKeySave" type="button">保存</button><button class="btn" id="aiKeyDel" type="button">削除</button></div>
+  <div class="airow"><span class="note">モデル</span><select id="aiModel"></select><button class="btn" id="aiModelRe" type="button" title="使えるモデルの一覧を取り直す">↻</button></div></details>`},
+ bindKey(c){
+  const q=s=>c.querySelector(s),sum=q('#aiSum'),note=q('#aiKeyNote'),inp=q('#aiKey'),sel2=q('#aiModel');
+  const fill=()=>{const p=aiProv(),P=PROV[p],k=aiKey(p),L=aiModels(p)||[],cur=LSg('mm.aimodel.'+p);
+   sum.textContent=`AI: ${P.n}${k?' (キー設定済み)':' (キー未設定)'}`;inp.placeholder=P.ph;q('#aiKeyDel').hidden=!k;
+   note.innerHTML=`${P.co} の APIキーを使います。<a href="${P.url}" target="_blank" rel="noopener">${P.co}のキー発行ページ</a>で作成できます${p==='gemini'?'(無料枠あり)':''}。料金はキーの持ち主のアカウントに請求されます。キーはこの端末の中にだけ保存され、同期はしません(${P.co}にだけ送ります)。`;
+   const tier=AIO.tier||'default',auto=L.length?P.pick(L,tier):null;
+   sel2.innerHTML=`<option value="">自動(${esc(auto?auto.id:P.fb[tier])})</option>`+L.map(m=>`<option value="${esc(m.id)}">${esc(m.n===m.id?m.id:m.n+' — '+m.id)}</option>`).join('')+(cur&&!L.some(m=>m.id===cur)?`<option value="${esc(cur)}">${esc(cur)}</option>`:'');sel2.value=cur;sel2.disabled=!k};
+  const refresh=async()=>{const p=aiProv();if(!aiKey(p))return;sel2.disabled=true;try{await aiRefreshModels(p)}catch(e){toast(e.userMsg||'モデル一覧を取得できませんでした')}fill()};
+  q('#aiProv').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;LSs('mm.aiprov',b.dataset.v);c.querySelectorAll('#aiProv .opt').forEach(x=>x.setAttribute('aria-pressed',x===b));inp.value='';fill();if(aiKey()&&!aiModels(aiProv()))refresh()});
+  const save=async()=>{const p=aiProv(),v=inp.value.trim();if(!PROV[p].ok(v)){toast(`${PROV[p].n}のキーの形ではないようです(${PROV[p].ph})`);return}LSs('mm.aikey.'+p,v);inp.value='';fill();toast('APIキーを保存しました');await refresh()};
+  q('#aiKeySave').onclick=save;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+  q('#aiKeyDel').onclick=()=>{const p=aiProv();LSs('mm.aikey.'+p,'');LSs('mm.aimodels.'+p,'');LSs('mm.aimodel.'+p,'');fill();toast('APIキーを削除しました')};
+  sel2.onchange=()=>LSs('mm.aimodel.'+aiProv(),sel2.value);q('#aiModelRe').onclick=refresh;
+  c.querySelector('#aiTier').addEventListener('click',()=>setTimeout(fill,0));
+  fill();
+ },
  async run(prompt,{images,tier,onText,signal}){
-  const model={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'}[tier]||'claude-sonnet-5-5';
-  const content=[];for(const b of images||[])content.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}});content.push({type:'text',text:prompt});
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-   body:JSON.stringify({model,max_tokens:16000,stream:true,messages:[{role:'user',content}]})});
-  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const err=new Error(m);
-   err.userMsg=r.status===401?'APIキーが正しくありません。設定し直してください':r.status===429?'利用上限に達しました。少し待ってからお試しください':r.status===529||r.status===503?'Claudeが混み合っています。少し待ってからお試しください':r.status===400&&/credit/i.test(m)?'APIのクレジット残高が足りません':'AIへの接続に失敗しました('+r.status+')';throw err}
-  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
-  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
-   while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);const line=ev.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;
-    try{const j=JSON.parse(line.slice(5));if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){out+=j.delta.text;onText&&onText(out)}else if(j.type==='error'){const e=new Error(j.error&&j.error.message);e.userMsg='AIの処理中にエラーが起きました';throw e}}catch(e){if(e.userMsg)throw e}}}
+  const p=aiProv(),k=aiKey(p),model=aiModelFor(p,tier||'default'),imgs=[];for(const b of images||[])imgs.push({type:b.type||'image/jpeg',data:await b64(b)});let out='',r;
+  if(p==='claude'){
+   r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model,max_tokens:16000,stream:true,messages:[{role:'user',content:[...imgs.map(i=>({type:'image',source:{type:'base64',media_type:i.type,data:i.data}})),{type:'text',text:prompt}]}]})});
+   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw aiHttpErr(r.status,m)}
+   for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){out+=j.delta.text;onText&&onText(out)}else if(j.type==='error')throw aiHttpErr(500,j.error&&j.error.message)}
+  }else if(p==='gemini'){
+   r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':k},
+    body:JSON.stringify({contents:[{role:'user',parts:[...imgs.map(i=>({inline_data:{mime_type:i.type,data:i.data}})),{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:32000}})});
+   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw aiHttpErr(r.status,m)}
+   for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(j.error.code||500,j.error.message);
+    const c0=j.candidates&&j.candidates[0];((c0&&c0.content&&c0.content.parts)||[]).forEach(pt=>{if(pt.text&&!pt.thought){out+=pt.text}});onText&&onText(out);
+    if(c0&&c0.finishReason==='SAFETY'){const e=new Error('safety');e.userMsg='Geminiの安全フィルターで止められました。文章を変えてお試しください';throw e}}
+  }else{
+   r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'content-type':'application/json',authorization:'Bearer '+k},
+    body:JSON.stringify({model,stream:true,response_format:{type:'json_object'},max_completion_tokens:32000,messages:[{role:'user',content:[{type:'text',text:prompt},...imgs.map(i=>({type:'image_url',image_url:{url:`data:${i.type};base64,${i.data}`}}))]}]})});
+   if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw aiHttpErr(r.status,m)}
+   for await(const d of sseLines(r)){if(d==='[DONE]')break;let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(500,j.error.message);const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){out+=t;onText&&onText(out)}}
+  }
   return out;
  }};
-/* ---------- /ai provider ---------- */
 $('#bAI').hidden=false;
+/* ---------- /ai provider ---------- */
 /* ---------- AI: text / images → mind map ---------- */
 const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,tier:'default'},o)})();
 const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
@@ -1201,7 +1257,10 @@ function applyAI(res,mode){
  if(mode==='new'){balance(root);root.links=links;openDoc(root);sel=root.id;render();setTimeout(fit,60)}
  else if(mode==='root'){if(editing)commit();push();const bb=S?S.bb:{x0:0,x1:0,y0:0,y1:0},k=(doc.roots||[]).length;
   const r={id:root.id,kind:'r',text:root.text,children:root.children,color:ROOTPAL[k%ROOTPAL.length],pos:{x:Math.round(bb.x1+520),y:Math.round((bb.y0+bb.y1)/2)}};if(root.icon)r.icon=root.icon;
-  balance(r);r.children.forEach(c=>{delete c.color});r.children.forEach((c,i)=>c.color=PAL[(i+3)%10]);(doc.roots=doc.roots||[]).push(r);doc.links=(doc.links||[]).concat(links);sel=r.id;msel.clear();render();ensureVisible(r);queueSave()}
+  balance(r);r.children.forEach(c=>{delete c.color});r.children.forEach((c,i)=>c.color=PAL[(i+3)%10]);(doc.roots=doc.roots||[]).push(r);doc.links=(doc.links||[]).concat(links);sel=r.id;msel.clear();render();
+  // slide the new centre right until its left-hand branches clear what was already on the page
+  {let mx=r._ox-r._rx;walk(r,m=>{if(m._lb)mx=Math.min(mx,m._lb.x);if(m._pts)m._pts.forEach(q=>{if(q.x<mx)mx=q.x})});const dx=bb.x1+140-mx;if(dx>0){r.pos.x=Math.round(r.pos.x+dx);render()}}
+  ensureVisible(r);queueSave()}
  else{const t=index[sel];if(!t){toast('追加先の枝を選んでください');return false}if(editing)commit();push();t.collapsed=false;
   const add=root.children.length<=10?root.children:[root];
   add.forEach(n=>{if(isR(t)){n.side=balSide(t);n.color=freeColor(t)}t.children.push(n)});doc.links=(doc.links||[]).concat(links);sel=add[0].id;msel.clear();render();ensureVisible(add[0]);queueSave()}
