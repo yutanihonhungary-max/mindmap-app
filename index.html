@@ -106,6 +106,18 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
 #svg [data-fold]{cursor:pointer}
+.btn.ai{background:linear-gradient(135deg,color-mix(in srgb,#C9A2FF 26%,var(--panel)),color-mix(in srgb,#6FDDFF 22%,var(--panel)));gap:6px}
+.aiin{position:relative;display:flex;flex-direction:column;gap:8px}
+.card .aiin textarea{min-height:200px;max-height:42vh}
+.aiimgs{display:flex;gap:8px;flex-wrap:wrap}.aiimgs:empty{display:none}
+.aith{position:relative;width:84px;height:64px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.aith img{width:100%;height:100%;object-fit:cover}
+.aith button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff;cursor:pointer;font-size:12px}
+.airow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.airow input[type=password]{flex:1;min-width:180px}
+.aichk{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}.aichk label{display:flex;gap:6px;align-items:center}
+.aikey{border:1px solid var(--line);border-radius:12px;padding:8px 12px}.aikey summary{cursor:pointer;font-weight:800;font-size:14px}
+.aiprog{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}.aiprog[hidden]{display:none}
+.aibar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.aibar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#C9A2FF,#6FDDFF);animation:aib 1.2s ease-in-out infinite}
+@keyframes aib{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
 #pips{position:absolute;inset:0;z-index:3;pointer-events:none}
 .pip{pointer-events:auto;position:absolute;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0/.28),0 2px 8px rgb(0 0 0/.12);overflow:hidden;min-width:160px;min-height:120px;touch-action:none}
 .pip.flash{animation:pipf .5s}@keyframes pipf{0%{box-shadow:0 0 0 4px #e0457b}100%{box-shadow:0 14px 40px rgb(0 0 0/.28)}}
@@ -229,6 +241,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   </div>
   <button class="btn" id="bFile" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
   <button class="btn" id="bApp" hidden data-st=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
+  <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button>
   <button class="btn" id="bUndo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
@@ -1094,7 +1107,157 @@ $('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-mo]'
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
+$('#bAI').onclick=openAI;
 $('#zFold').onclick=e=>{e.stopPropagation();openFoldMenu($('#zFold'))};
+/* ---------- ai provider ---------- */
+// Claude API with the person's own key (kept only on this device)
+const AIKEY='mm.aikey';
+const aiKey=()=>{try{return localStorage.getItem(AIKEY)||''}catch(e){return''}};
+const b64=b=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ng;r.readAsDataURL(b)});
+const AI={ready:()=>true,images:async()=>true,needKey:()=>!aiKey(),
+ keyUI:()=>`<details class="aikey" ${aiKey()?'':'open'}><summary>Claude APIキー ${aiKey()?'(設定済み)':'(未設定)'}</summary>
+  <p class="note">AIの利用には Anthropic の APIキーが必要です。<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> で作成できます。料金はキーの持ち主のアカウントに請求されます。キーはこの端末の中にだけ保存され、同期やほかへの送信はしません(AnthropicのAPIにだけ送ります)。</p>
+  <div class="airow"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-..." value=""><button class="btn" id="aiKeySave" type="button">保存</button>${aiKey()?'<button class="btn" id="aiKeyDel" type="button">削除</button>':''}</div></details>`,
+ bindKey(c){const i=c.querySelector('#aiKey');if(!i)return;const save=()=>{const v=i.value.trim();if(!/^sk-/.test(v)){toast('APIキーは sk- で始まります');return}try{localStorage.setItem(AIKEY,v)}catch(e){}i.value='';c.querySelector('.aikey summary').textContent='Claude APIキー (設定済み)';c.querySelector('.aikey').open=false;toast('APIキーを保存しました')};
+  c.querySelector('#aiKeySave').onclick=save;i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
+  const d=c.querySelector('#aiKeyDel');d&&(d.onclick=()=>{try{localStorage.removeItem(AIKEY)}catch(e){}c.querySelector('.aikey summary').textContent='Claude APIキー (未設定)';d.remove();toast('APIキーを削除しました')})},
+ async run(prompt,{images,tier,onText,signal}){
+  const model={quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'}[tier]||'claude-sonnet-5-5';
+  const content=[];for(const b of images||[])content.push({type:'image',source:{type:'base64',media_type:b.type||'image/jpeg',data:await b64(b)}});content.push({type:'text',text:prompt});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':aiKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model,max_tokens:16000,stream:true,messages:[{role:'user',content}]})});
+  if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}const err=new Error(m);
+   err.userMsg=r.status===401?'APIキーが正しくありません。設定し直してください':r.status===429?'利用上限に達しました。少し待ってからお試しください':r.status===529||r.status===503?'Claudeが混み合っています。少し待ってからお試しください':r.status===400&&/credit/i.test(m)?'APIのクレジット残高が足りません':'AIへの接続に失敗しました('+r.status+')';throw err}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='';
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+   while((i=buf.indexOf('\n\n'))>=0){const ev=buf.slice(0,i);buf=buf.slice(i+2);const line=ev.split('\n').find(l=>l.startsWith('data:'));if(!line)continue;
+    try{const j=JSON.parse(line.slice(5));if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){out+=j.delta.text;onText&&onText(out)}else if(j.type==='error'){const e=new Error(j.error&&j.error.message);e.userMsg='AIの処理中にエラーが起きました';throw e}}catch(e){if(e.userMsg)throw e}}}
+  return out;
+ }};
+/* ---------- /ai provider ---------- */
+$('#bAI').hidden=false;
+/* ---------- AI: text / images → mind map ---------- */
+const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,tier:'default'},o)})();
+const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
+const ICON_HELP=()=>Object.entries(ICONS).map(([k,v])=>`${k}=${v.n}`).join(', ');
+function aiPrompt(text,nImg,o){
+ const size={low:'ざっくり: 主要な枝 3〜6本、全体で 12〜30 トピック、深さ 2〜3 段',mid:'ふつう: 主要な枝 4〜8本、全体で 25〜70 トピック、深さ 3〜4 段',high:'くわしく: 主要な枝 4〜10本、全体で 60〜160 トピック、深さ 4〜5 段。細かい事実や数値も残す'}[o.depth];
+ const lang={src:'元の文章と同じ言語で書く(専門用語は原文のまま)',ja:'日本語で書く(専門用語は一般的な日本語訳を使い、必要なら英語を括弧で添える)',en:'Write every topic in English',both:'各トピックを「日本語 / English」の形で日英併記する(短く)'}[o.lang];
+ return `あなたは情報を構造化するのが得意な編集者です。以下の${text?'文章':''}${text&&nImg?'と':''}${nImg?`画像${nImg}枚(スライドやノートなど。文字や図を読み取る)`:''}の内容を、手描き風マインドマップ用の木構造に整理してください。
+
+# ルール
+- 中心テーマを1つ決め、内容を論理的なまとまりごとに枝分けする
+- 量の目安: ${size}
+- 各トピックは文ではなく「短いキーワード・句」にする(日本語なら目安 2〜14 文字、英語なら 1〜4 語)。説明文・句点・「〜である」は入れない
+- 元の内容に書かれている事実だけを使い、推測や水増しをしない。重要な固有名詞・用語・数値は残す
+- 同じ階層の兄弟は同じ種類の切り口にそろえる(例: 原因/症状/治療)。並び順は意味の流れに沿わせる
+- 言語: ${lang}
+${o.icons?`- 主要な枝(第1階層)には内容に合うアイコンを付けてよい。使えるのは次のキーだけ: ${ICON_HELP()}。合うものがなければ付けない`:'- アイコンは付けない'}
+${o.hl?'- 特に重要な語(試験やまとめで必須のもの)には "hl":true を付ける。全体の1割以下に絞る':''}
+${o.links?'- 別々の枝にあるトピック同士に強い関係(原因→結果、対比など)があれば、最大5本まで links に入れる。links で使うトピックにだけ短い "id" を付ける':'- links は空配列にする'}
+${o.focus?`- 利用者の要望: ${o.focus}`:''}
+
+# 出力
+次の形の JSON だけを出力する。前置き・説明・コードブロック記号は書かない。
+{"title":"中心テーマ","icon":"任意のアイコンキー","children":[{"text":"主要な枝","icon":"キー","children":[{"text":"子","hl":true,"id":"a1","children":[]}]}],"links":[{"from":"a1","to":"b2","label":"短いラベル"}]}
+${text?`
+# 文章
+<<<
+${text}
+>>>`:''}`;
+}
+// tolerant JSON: strips fences / prose and closes a cut-off answer
+function looseJSON(t){
+ t=String(t||'').replace(/```(?:json)?/gi,'');const i=t.indexOf('{');if(i<0)throw new Error('nojson');t=t.slice(i);
+ try{return JSON.parse(t.slice(0,t.lastIndexOf('}')+1))}catch(e){}
+ const st=[];let inS=false,esc2=false,last=0;
+ for(let k=0;k<t.length;k++){const c=t[k];if(inS){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inS=false;continue}
+  if(c==='"')inS=true;else if(c==='{'||c==='[')st.push(c);else if(c==='}'||c===']'){st.pop();last=k+1}}
+ let s=t.slice(0,last).replace(/,\s*$/,'');const st2=[];inS=false;esc2=false;
+ for(const c of s){if(inS){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inS=false;continue}if(c==='"')inS=true;else if(c==='{'||c==='[')st2.push(c);else if(c==='}'||c===']')st2.pop()}
+ s=s.replace(/,\s*$/,'')+st2.reverse().map(c=>c==='{'?'}':']').join('');return JSON.parse(s);
+}
+function aiToTree(j){
+ // validate the model's answer and turn it into map nodes
+ let count=0;const ids={};
+ const clean=v=>String(v==null?'':v).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,80);
+ const mk=(src,d)=>{if(!src||count>=400)return null;const t=clean(src.text||src.title||src.name);if(!t)return null;count++;
+  const n=N(t);if(src.icon&&ICONS[src.icon]&&d<=2)n.icon=src.icon;if(src.hl===true)n.hl=GPAL[0][0];if(src.id!=null)ids[String(src.id)]=n.id;
+  if(Array.isArray(src.children)&&d<7)src.children.forEach(c=>{const m=mk(c,d+1);if(m)n.children.push(m)});return n};
+ const kids=Array.isArray(j)?j:(j.children||j.branches||[]);
+ const root=N(clean(j.title||j.text||'まとめ')||'まとめ',{color:ROOTC});if(j.icon&&ICONS[j.icon])root.icon=j.icon;
+ kids.forEach(c=>{const m=mk(c,1);if(m)root.children.push(m)});
+ const links=(Array.isArray(j.links)?j.links:[]).map(l=>{const a=ids[String(l&&l.from)],b=ids[String(l&&l.to)];if(!a||!b||a===b)return null;const o={id:uid(),a,b};const lb=clean(l.label).slice(0,24);if(lb)o.t=lb;return o}).filter(Boolean).slice(0,8);
+ return{root,links,count};
+}
+async function aiImageBlob(f){
+ // shrink pictures before sending (keeps requests fast and inside size limits)
+ const bmp=await createImageBitmap(f);const k=Math.min(1,1568/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+ const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));return{blob:b,url:c.toDataURL('image/jpeg',.6)};
+}
+function applyAI(res,mode){
+ const{root,links,count}=res;if(!root.children.length){toast('マップにできる内容が見つかりませんでした');return false}
+ if(mode==='new'){balance(root);root.links=links;openDoc(root);sel=root.id;render();setTimeout(fit,60)}
+ else if(mode==='root'){if(editing)commit();push();const bb=S?S.bb:{x0:0,x1:0,y0:0,y1:0},k=(doc.roots||[]).length;
+  const r={id:root.id,kind:'r',text:root.text,children:root.children,color:ROOTPAL[k%ROOTPAL.length],pos:{x:Math.round(bb.x1+520),y:Math.round((bb.y0+bb.y1)/2)}};if(root.icon)r.icon=root.icon;
+  balance(r);r.children.forEach(c=>{delete c.color});r.children.forEach((c,i)=>c.color=PAL[(i+3)%10]);(doc.roots=doc.roots||[]).push(r);doc.links=(doc.links||[]).concat(links);sel=r.id;msel.clear();render();ensureVisible(r);queueSave()}
+ else{const t=index[sel];if(!t){toast('追加先の枝を選んでください');return false}if(editing)commit();push();t.collapsed=false;
+  const add=root.children.length<=10?root.children:[root];
+  add.forEach(n=>{if(isR(t)){n.side=balSide(t);n.color=freeColor(t)}t.children.push(n)});doc.links=(doc.links||[]).concat(links);sel=add[0].id;msel.clear();render();ensureVisible(add[0]);queueSave()}
+ toast(`AIが${count}個のトピックでマップにしました`);return true;
+}
+function openAI(){
+ if(!AI.ready()){toast('この画面ではAIを使えません');return}
+ closePops();if(editing)commit();const s0=index[sel];if(AIO.mode==='under'&&!s0)AIO.mode='new';
+ const imgs=[];let ctl=null;
+ const seg2=(id,opts,v)=>`<div class="seg" id="${id}" role="group">${Object.entries(opts).map(([k,t])=>`<button class="opt" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
+ modal(`<h3>✨ AIで文章をマインドマップに</h3>
+ <p class="note" style="margin-top:-4px">講義ノート・教科書・記事などを貼り付けてください。スライドやノートの写真・スクショも読み取れます(貼り付け・ドロップ可)。</p>
+ <div class="aiin"><textarea id="aiTx" placeholder="ここに文章を貼り付け(画像もここに貼り付けできます)"></textarea>
+  <div class="aiimgs" id="aiImgs"></div>
+  <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
+ <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだ枝の下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
+ <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
+ <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
+ <div class="fld"><span>精度</span>${seg2('aiTier',{quick:'速さ重視',default:'標準',complex:'高精度'},AIO.tier)}</div>
+ <div class="aichk"><label><input type="checkbox" id="aiIc" ${AIO.icons?'checked':''}> アイコンを付ける</label><label><input type="checkbox" id="aiHl" ${AIO.hl?'checked':''}> 大事な語に蛍光ペン</label><label><input type="checkbox" id="aiLk" ${AIO.links?'checked':''}> 関連線(→)も付ける</label></div>
+ <input id="aiFocus" type="text" placeholder="重視してほしいこと(任意) 例: 試験に出るポイント中心、薬の名前は英語で" value="${esc(AIO.focus||'')}">
+ ${AI.keyUI?AI.keyUI():''}
+ <div class="aiprog" id="aiProg" hidden><div class="aibar"><i></i></div><span id="aiMsg">考え中…</span></div>
+ <div class="row"><button class="btn" data-close id="aiClose">閉じる</button><button class="btn pri" id="aiGo">✨ マップにする</button></div>`,c=>{
+  c.classList.add('wide');const tx=c.querySelector('#aiTx'),cnt=c.querySelector('#aiCnt'),box=c.querySelector('#aiImgs'),go=c.querySelector('#aiGo'),prog=c.querySelector('#aiProg'),msg=c.querySelector('#aiMsg');
+  AI.images().then(ok=>{if(!ok){c.querySelector('#aiImgL').hidden=true;tx.placeholder='ここに文章を貼り付け'}});
+  const upd=()=>{const n=tx.value.length;cnt.textContent=(n?n.toLocaleString()+' 文字':'')+(imgs.length?` ・ 画像 ${imgs.length}枚`:'')+(n>60000?' (長すぎるため先頭6万字だけ使います)':'')};
+  const drawImgs=()=>{box.innerHTML='';imgs.forEach((im,i)=>{const d=document.createElement('div');d.className='aith';const g=document.createElement('img');g.src=im.url;g.alt='';const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','この画像を外す');x.onclick=()=>{imgs.splice(i,1);drawImgs()};d.append(g,x);box.appendChild(d)});upd()};
+  const addImgs=async fs=>{for(const f of fs){if(imgs.length>=6){toast('画像は6枚までです');break}try{imgs.push(await aiImageBlob(f))}catch(e){toast('読み込めない画像がありました')}}drawImgs()};
+  tx.addEventListener('input',upd);
+  tx.addEventListener('paste',e=>{const g=clipGrab(e.clipboardData);if(!g||!g.files.length)return;e.preventDefault();addImgs(g.files)});
+  c.querySelector('.aiin').addEventListener('dragover',e=>{e.preventDefault()});
+  c.querySelector('.aiin').addEventListener('drop',async e=>{e.preventDefault();const fs=[...e.dataTransfer.files];const im=fs.filter(isImgFile),tf=fs.filter(f=>/\.(txt|md|markdown)$/i.test(f.name)||/^text\//.test(f.type));if(im.length)addImgs(im);for(const f of tf){tx.value+=(tx.value?'\n\n':'')+await f.text()}upd()});
+  c.querySelector('#aiImg').onchange=e=>{addImgs([...e.target.files]);e.target.value=''};
+  c.querySelector('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){tx.value+=(tx.value?'\n\n':'')+await f.text();upd()}};
+  const pick=(id,key)=>c.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(id==='aiMode'&&b.dataset.v==='under'&&!index[sel]){toast('先にマップで追加先の枝を選んでください');return}AIO[key]=b.dataset.v;c.querySelectorAll('#'+id+' .opt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  pick('aiMode','mode');pick('aiDepth','depth');pick('aiLang','lang');pick('aiTier','tier');
+  AI.bindKey&&AI.bindKey(c);
+  setTimeout(()=>tx.focus(),50);
+  const busy=v=>{prog.hidden=!v;go.disabled=v;c.querySelector('#aiClose').textContent=v?'中止':'閉じる';c.querySelectorAll('.seg .opt,textarea,input').forEach(x=>x.disabled=v)};
+  c.querySelector('#aiClose').addEventListener('click',e=>{if(ctl){e.stopImmediatePropagation();ctl.abort()}},true);
+  go.onclick=async()=>{
+   const text=tx.value.trim().slice(0,60000);if(!text&&!imgs.length){toast('文章か画像を入れてください');tx.focus();return}
+   if(AI.needKey&&AI.needKey()){toast('APIキーを入力してください');const k=c.querySelector('#aiKey');k&&k.focus();return}
+   AIO.icons=c.querySelector('#aiIc').checked;AIO.hl=c.querySelector('#aiHl').checked;AIO.links=c.querySelector('#aiLk').checked;AIO.focus=c.querySelector('#aiFocus').value.trim().slice(0,200);aiSaveOpts();
+   const mode=AIO.mode;ctl=new AbortController();busy(true);msg.textContent='読み込み中…';
+   try{
+    const out=await AI.run(aiPrompt(text,imgs.length,AIO),{images:imgs.map(x=>x.blob),tier:AIO.tier,signal:ctl.signal,onText:t=>{const k=(t.match(/"text"\s*:/g)||[]).length;msg.textContent=k?`整理中… ${k} 個のトピック`:'考え中…'}});
+    let res;try{res=aiToTree(looseJSON(out))}catch(e){const r=parseOutline(out);if(!r)throw Object.assign(new Error('parse'),{code:'parse'});res={root:r,links:[],count:countNodes(r)}}
+    ctl=null;busy(false);
+    if(applyAI(res,mode)){$('#modal').hidden=true;c.innerHTML=''}
+   }catch(e){ctl=null;busy(false);const code=e&&(e.code||e.name);
+    toast(code==='AbortError'||code==='aborted'?'中止しました':code==='not_granted'?'AIの利用が許可されませんでした':code==='rate_limited'?'混み合っています。少し待ってからもう一度お試しください':code==='parse'?'AIの答えをマップにできませんでした。もう一度お試しください':(e&&e.userMsg)||'AIでの作成に失敗しました。もう一度お試しください')}
+  };
+ });
+}
 /* ---------- floating photo viewer (picture-in-picture style) ---------- */
 const PIPS=new Map();let pipZ=1,pipN=0;
 // own layer: above the map and zoom buttons, below the toolbar, menus, messages and dialogs
