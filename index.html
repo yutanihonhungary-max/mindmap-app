@@ -190,6 +190,34 @@ body.presenting .navb{display:none}
 body.memon .srch{top:66px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
+.memdue{margin-left:5px;font-size:10.5px;font-weight:800;background:#E0457B;color:#fff;border-radius:999px;padding:0 6px}.memdue:empty{display:none}
+body.memq .memb,body.memq #bar,body.memq .barnav{display:none!important}
+.mqc{position:absolute;left:0;right:0;bottom:14px;margin:0 auto;width:min(660px,calc(100% - 24px));z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px rgb(0 0 0/.22);padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;animation:shup .2s ease-out}
+.mqc[hidden]{display:none}
+.mqtop{display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:800;color:var(--mute)}.mqbar{flex:1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}.mqbar i{display:block;height:100%;background:linear-gradient(90deg,#6FDDFF,#7DBF73);border-radius:9px;transition:width .3s}
+.mqpath{font-size:15px;font-weight:700;color:var(--mute);line-height:1.5}.mqpath b{color:var(--ink);font-size:19px;display:inline-block;min-width:2em;border-bottom:3px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.mqctx{font-size:12.5px;color:var(--mute)}.mqctx b{color:var(--ink)}
+.mqhint{font-size:14px;font-weight:700;background:color-mix(in srgb,#F2C94C 22%,transparent);border-radius:10px;padding:6px 10px;width:fit-content}
+.mqact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.mqact .btn{height:40px}.mqact .grow{flex:1}
+.mqin{flex:1;min-width:160px;height:42px;border-radius:12px;border:2px solid var(--line);padding:0 12px;font:inherit;font-size:16px;font-weight:700;background:var(--bg);color:var(--ink);outline:none}.mqin:focus{border-color:#6FDDFF}
+.mqch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mqch button{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;text-align:left;padding:8px 12px;color:var(--ink);display:flex;gap:8px;align-items:center}.mqch button:hover{border-color:#6FDDFF}.mqch button i{font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px}
+.mqch button.ok{border-color:#3BA55D;background:color-mix(in srgb,#3BA55D 16%,var(--panel))}.mqch button.ng{border-color:#E0457B;background:color-mix(in srgb,#E0457B 14%,var(--panel))}
+.mqans{font-size:24px;font-weight:800;line-height:1.3}
+.mqres{font-weight:800;font-size:14px}.mqres.o{color:#2f8f4e}.mqres.m{color:#b9811c}.mqres.x{color:#d03a6e}.mqres small{font-weight:600;color:var(--mute)}
+.mqgr{display:flex;gap:8px;flex-wrap:wrap}.mqgr .g{flex:1;min-width:96px;height:46px;border-radius:12px;border:2px solid;font:inherit;font-weight:800;font-size:15px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.mqgr .g[data-g=o]{border-color:#3BA55D}.mqgr .g[data-g=m]{border-color:#E0A030}.mqgr .g[data-g=x]{border-color:#E0457B}.mqgr .g:hover{filter:brightness(1.05);background:color-mix(in srgb,var(--ink) 4%,var(--panel))}.mqgr .g.on{background:color-mix(in srgb,currentColor 0%,var(--panel));box-shadow:inset 0 0 0 2px currentColor}
+.mqgr .g kbd,.mqact kbd{font:inherit;font-size:10.5px;font-weight:700;margin-left:6px;padding:0 5px;border:0;border-radius:5px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}
+body.memq #toast{top:74px;bottom:auto}
+.mqfix{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute)}.mqfix button{border:1px solid var(--line);background:none;border-radius:8px;cursor:pointer;width:28px;height:26px;font-weight:800;color:var(--ink)}.mqfix button.on{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.mqsum{display:flex;gap:10px;flex-wrap:wrap}.mqsum span{flex:1;min-width:80px;border-radius:14px;padding:10px;text-align:center;font-weight:800;font-size:22px}.mqsum small{display:block;font-size:11.5px;font-weight:700;opacity:.8}
+.mqsum .o{background:color-mix(in srgb,#3BA55D 16%,transparent);color:#2f8f4e}.mqsum .m{background:color-mix(in srgb,#E0A030 18%,transparent);color:#9a6b10}.mqsum .x{background:color-mix(in srgb,#E0457B 15%,transparent);color:#c0305f}
+.mqlist{max-height:120px;overflow:auto;font-size:13px;display:flex;flex-wrap:wrap;gap:4px}.mqlist span{border-radius:8px;padding:2px 8px;background:color-mix(in srgb,#E0457B 12%,transparent)}
+.mgr{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:4px 5px 4px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgb(0 0 0/.18);font-size:11.5px;font-weight:700;color:var(--mute)}.mgr[hidden]{display:none}
+.mgr button{width:30px;height:30px;border-radius:50%;border:2px solid;background:var(--panel);font-weight:900;font-size:15px;cursor:pointer;line-height:1}.mgr [data-g=o]{border-color:#3BA55D;color:#2f8f4e}.mgr [data-g=m]{border-color:#E0A030;color:#9a6b10}.mgr [data-g=x]{border-color:#E0457B;color:#c0305f}
+.mst{display:flex;height:12px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--ink) 8%,transparent);margin:4px 10px 6px}.mst i{display:block;height:100%}
+.mstl{display:flex;flex-wrap:wrap;gap:4px 12px;padding:0 10px 8px;font-size:12px;font-weight:700}.mstl span::before{content:'';display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;background:var(--c)}
+#popMemo .seg{margin:0 6px 10px}#popMemo .opt{min-height:34px;font-size:12.5px}
+#svg .mqm{pointer-events:none}#svg .mqm .r1{stroke-dasharray:10 7;animation:olmd 1s linear infinite}
 #row{flex:1;display:flex;min-height:0;position:relative}
 #outl{width:var(--olw,360px);flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0;position:relative}
 body.olR #outl{order:2;border-right:0;border-left:1px solid var(--line)}
@@ -293,7 +321,7 @@ body.presenting #svg{background:var(--bg)!important}
 .ltile.on{border-color:var(--acc);color:var(--ink);background:color-mix(in srgb,var(--acc) 12%,transparent)}.ltile svg{color:var(--ink)}
 .fseg{display:flex;gap:4px;padding:2px 2px 10px}.fseg button{flex:1;height:36px;border-radius:10px;border:1px solid var(--line);background:none;font:inherit;font-weight:700;font-size:12.5px;cursor:pointer;color:var(--ink);white-space:nowrap;padding:0 6px}.fseg button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 @media(min-width:700px){.menu button.mi{min-height:38px}}
-@media(max-width:699px){.mcols{grid-template-columns:1fr}.mcols>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}}
+@media(max-width:699px){.memb{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;left:8px;right:auto;margin:0;max-width:calc(100% - 70px);padding:5px 6px 5px 10px;scrollbar-width:none;top:8px}.memb::-webkit-scrollbar{display:none}.memb>*{flex:none}.memb .seg{flex-wrap:nowrap}.memb b{font-size:12px}body #toast{max-width:calc(100% - 24px);width:max-content;white-space:normal;text-align:center}.mqgr .g kbd,.mqact kbd{display:none}.mqc{bottom:8px;padding:10px 12px 12px;border-radius:18px}.mqans{font-size:20px}.mqch{grid-template-columns:1fr}.mcols{grid-template-columns:1fr}.mcols>div+div{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:8px;margin-top:6px}}
 .banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 16px;background:var(--ink);color:var(--bg);border-radius:14px;font-weight:700;z-index:4;white-space:nowrap}
 .banner[hidden]{display:none}
 .banner .btn{height:36px;min-width:0;color:var(--ink)}
@@ -420,7 +448,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <button class="navb" id="navBack" hidden><span></span></button>
   <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
-  <div class="memb" id="memBar" hidden><b>暗記モード</b><div class="seg"><button class="opt" data-lv="leaf">末端だけ隠す</button><button class="opt" data-lv="d2">2段目から隠す</button><button class="opt" data-lv="all">中心以外ぜんぶ</button><button class="opt" data-lv="pick">自分で選ぶ</button></div><span class="mpk" id="memPick" hidden><button class="btn sm pri" id="memPk">✎ 隠す所を選ぶ</button><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックした枝の先(子・孫…)もまとめて選びます。Ctrl/⌘/Shift+クリックでも同じ">下の枝もまとめて</button><button class="btn sm" id="memClr">選択をクリア</button></span><span class="srn" id="memN"></span><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><button class="btn sm" id="memCsv" title="隠す枝を一問一答カードにして書き出す(Ankiなどに読み込めるタブ区切り)">一問一答を書き出す</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
+  <div class="memb" id="memBar" hidden><b>暗記モード</b><div class="seg"><button class="opt" data-lv="leaf">末端だけ隠す</button><button class="opt" data-lv="d2">2段目から隠す</button><button class="opt" data-lv="all">中心以外ぜんぶ</button><button class="opt" data-lv="pick">自分で選ぶ</button><button class="opt" data-lv="weak">苦手だけ</button><button class="opt" data-lv="due">今日の復習<span class="memdue" id="memDue"></span></button></div><span class="mpk" id="memPick" hidden><button class="btn sm pri" id="memPk">✎ 隠す所を選ぶ</button><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックした枝の先(子・孫…)もまとめて選びます。Ctrl/⌘/Shift+クリックでも同じ">下の枝もまとめて</button><button class="btn sm" id="memClr">選択をクリア</button></span><span class="srn" id="memN"></span><button class="btn sm pri" id="memGo" title="隠した枝を1つずつ出題します">▶ テスト</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><button class="ib2" id="memCfg" aria-label="暗記モードの設定と記録" title="設定・記録・書き出し">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
+  <div class="mqc" id="memQ" hidden></div>
+  <div class="mgr" id="memGr" hidden><span>覚え具合は？</span><button data-g="o" title="覚えた">○</button><button data-g="m" title="あいまい">△</button><button data-g="x" title="まだ">×</button></div>
   <div class="zoom">
     <button class="btn" id="zFind" aria-label="マップ内を検索" title="マップ内を検索 (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
@@ -468,6 +498,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="banner" id="moveHint" hidden><span id="moveTxt">移植先の枝をクリック</span><button class="btn" id="moveCancel">やめる</button></div>
   <div class="pop menu" id="popMore" hidden><div id="moreBody"></div></div>
   <div class="pop menu" id="popView" hidden><div id="viewBody"></div></div>
+  <div class="pop menu" id="popMemo" hidden><div id="memoBody"></div></div>
   <div class="banner" id="linkHint" hidden>つなげる先のトピックをクリック<button class="btn" id="linkCancel">やめる</button></div>
   <div class="pop" id="popPhoto" hidden><h4>写真</h4><div id="phBody"></div></div>
   <input type="file" id="imgIn" accept="image/*" hidden>
@@ -716,7 +747,8 @@ function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  const tcx=lx+(n._tw||0)/2;
  if(n.hl)lab.push({t:'hl',d:`M${(lx-4).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)+4).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.2,c:n.hl,op:dark?.5:.75});
  if(n.text){if(withSel&&memHidden(n))lab.push({t:'msk',d:`M${(lx).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.25,c:mix(c,bgx,dark?.35:.45),e:c});
-  else{if(editing!==n)lab.push({t:'tx',x:tcx,y:ty+s.fs*.36,s:n.text,fs:s.fs,wt:s.wt,f:tc,mid:1});if(withSel&&memPicked(n))lab.push({t:'msk',pk:1,d:`M${(lx).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.25,c:mix(c,bgx,dark?.35:.45),e:c})}}
+  else{if(editing!==n)lab.push({t:'tx',x:tcx,y:ty+s.fs*.36,s:n.text,fs:s.fs,wt:s.wt,f:tc,mid:1});if(withSel&&memPicked(n))lab.push({t:'msk',pk:1,d:`M${(lx).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.25,c:mix(c,bgx,dark?.35:.45),e:c})}
+  if(withSel)memDeco(n,lab,{x0:lx,x1:lx+(n._tw||0),cx:lx+(n._tw||0)/2,cy:ty},s.fs,c,c,dark)}
  lx+=(n._tw||0)+6;
  n._ub=n.url?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.url){lab.push({t:'url',x:lx+s.icon/2,y:ty,a:0,z:s.icon,c:strong?'#ffffff':c,bg:fill,href:n.url});lx+=s.icon+6}
  n._mb=n.ml?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.ml)lab.push({t:'ic',k:'mapk',x:lx+s.icon/2,y:ty,a:0,z:s.icon*.8,c:strong?'#ffffff':c,bg:fill,ring:1});
@@ -1033,6 +1065,7 @@ function build(dark,withSel,bgc){
   if(withSel&&memHidden(n)&&n._mk&&n._mk.length)lab.push({t:'msk',d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
   else if(editing!==n&&L.gl.length)lab.push({t:'gl',g:L.gl,fs:s.fs,wt:s.wt,f:dark&&n.hl?'#1d1e22':tcol(c,dark)});
   if(withSel&&memPicked(n)&&n._mk&&n._mk.length)lab.push({t:'msk',pk:1,d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
+  if(withSel&&MEM.on&&n._mk&&n._mk.length){const M=n._mk,a=M[0],z=M[M.length-1],q=M[M.length>>1];memDeco(n,lab,{x0:Math.min(a.x,z.x),x1:Math.max(a.x,z.x),cx:q.x,cy:q.y},s.fs,c,c,dark)}
   if(L.ic)lab.push({t:'ic',k:n.icon,x:L.ic.x,y:L.ic.y,a:L.ic.a,z:s.icon,c,bg:bgc||(dark?'#17181a':'#ffffff')});
   if(n._im)lab.push({t:'img',id:n.id,k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
   if(n._ub)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
@@ -1142,7 +1175,7 @@ function render(){
   if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開(Ctrl+クリックでこの先もすべて展開)</title></circle>`;
   else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ(Ctrl+クリックでこの先もすべて)</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
- h+=srMarks()+olMarks();world.innerHTML=h;if(OL.on)olRender();if(MEM.on)memPaint();if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
+ h+=srMarks()+olMarks()+mqMarks();world.innerHTML=h;if(OL.on)olRender();if(MEM.on)memPaint();if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
@@ -1357,6 +1390,7 @@ function endPtr(e){
   if(d.id&&(d.mod||multi)){const t=index[d.id];if(isR(t)||isG(t)){toast('中心やグループ枠は選べません');return}
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
   if(!multi)msel.clear();
+  if(MQ&&d.id){if(MQ.phase==='q'&&MQ.list[MQ.i]===d.id&&MQ.mode==='self')mqReveal();return}
   if(MEM.on&&d.id&&memElig(index[d.id])){sel=d.id;lastTap={id:null,t:0};memFlip(index[d.id]);return}
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
@@ -1962,29 +1996,166 @@ world.addEventListener('pointerover',e=>{if(!OL.on)return;const t=e.target.close
 $('#olCopy').onclick=async()=>{try{await navigator.clipboard.writeText(outline());toast('箇条書きでコピーしました')}catch(e){textModal('アウトライン',outline())}};
 olApplyUI();if(OL.on)setTimeout(()=>olToggle(true),0);
 /* ---------- memorise mode: hide topics, tap to reveal ---------- */
-const MEM={on:false,lv:'d2',rev:new Set()};
-try{const o=JSON.parse(localStorage.getItem('mm.mem')||'{}');if(o.lv)MEM.lv=o.lv}catch(e){}
-const memLvOk=n=>MEM.lv==='pick'?n.mh===1:MEM.lv==='leaf'?!n.children.length:MEM.lv==='d2'?n._d>=2:n._d>=1;
+const MEM={on:false,lv:'d2',rev:new Set(),hint:'none',ans:'self',ord:'map',scope:'all',marks:true};
+try{const o=JSON.parse(localStorage.getItem('mm.mem')||'{}');['lv','hint','ans','ord','scope'].forEach(k=>{if(o[k])MEM[k]=o[k]});if(o.marks===false)MEM.marks=false}catch(e){}
+const memSaveOpt=()=>{try{localStorage.setItem('mm.mem',JSON.stringify({lv:MEM.lv,hint:MEM.hint,ans:MEM.ans,ord:MEM.ord,scope:MEM.scope,marks:MEM.marks}))}catch(e){}};
+const memDay=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+// how well each topic is known: o = remembered, m = shaky, x = not yet (null = never tested)
+const memSt=n=>!n||!n.ms||!n.ms.c?null:['o','m','x'].includes(n.ms.g)?n.ms.g:'m';
+const MSC={o:'#3BA55D',m:'#E0A030',x:'#E0457B'},MSN={o:'覚えた',m:'あいまい',x:'まだ'};
+const memLvOk=n=>MEM.lv==='pick'?n.mh===1:MEM.lv==='weak'?(memSt(n)==='x'||memSt(n)==='m'):MEM.lv==='due'?!!(n.ms&&n.ms.c&&n.ms.d<=memDay()):MEM.lv==='leaf'?!n.children.length:MEM.lv==='d2'?n._d>=2:n._d>=1;
 const memElig=n=>!!n&&!isR(n)&&!isG(n)&&!!(n.text||'').trim()&&memLvOk(n);
-const memHidden=n=>MEM.on&&!MEM.pick&&memElig(n)&&!MEM.rev.has(n.id);
-// choosing what to hide: picked topics stay readable under a see-through tape
+let MQ=null;
+const memHidden=n=>MEM.on&&!MEM.pick&&memElig(n)&&!MEM.rev.has(n.id)&&!(MQ&&MQ.shown.has(n.id));
 const memPicked=n=>MEM.on&&MEM.pick&&!!n&&n.mh===1;
-function memMarked(){let k=0;walk(doc,n=>{if(n.mh===1)k++});(doc.roots||[]).forEach(r=>walk(r,n=>{if(n.mh===1)k++}));return k}
+const allTopics=()=>{const a=[];walk(doc,n=>{if(!isR(n)&&!isG(n)&&(n.text||'').trim())a.push(n)});(doc.roots||[]).forEach(r=>walk(r,n=>{if(!isR(n)&&!isG(n)&&(n.text||'').trim())a.push(n)}));return a};
+function memMarked(){return allTopics().filter(n=>n.mh===1).length}
 function memPickSet(v){MEM.pick=v;MEM.rev.clear();document.body.classList.toggle('mempick',v);render();memPaint();if(v)toast('隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます')}
 function memMark(n,deep){
  push();const v=n.mh!==1,set=x=>{if(isR(x)||isG(x)||!(x.text||'').trim())return;if(v)x.mh=1;else delete x.mh};
  if(deep)walk(n,set);else set(n);queueSave();render();memPaint();
 }
-function memCount(){let a=0,b=0;visible().forEach(n=>{if(memElig(n)){a++;if(MEM.rev.has(n.id))b++}});return[b,a]}
-function memPaint(){if(!MEM.on)return;const pk=MEM.lv==='pick';$('#memPick').hidden=!pk;$('#memPk').textContent=MEM.pick?'✓ 選び終わった(テスト開始)':'✎ 隠す所を選ぶ';$('#memPk').classList.toggle('pri',!!MEM.pick);$('#memClr').hidden=!MEM.pick;$('#memSub').hidden=!MEM.pick;$('#memSub').setAttribute('aria-pressed',!!MEM.sub);$('#memAll').hidden=$('#memNone').hidden=!!MEM.pick;
- if(MEM.pick){$('#memN').textContent=`隠す枝 ${memMarked()} 個`;$('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv));return}
- const[b,a]=memCount();$('#memN').textContent=pk&&!a?'まだ隠す枝が選ばれていません':`めくった ${b} / ${a}`;$('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv))}
-function memToggle(v){
- MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear();if(OL.only)olOnly(false)}MEM.pick=MEM.on&&MEM.lv==='pick'&&!memMarked();document.body.classList.toggle('mempick',MEM.pick);
- $('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);render();memPaint();
- if(MEM.on)toast(MEM.pick?'隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます':'隠れた枝をクリック(タップ)するとめくれます');
+/* ---- spaced review: each grade moves a topic between boxes; the box sets the next review day */
+const MIV=[0,1,3,7,16,35];
+function memGrade(n,g){
+ const s=Object.assign({b:0,c:0,w:0},n.ms||{});s.c++;s.t=Date.now();s.g=g;
+ if(g==='o')s.b=Math.min(5,(s.b||0)+1);else if(g==='m')s.b=Math.max(1,Math.min(s.b||1,2));else{s.b=0;s.w=(s.w||0)+1}
+ s.d=memDay()+(g==='x'?0:g==='m'?1:MIV[s.b]);n.ms=s;queueSave();
 }
-function memFlip(n){MEM.rev.has(n.id)?MEM.rev.delete(n.id):MEM.rev.add(n.id);render();memPaint()}
+function memStats(){const r={o:0,m:0,x:0,n:0,due:0,all:0};const t=memDay();allTopics().forEach(n=>{r.all++;const st=memSt(n);r[st||'n']++;if(n.ms&&n.ms.c&&n.ms.d<=t)r.due++});return r}
+function memCount(){let a=0,b=0;visible().forEach(n=>{if(memElig(n)){a++;if(MEM.rev.has(n.id))b++}});return[b,a]}
+function memPaint(){if(!MEM.on)return;const pk=MEM.lv==='pick',st=memStats();$('#memDue').textContent=st.due||'';$('#memPick').hidden=!pk;$('#memPk').textContent=MEM.pick?'✓ 選び終わった(テスト開始)':'✎ 隠す所を選ぶ';$('#memPk').classList.toggle('pri',!!MEM.pick);$('#memClr').hidden=!MEM.pick;$('#memSub').hidden=!MEM.pick;$('#memSub').setAttribute('aria-pressed',!!MEM.sub);$('#memAll').hidden=$('#memNone').hidden=$('#memGo').hidden=!!MEM.pick;
+ $('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv));
+ if(MEM.pick){$('#memN').textContent=`隠す枝 ${memMarked()} 個`;return}
+ const[b,a]=memCount();$('#memN').textContent=!a?(pk?'まだ隠す枝が選ばれていません':MEM.lv==='weak'?'苦手な枝はありません':MEM.lv==='due'?'今日の復習はありません':'隠す枝がありません'):`めくった ${b} / ${a}`}
+function memToggle(v){
+ MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear();if(OL.only)olOnly(false)}else{if(MQ)mqEnd(true);memGrHide()}
+ MEM.pick=MEM.on&&MEM.lv==='pick'&&!memMarked();document.body.classList.toggle('mempick',MEM.pick);
+ $('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);render();memPaint();
+ if(MEM.on)toast(MEM.pick?'隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます':'隠れた枝をクリックするとめくれます。▶ テストで1問ずつ出題');
+}
+/* ---- flipping by hand: after a topic opens, a small chip asks how well it was known */
+function memFlip(n){const was=MEM.rev.has(n.id);was?MEM.rev.delete(n.id):MEM.rev.add(n.id);render();memPaint();if(!was)memGrShow(n);else memGrHide()}
+function memGrShow(n){
+ const g=$('#memGr'),b=presBox([n.id]);if(!b){g.hidden=true;return}g.dataset.id=n.id;g.hidden=false;
+ const W=stage.clientWidth,x=b.x1*view.k+view.x+10,y=(b.y0+b.y1)/2*view.k+view.y-g.offsetHeight/2;
+ g.style.left=Math.min(x,W-g.offsetWidth-8)+'px';g.style.top=Math.max(8,y)+'px';clearTimeout(memGrShow.t);memGrShow.t=setTimeout(memGrHide,6000);
+}
+function memGrHide(){const g=$('#memGr');if(g)g.hidden=true}
+$('#memGr').addEventListener('click',e=>{const b=e.target.closest('[data-g]'),n=index[$('#memGr').dataset.id];if(!b||!n)return;memGrade(n,b.dataset.g);memGrHide();render();memPaint();toast(`「${n.text}」→ ${MSN[b.dataset.g]}`)});
+stage.addEventListener('pointerdown',e=>{if(!e.target.closest('#memGr'))memGrHide()},true);
+stage.addEventListener('wheel',memGrHide,{passive:true});
+/* ---- what the map shows while memorising: hints on the tape, a mark for how well each topic is known */
+function memDeco(n,lab,box,fs,c,e,dark){
+ if(!MEM.on)return;const hid=memHidden(n);
+ if(hid&&MEM.hint!=='none'&&box){const t=[...(n.text||'')],s=MEM.hint==='first'?t[0]+'…':'●'.repeat(Math.min(t.length,12))+(t.length>12?'…':''),k=MEM.hint==='first'?.85:.55;
+  lab.push({t:'tx',x:box.cx,y:box.cy+fs*k*.35,s,fs:Math.round(fs*k),wt:800,f:dark?'#f4f1e6':mix(e,'#000000',.35),mid:1})}
+ const st=MEM.marks&&memSt(n);if(st&&box){const r=fs*.32,x=box.x0-r-4,y=box.cy;lab.push({t:'p',d:`M${(x-r).toFixed(1)} ${y.toFixed(1)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,f:MSC[st]})}
+}
+/* ---- test: one question at a time */
+function memOrder(){
+ const vis=new Set(visible().map(n=>n.id)),out=[],seen=new Set();
+ const go=n=>{if(seen.has(n.id))return;seen.add(n.id);if(memElig(n)&&vis.has(n.id))out.push(n);if(!n.collapsed)(isR(n)?presOrder(n):kidsInOrder(n)).forEach(go)};
+ centres().forEach(go);
+ let L=out;const s=sel&&index[sel];if(MEM.scope==='sel'&&s&&!isR(s)){const ids=subIds(s);L=L.filter(n=>ids.has(n.id))}
+ if(MEM.ord==='shuffle')L=L.map(n=>[Math.random(),n]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ else if(MEM.ord==='weak'){const w={x:0,m:1,null:2,o:3};L=L.map((n,i)=>[w[memSt(n)],(n.ms&&n.ms.d)||0,i,n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]).map(x=>x[3])}
+ return L;
+}
+const mqNorm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[\s・、。,.\-ー―—_()（）「」『』【】!！?？:：;；'"`~〜]/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function mqLev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[n]}
+function mqJudge(inp,ans){const a=mqNorm(inp),b=mqNorm(ans);if(!a)return'x';if(a===b)return'o';const d=mqLev(a,b);return b.length>=3&&d/b.length<=.34?'m':'x'}
+function mqChoices(n){
+ const anc=new Set();for(let p=n._p;p;p=p._p)anc.add(mqNorm(p.text));const sub=subIds(n),me=mqNorm(n.text);
+ const pool=allTopics().filter(x=>x!==n&&!sub.has(x.id)&&mqNorm(x.text)&&mqNorm(x.text)!==me&&!anc.has(mqNorm(x.text)));
+ const uniq=[],seenT=new Set();pool.map(x=>[Math.abs((x._d||1)-(n._d||1))+(x._p===n._p?-.5:0)+Math.random()*1.2,x]).sort((a,b)=>a[0]-b[0]).forEach(([,x])=>{const k=mqNorm(x.text);if(!seenT.has(k)&&uniq.length<3){seenT.add(k);uniq.push(x.text)}});
+ if(!uniq.length)return null;const c=[n.text,...uniq].map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return c;
+}
+function mqStart(list){
+ if(MEM.pick)memPickSet(false);const L=list||memOrder();if(!L.length){toast(MEM.lv==='due'?'今日の復習はありません':MEM.lv==='weak'?'苦手な枝はありません':'出題できる枝がありません(隠し方を変えてみてください)');return}
+ MEM.rev.clear();memGrHide();closePops();
+ MQ={list:L.map(n=>n.id),i:0,phase:'q',res:{},shown:new Set(),t0:Date.now(),hint:0};document.body.classList.add('memq');
+ clearInterval(mqTick.h);mqTick.h=setInterval(mqTick,1000);mqGo(0);
+}
+function mqTick(){const e=$('#mqTm');if(e&&MQ)e.textContent=mqTime(Date.now()-MQ.t0)}
+const mqTime=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+function mqGo(i){
+ if(!MQ)return;while(i<MQ.list.length&&!index[MQ.list[i]])i++;
+ if(i>=MQ.list.length){mqDone();return}
+ MQ.i=i;MQ.phase='q';MQ.hint=0;MQ.typed='';MQ.pick=null;MQ.auto=null;const n=index[MQ.list[i]];
+ MQ.mode=MEM.ans;MQ.ch=null;if(MQ.mode==='choice'){MQ.ch=mqChoices(n);if(!MQ.ch)MQ.mode='self'}
+ sel=n.id;render();mqCam(n);mqPaint();
+}
+function mqCam(n){
+ const ids=[n.id];if(n._p){ids.push(n._p.id);kidsOf(n._p).forEach(k=>ids.push(k.id))}
+ const rb=($('#memQ').offsetHeight||200)+40,rr=stage.clientWidth<700?62:0;presCam({all:true,show:new Set(ids),rb,rr},true);
+}
+function mqReveal(){if(!MQ||MQ.phase!=='q')return;const n=index[MQ.list[MQ.i]];MQ.phase='a';MQ.shown.add(n.id);render();mqPaint()}
+function mqAnswer(v){
+ // typed or chosen answers are judged here; the learner can still correct the verdict
+ if(!MQ||MQ.phase!=='q')return;const n=index[MQ.list[MQ.i]];
+ if(MQ.mode==='type'){MQ.typed=v;MQ.auto=mqJudge(v,n.text)}else if(MQ.mode==='choice'){MQ.pick=v;MQ.auto=mqNorm(MQ.ch[v])===mqNorm(n.text)?'o':'x'}
+ if(MQ.hint&&MQ.auto==='o')MQ.auto='m';MQ.g=MQ.auto;mqReveal();
+}
+function mqNext(g){
+ if(!MQ||MQ.phase!=='a')return;g=g||MQ.g;if(!g)return;const n=index[MQ.list[MQ.i]];if(n){memGrade(n,g);MQ.res[n.id]=g}mqGo(MQ.i+1);
+}
+function mqDone(){MQ.phase='done';MQ.t1=Date.now();clearInterval(mqTick.h);sel=null;render();mqPaint();const b=presBox(MQ.list);if(b)presCam({all:true,show:new Set(MQ.list),rb:($('#memQ').offsetHeight||260)+40},true)}
+function mqEnd(quiet){clearInterval(mqTick.h);MQ=null;document.body.classList.remove('memq');$('#memQ').hidden=true;render();memPaint();if(!quiet)toast('テストを終わりました')}
+function mqPaint(){
+ const box=$('#memQ');if(!MQ){box.hidden=true;return}box.hidden=false;
+ const N=MQ.list.length,done=Object.keys(MQ.res).length;
+ if(MQ.phase==='done'){
+  const c={o:0,m:0,x:0};Object.values(MQ.res).forEach(g=>c[g]++);const tot=c.o+c.m+c.x,miss=MQ.list.filter(id=>MQ.res[id]&&MQ.res[id]!=='o'),pct=tot?Math.round((c.o+c.m*.5)/tot*100):0;
+  box.innerHTML=`<div class="mqtop"><span>結果</span><div class="mqbar"><i style="width:100%"></i></div><span>${mqTime(MQ.t1-MQ.t0)}</span><button class="ib2" data-q="end" aria-label="終わる">✕</button></div>
+   <div class="mqans">${pct>=90?'すばらしい！':pct>=70?'よくできました':pct>=40?'あと少し！':'おつかれさま'} <small style="font-size:14px;color:var(--mute)">${tot}問 · 正答率 ${pct}%</small></div>
+   <div class="mqsum"><span class="o">${c.o}<small>○ 覚えた</small></span><span class="m">${c.m}<small>△ あいまい</small></span><span class="x">${c.x}<small>× まだ</small></span></div>
+   ${miss.length?`<div class="mqctx">もう一度見ておきたい枝</div><div class="mqlist">${miss.map(id=>index[id]?`<span>${esc(index[id].text)}</span>`:'').join('')}</div>`:''}
+   <div class="mqact">${miss.length?`<button class="btn pri" data-q="again">△×だけもう一度 <kbd>Enter</kbd></button>`:''}<button class="btn${miss.length?'':' pri'}" data-q="all">もう一度ぜんぶ</button><span class="grow"></span><button class="btn" data-q="end">終わる</button></div>`;
+  return}
+ const n=index[MQ.list[MQ.i]];if(!n){mqGo(MQ.i+1);return}
+ const path=[];for(let p=n._p;p;p=p._p)if(!isG(p))path.unshift(p.text||'');
+ const kids=kidsOf(n).filter(k=>!isG(k)&&(k.text||'').trim()&&!memHidden(k)).map(k=>k.text),sibs=(n._p?kidsOf(n._p):[]).filter(k=>k!==n&&!isG(k)&&!memHidden(k)&&(k.text||'').trim()).map(k=>k.text);
+ const T=[...n.text],hintTx=MQ.hint===1?`${T.length}文字`:MQ.hint>=2?`${T.slice(0,MQ.hint-1).join('')}${'○'.repeat(Math.max(0,T.length-MQ.hint+1))}（${T.length}文字）`:'';
+ let h=`<div class="mqtop"><span>${MQ.i+1} / ${N}</span><div class="mqbar"><i style="width:${Math.round(done/N*100)}%"></i></div><span id="mqTm">${mqTime(Date.now()-MQ.t0)}</span><button class="ib2" data-q="stop" aria-label="テストをやめる" title="やめて結果を見る (Esc)">✕</button></div>
+  <div class="mqpath">${path.map(esc).join(' › ')} › ${MQ.phase==='a'?`<b>${esc(n.text)}</b>`:'<b>？</b>'}</div>`;
+ if(MQ.phase==='q'){
+  const ctx=[kids.length?`この下の枝: <b>${esc(kids.slice(0,5).join('・'))}</b>`:'',sibs.length?`同じ階層: ${esc(sibs.slice(0,5).join('・'))}`:''].filter(Boolean).join('　');
+  if(ctx)h+=`<div class="mqctx">${ctx}</div>`;if(hintTx)h+=`<div class="mqhint">💡 ${esc(hintTx)}</div>`;
+  const hb=`<button class="btn" data-q="hint" ${MQ.hint>T.length?'disabled':''}>💡 ヒント <kbd>H</kbd></button>`;
+  if(MQ.mode==='type')h+=`<div class="mqact"><input class="mqin" id="mqIn" placeholder="答えを入力して Enter" autocomplete="off" enterkeyhint="done">${hb}<button class="btn" data-q="give">わからない</button><button class="btn pri" data-q="check">答え合わせ</button></div>`;
+  else if(MQ.mode==='choice')h+=`<div class="mqch">${MQ.ch.map((t,k)=>`<button data-c="${k}"><i>${k+1}</i>${esc(t)}</button>`).join('')}</div><div class="mqact">${hb}<span class="grow"></span><button class="btn" data-q="give">わからない</button></div>`;
+  else h+=`<div class="mqact">${hb}<span class="grow"></span><button class="btn pri" data-q="show">答えを見る <kbd>Space</kbd></button></div>`;
+ }else{
+  if(MQ.mode==='choice')h+=`<div class="mqch">${MQ.ch.map((t,k)=>`<button disabled class="${mqNorm(t)===mqNorm(n.text)?'ok':k===MQ.pick?'ng':''}"><i>${k+1}</i>${esc(t)}</button>`).join('')}</div>`;
+  else h+=`<div class="mqans">${esc(n.text)}</div>`;
+  if(MQ.mode!=='self'){const a=MQ.auto;h+=`<div class="mqres ${a}">${a==='o'?'○ 正解！':a==='m'?'△ おしい！(ヒントあり・表記ゆれ)':'× 不正解'}${MQ.mode==='type'&&MQ.typed?` <small>あなたの答え: ${esc(MQ.typed)}</small>`:''}</div>
+   <div class="mqact"><span class="mqfix">判定を直す ${['o','m','x'].map(g=>`<button data-fix="${g}" class="${MQ.g===g?'on':''}">${{o:'○',m:'△',x:'×'}[g]}</button>`).join('')}</span><span class="grow"></span><button class="btn pri" data-q="next">次へ <kbd>Enter</kbd></button></div>`}
+  else h+=`<div class="mqgr"><button class="g" data-g="o">○ 覚えた<kbd>1</kbd></button><button class="g" data-g="m">△ あいまい<kbd>2</kbd></button><button class="g" data-g="x">× まだ<kbd>3</kbd></button></div>`;
+ }
+ box.innerHTML=h;const inp=$('#mqIn');if(inp)setTimeout(()=>inp.focus(),30);
+}
+$('#memQ').addEventListener('click',e=>{if(!MQ)return;const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
+ if(b.dataset.g){mqNext(b.dataset.g);return}if(b.dataset.fix){MQ.g=b.dataset.fix;mqPaint();return}if(b.dataset.c!=null){mqAnswer(+b.dataset.c);return}
+ if(q==='hint'){MQ.hint++;mqPaint()}else if(q==='show')mqReveal();else if(q==='give'){MQ.typed='';MQ.auto='x';MQ.g='x';MQ.pick=-1;mqReveal()}
+ else if(q==='check'){mqAnswer(($('#mqIn')||{}).value||'')}else if(q==='next')mqNext();else if(q==='stop'){if(Object.keys(MQ.res).length)mqDone();else mqEnd()}
+ else if(q==='end')mqEnd();else if(q==='again'){const miss=MQ.list.filter(id=>MQ.res[id]&&MQ.res[id]!=='o').map(id=>index[id]).filter(Boolean);mqEnd(true);mqStart(miss)}else if(q==='all'){const L=MQ.list.map(id=>index[id]).filter(Boolean);mqEnd(true);mqStart(L)}});
+$('#memQ').addEventListener('keydown',e=>{if(e.target.id==='mqIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();e.stopPropagation();mqAnswer(e.target.value)}});
+window.addEventListener('keydown',e=>{
+ if(!MQ||e.isComposing)return;const t=e.target;if(t&&t.id!=='mqIn'&&/INPUT|TEXTAREA/.test(t.tagName))return;const k=e.key;
+ if(t&&t.id==='mqIn'&&k!=='Escape')return;
+ let used=true;
+ if(k==='Escape'){if(MQ.phase==='done')mqEnd();else if(Object.keys(MQ.res).length)mqDone();else mqEnd()}
+ else if(MQ.phase==='done'){if(k==='Enter'){const b=$('#memQ [data-q=again]')||$('#memQ [data-q=all]');b&&b.click()}else used=false}
+ else if(MQ.phase==='q'){if((k===' '||k==='Enter')&&MQ.mode==='self')mqReveal();else if(k.toLowerCase()==='h'){MQ.hint++;mqPaint()}else if(MQ.mode==='choice'&&/^[1-4]$/.test(k)&&MQ.ch[+k-1]!=null)mqAnswer(+k-1);else used=false}
+ else if(MQ.phase==='a'){if(MQ.mode==='self'&&/^[123]$/.test(k))mqNext('omx'[+k-1]);else if(MQ.mode==='self'&&(k==='j'||k==='k'||k==='l'))mqNext({j:'o',k:'m',l:'x'}[k]);else if(MQ.mode!=='self'&&(k==='Enter'||k===' '))mqNext();else used=false}
+ if(used){e.preventDefault();e.stopPropagation()}
+},true);
+function mqMarks(){
+ if(!MQ||MQ.phase==='done')return'';const n=index[MQ.list[MQ.i]];const b=n&&presBox([n.id]);if(!b)return'';
+ const k=view.k||1,u=1/Math.max(.35,Math.min(k,1.6)),pd=9*u,x=b.x0-pd,y=b.y0-pd,w=b.x1-b.x0+pd*2,h=b.y1-b.y0+pd*2,c=isR(n)?ROOTC:col(n),r=Math.min(16*u,h/2);
+ return`<g class="mqm"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" fill="${c}" fill-opacity=".16"/><rect class="r1" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${3*u}"/></g>`;
+}
 function memCards(){
  // one card per hidden topic: the path to it on the front, the topic on the back (tab-separated: imports into Anki etc.)
  const rows=[];walk(doc,n=>{if(isR(n)||isG(n)||!(n.text||'').trim())return;if(!memLvOk(n))return;
@@ -1993,15 +2164,48 @@ function memCards(){
   rows.push([path.join(' › ')+' › ？'+(n.children.length?`(${n.children.map(c=>c.text).filter(Boolean).slice(0,4).join('・')} をまとめる語)`:''),n.text+(sibs.length?` ／ 同じ階層: ${sibs.slice(0,6).join('・')}`:'')])});
  const clean=t=>String(t).replace(/[\t\r\n]+/g,' ');return rows.map(r=>r.map(clean).join('\t')).join('\n');
 }
+/* ---- settings, record and export */
+function openMemCfg(btn){
+ const st=memStats(),seg=(key,o)=>`<div class="seg">${Object.entries(o).map(([k,v])=>`<button class="opt" data-mk="${key}" data-mv="${k}" aria-pressed="${MEM[key]===k}">${v}</button>`).join('')}</div>`;
+ const pc=k=>st.all?(st[k]/st.all*100).toFixed(1):0;
+ $('#memoBody').innerHTML=`<div class="mcols"><div>
+  <div class="mh">テストの答え方</div>${seg('ans',{self:'自分で採点',type:'入力して答える',choice:'4択'})}
+  <div class="mh">出題の順番</div>${seg('ord',{map:'マップの順',shuffle:'シャッフル',weak:'苦手から'})}
+  <div class="mh">出題する範囲</div>${seg('scope',{all:'マップ全体',sel:'選んでいる枝の中'})}
+  <div class="mh">隠した枝のヒント</div>${seg('hint',{none:'なし',first:'頭文字',len:'文字数'})}
+  <button class="mi" data-mx="marks">${MEM.marks?'☑':'☐'} 覚え具合の印を枝に付ける<small>○緑 △黄 ×赤</small></button>
+ </div><div>
+  <div class="mh">このマップの記録</div>
+  <div class="mst">${['o','m','x'].map(k=>`<i style="width:${pc(k)}%;background:${MSC[k]}"></i>`).join('')}</div>
+  <div class="mstl"><span style="--c:${MSC.o}">覚えた ${st.o}</span><span style="--c:${MSC.m}">あいまい ${st.m}</span><span style="--c:${MSC.x}">まだ ${st.x}</span><span style="--c:color-mix(in srgb,var(--ink) 15%,transparent)">未学習 ${st.n}</span></div>
+  <div class="mstl" style="font-weight:600;color:var(--mute)">今日の復習: ${st.due} 個 · 覚えた枝は 1→3→7→16→35日後にまた出ます</div>
+  <button class="mi" data-mx="due">📅 今日の復習をテスト<small>${st.due}個</small></button>
+  <button class="mi" data-mx="weak">🔁 苦手(△×)だけテスト<small>${st.m+st.x}個</small></button>
+  <div class="mh">書き出し・リセット</div>
+  <button class="mi" data-mx="csv">一問一答を書き出す<small>Anki などに読み込める</small></button>
+  <button class="mi" data-mx="reset">記録をリセット<small>覚え具合を消す</small></button>
+ </div></div>`;
+ openPop($('#popMemo'),btn);
+}
+$('#memoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mk){MEM[b.dataset.mk]=b.dataset.mv;memSaveOpt();b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.mk==='hint')render();return}
+ const k=b.dataset.mx;if(!k)return;
+ if(k==='marks'){MEM.marks=!MEM.marks;memSaveOpt();b.firstChild.textContent=(MEM.marks?'☑':'☐')+' 覚え具合の印を枝に付ける';render();return}
+ if(k==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.firstChild.textContent='本当に消す？ もう一度押す';b.style.color='#d03a6e';return}closePops();allTopics().forEach(n=>delete n.ms);queueSave();render();memPaint();toast('記録をリセットしました');return}
+ closePops();
+ if(k==='due'||k==='weak'){MEM.lv=k;memSaveOpt();render();memPaint();mqStart()}
+ else if(k==='csv'){const t=memCards();if(!t){toast('カードにする枝がありません');return}deliver(safeName(doc.text)+'_一問一答.tsv',new Blob(['﻿'+t],{type:'text/tab-separated-values'}),()=>textModal('一問一答(タブ区切り)',t))}
+});
 $('#bMem').onclick=()=>memToggle();$('#memX').onclick=()=>memToggle(false);
 $('#memBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.lv){MEM.lv=b.dataset.lv;try{localStorage.setItem('mm.mem',JSON.stringify({lv:MEM.lv}))}catch(err){}MEM.rev.clear();memPickSet(MEM.lv==='pick'&&!memMarked())}
+ if(b.dataset.lv){MEM.lv=b.dataset.lv;memSaveOpt();MEM.rev.clear();memGrHide();memPickSet(MEM.lv==='pick'&&!memMarked())}
  else if(b.id==='memPk'){if(MEM.pick&&!memMarked()){toast('隠したい枝をまずクリックして選んでください');return}memPickSet(!MEM.pick);if(!MEM.pick)toast('隠れた枝をクリック(タップ)するとめくれます')}
  else if(b.id==='memSub'){MEM.sub=!MEM.sub;memPaint()}
  else if(b.id==='memClr'){if(!memMarked())return;push();walk(doc,n=>{delete n.mh});(doc.roots||[]).forEach(r=>walk(r,n=>{delete n.mh}));queueSave();render();memPaint()}
- else if(b.id==='memAll'){visible().forEach(n=>{if(memElig(n))MEM.rev.add(n.id)});render();memPaint()}
- else if(b.id==='memNone'){MEM.rev.clear();render();memPaint()}
- else if(b.id==='memCsv'){const t=memCards();if(!t){toast('カードにする枝がありません');return}deliver(safeName(doc.text)+'_一問一答.tsv',new Blob(['﻿'+t],{type:'text/tab-separated-values'}),()=>textModal('一問一答(タブ区切り)',t))}});
+ else if(b.id==='memAll'){visible().forEach(n=>{if(memElig(n))MEM.rev.add(n.id)});memGrHide();render();memPaint()}
+ else if(b.id==='memNone'){MEM.rev.clear();memGrHide();render();memPaint()}
+ else if(b.id==='memGo')mqStart();
+ else if(b.id==='memCfg')openMemCfg(b)});
 /* ---------- links between maps ---------- */
 const NAVS=[];
 const liveMaps=()=>maps.filter(m=>!m.del);
@@ -2200,15 +2404,15 @@ function presCam(sl,anim){
  else{const ids=new Set();sl.focus.forEach(id=>{const n=index[id];if(!n)return;(sl.peek?[id]:[...subIds(n)]).forEach(x=>{if(sl.show.has(x))ids.add(x)})});
   if(sl.peek){const n=index[sl.focus[0]];if(n){ids.add(n.id);if(n._p)ids.add(n._p.id)}}if(sl.withRoot)ids.add(sl.root);b=presBox([...ids])}
  if(!b)return;const pad=W<600?24:70,bw=Math.max(b.x1-b.x0,200),bh=Math.max(b.y1-b.y0,140);
- const k=clamp(Math.min((W-pad*2)/bw,(H-pad*2-90)/bh),.12,sl.root&&sl.focus&&sl.focus.length===1&&index[sl.focus[0]]&&isR(index[sl.focus[0]])?1.6:1.5);
- const tx=W/2-k*(b.x0+bw/2),ty=(H-80)/2-k*(b.y0+bh/2);
+ const RB=sl.rb||80,RR=sl.rr||0,k=clamp(Math.min((W-RR-pad*2)/bw,(H-pad*2-RB-10)/bh),.12,sl.root&&sl.focus&&sl.focus.length===1&&index[sl.focus[0]]&&isR(index[sl.focus[0]])?1.6:1.5);
+ const tx=(W-RR)/2-k*(b.x0+bw/2),ty=(H-RB)/2-k*(b.y0+bh/2);
  if(!anim){view.k=k;view.x=tx;view.y=ty;applyView();return}
  const f={k:view.k,x:view.x,y:view.y},t0=performance.now(),D=520,id=++presCam.n;
  const step=now=>{if(id!==presCam.n)return;const u=Math.min(1,(now-t0)/D),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
   // zoom in log space so it feels even
   view.k=Math.exp(Math.log(f.k)+(Math.log(k)-Math.log(f.k))*e);const kk=view.k;
-  const cx0=(W/2-f.x)/f.k,cy0=((H-80)/2-f.y)/f.k,cx1=(W/2-tx)/k,cy1=((H-80)/2-ty)/k,cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e;
-  view.x=W/2-kk*cx;view.y=(H-80)/2-kk*cy;applyView();if(u<1)requestAnimationFrame(step)};
+  const cx0=((W-RR)/2-f.x)/f.k,cy0=((H-RB)/2-f.y)/f.k,cx1=((W-RR)/2-tx)/k,cy1=((H-RB)/2-ty)/k,cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e;
+  view.x=(W-RR)/2-kk*cx;view.y=(H-80)/2-kk*cy;applyView();if(u<1)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 presCam.n=0;
@@ -2823,7 +3027,7 @@ function clean(x,d){
  const id=typeof x.id==='string'&&/^[\w-]{1,24}$/.test(x.id)&&!SEEN.has(x.id)?x.id:uid();SEEN.add(id);
  const n={id,text:String(x.text??'').slice(0,120)||'トピック',children:[]};
  if(x.group&&typeof x.group.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.group.c)){n.group={c:x.group.c};if(typeof x.group.t==='string'&&x.group.t.trim())n.group.t=x.group.t.slice(0,40);if(typeof x.group.w==='number'&&x.group.w!==1)n.group.w=clamp(x.group.w,.6,1.7)}
- if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;
+ if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;if(x.ms&&typeof x.ms==='object'&&+x.ms.c>0)n.ms={b:+x.ms.b||0,c:+x.ms.c||0,w:+x.ms.w||0,d:+x.ms.d||0,t:+x.ms.t||0,g:['o','m','x'].includes(x.ms.g)?x.ms.g:'m'};
  if(typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color))n.color=x.color;
  if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down'].includes(x.layout))n.layout=x.layout;if(d===0&&typeof x.theme==='string'&&/^(note|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
