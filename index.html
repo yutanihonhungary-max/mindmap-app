@@ -1117,12 +1117,12 @@ if(LSg('mm.aikey')&&!LSg('mm.aikey.claude')){LSs('mm.aikey.claude',LSg('mm.aikey
 const PROV={
  claude:{n:'Claude',co:'Anthropic',url:'https://console.anthropic.com/settings/keys',ph:'sk-ant-...',ok:v=>/^sk-ant-/.test(v),
   fb:{quick:'claude-haiku-5-5',default:'claude-sonnet-5-5',complex:'claude-opus-5-5'},
-  async list(k){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+  async list(k){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});if(!r.ok)throw await aiErrOf(r);const j=await r.json();
    return (j.data||[]).map(m=>({id:m.id,n:m.display_name||m.id,t:Date.parse(m.created_at)||0}))},
   pick(L,tier){const f=re=>L.filter(m=>re.test(m.id)).sort((a,b)=>b.t-a.t)[0];return (tier==='quick'?f(/haiku/):tier==='complex'?f(/opus/):f(/sonnet/))||f(/sonnet|opus|haiku/)}},
  gemini:{n:'Gemini',co:'Google',url:'https://aistudio.google.com/apikey',ph:'AIza...',ok:v=>/^AIza[\w-]{20,}$/.test(v),
   fb:{quick:'gemini-flash-lite-latest',default:'gemini-flash-latest',complex:'gemini-pro-latest'},
-  async list(k){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+  async list(k){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw await aiErrOf(r);const j=await r.json();
    return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini-/.test(m.name)&&!/tts|image|live|audio|embed|transcribe|robotics|translate|omni|vision|learnlm|aqa|exp-\d|computer/i.test(m.name))
     .map(m=>({id:m.name.replace(/^models\//,''),n:m.displayName||m.name}))},
   pick(L,tier){const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0},stable=m=>!/preview|exp|latest/.test(m.id);
@@ -1130,10 +1130,11 @@ const PROV={
    return tier==='quick'?(f(/flash-lite/)||f(/flash/)):tier==='complex'?(f(/-pro\b/)||f(/flash(?!-lite)/)):(f(/flash(?!-lite)/)||f(/./))}},
  openai:{n:'ChatGPT',co:'OpenAI',url:'https://platform.openai.com/api-keys',ph:'sk-...',ok:v=>/^sk-/.test(v)&&!/^sk-ant-/.test(v),
   fb:{quick:'gpt-5-mini',default:'gpt-5',complex:'gpt-5'},
-  async list(k){const r=await fetch('https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+k}});if(!r.ok)throw aiHttpErr(r.status,'');const j=await r.json();
+  async list(k){const r=await fetch('https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+k}});if(!r.ok)throw await aiErrOf(r);const j=await r.json();
    return (j.data||[]).filter(m=>/^(gpt-|o\d)/.test(m.id)&&!/audio|realtime|image|tts|transcribe|search|embed|codex|cyber|oss|instruct|moderation|chat-latest|\d{4}-\d\d-\d\d/.test(m.id)).map(m=>({id:m.id,n:m.id,t:m.created||0}))},
   pick(L,tier){const small=m=>/mini|nano|luna/.test(m.id),f=fn=>L.filter(fn).sort((a,b)=>b.t-a.t)[0];return tier==='quick'?(f(small)||f(()=>true)):(f(m=>!small(m)&&/^gpt-/.test(m.id))||f(()=>true))}}
 };
+async function aiErrOf(r){let m='';try{const j=await r.json();m=(j.error&&(j.error.message||j.error))||''}catch(e){}return aiHttpErr(r.status,String(m))}
 function aiHttpErr(st,m){const e=new Error(m||String(st));
  if(/API key not valid|API_KEY_INVALID|invalid x-api-key|Incorrect API key|invalid_api_key/i.test(m||''))st=401;
  e.userMsg=st===401||st===403?'APIキーが正しくないか、権限がありません。設定し直してください':st===429?'利用上限に達しました(無料枠の上限の場合もあります)。少し待ってからお試しください':st===529||st===503||st===500?'AIが混み合っています。少し待ってからお試しください':st===404?'選んだモデルが使えません。モデルを「自動」にしてお試しください':st===400&&/credit|billing|quota/i.test(m)?'APIの残高・支払い設定を確認してください':'AIへの接続に失敗しました('+st+(m?': '+m.slice(0,80):'')+')';return e}
