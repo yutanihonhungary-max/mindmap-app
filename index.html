@@ -1301,7 +1301,7 @@ ed.addEventListener('paste',async e=>{
 });
 /* ---------- pointer: select, pan, drag, pinch ---------- */
 const ptrs=new Map();let rdrag=null,down=null,pinch=null,dragN=null,dropT=null,lastTap={id:null,t:0};
-const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(n===skip||isDesc(skip,n)))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
+const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(typeof skip==='function'?skip(n):(n===skip||isDesc(skip,n))))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
 svg.addEventListener('pointerdown',e=>{
  if(e.target.closest('a[data-url]')&&!linkFrom)return;
  const mlE=e.target.closest('[data-ml]');if(mlE&&!linkFrom&&!moveFrom&&!ptrs.size){const mn=index[mlE.dataset.ml];if(mn&&mn.ml){e.preventDefault();openMapById(mn.ml)}return}
@@ -1318,8 +1318,15 @@ svg.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
- if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();return}
+ if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
+ if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
+  // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
+  const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);let h='';
+  if(T){const c=isR(T)?(T.color||ROOTC):col(T),tg=rdrag.mg?topRoot(T):T;
+   if(isR(tg))h+=`<ellipse cx="${tg._ox}" cy="${tg._oy}" rx="${tg._rx+12}" ry="${tg._ry+12}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="4" stroke-dasharray="10 6"/>`;else{const b=tg._lb;h+=`<rect x="${b.x-6}" y="${b.y-6}" width="${b.w+12}" height="${b.h+12}" rx="14" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3.5"/>`}
+   const msg=rdrag.mg?`離すと「${(tg.text||'中心').slice(0,14)}」に結合`:`離すと「${(T.text||'写真').slice(0,14)}」の枝になります`,sub=rdrag.mg?'':'Shift を押しながらで中心ごと結合',fs=14/view.k,y0=w.y+34/view.k;
+   h+=`<g pointer-events="none"><rect x="${w.x-8/view.k}" y="${y0-fs*1.3}" width="${(Math.max(msg.length,sub.length*.8)+2)*fs}" height="${fs*(sub?3.1:1.9)}" rx="${fs*.6}" fill="#1d1e22" opacity=".9"/><text x="${w.x+4/view.k}" y="${y0}" font-size="${fs}" font-weight="800" fill="#fff">${esc(msg)}</text>${sub?`<text x="${w.x+4/view.k}" y="${y0+fs*1.25}" font-size="${fs*.8}" fill="#cfd2d6">${esc(sub)}</text>`:''}</g>`}
+  over.innerHTML=h;return}
  if(!down.moved)return;
  if(dragN){const w=toWorld(e.clientX,e.clientY);dropT=hitNode(w,dragN);const c=col(dragN),s=dragN._st;
   let h='';if(dropT){if(isR(dropT))h+=`<ellipse cx="${dropT._ox}" cy="${dropT._oy}" rx="${dropT._rx+10}" ry="${dropT._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=dropT._lb;h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="3"/>`}}
@@ -1329,8 +1336,12 @@ svg.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;down=null;return}
- if(!down)return;const d=down;down=null;stage.classList.remove('panning');if(rdrag){rdrag=null;queueSave();return}
+ if(!down)return;const d=down;down=null;stage.classList.remove('panning');
+ if(rdrag){const R=rdrag;rdrag=null;over.innerHTML='';
+  if(R.t&&d.moved){const r=R.n,t=R.t;if(R.p0)r.pos=R.p0;else delete r.pos;if(R.mg)mergeCentres(r,topRoot(t));else centreToBranch(r,t);return}
+  queueSave();return}
  if(!d.moved){
+  if(rootOp){const op=rootOp;stopMove();if(d.id)doRootOp(op,index[d.id]);else render();return}
   if(moveFrom){const ids=moveFrom;stopMove();if(d.id)moveTo(ids,index[d.id]);else render();return}
   if(linkFrom){const from=linkFrom;stopLink();if(d.id&&d.id!==from){if((doc.links||[]).some(l=>l.a===from&&l.b===d.id))toast('すでにつながっています');else{push();const l={id:uid(),a:from,b:d.id};(doc.links=doc.links||[]).push(l);selLink=l.id;sel=null;queueSave();toast('関連線を引きました')}}render();return}
   if(d.link){const now=Date.now();sel=null;selLink=d.link;if(lastTap.id===d.link&&now-lastTap.t<380){lastTap={id:null,t:0};render();linkLabel();return}lastTap={id:d.link,t:now};render();return}
@@ -1395,7 +1406,7 @@ function makeCenter(x){
  const r0=c;chain.push(r0);push();
  for(let i=0;i<chain.length-1;i++){const ch=chain[i],par=chain[i+1];par.children.splice(par.children.indexOf(ch),1)}
  for(let i=0;i<chain.length-1;i++)chain[i].children.push(chain[i+1]);
- const rc=r0.color||ROOTC;['shape','pos','kind','links','roots'].forEach(k=>{if(k in r0){x[k]=r0[k];delete r0[k]}});
+ const rc=r0.color||ROOTC;['shape','pos','kind','links','roots','layout','theme','stroke'].forEach(k=>{if(k in r0){x[k]=r0[k];delete r0[k]}});
  x.color=rc;delete r0.color;chain.forEach(n=>delete n.side);
  if(r0===doc)doc=x;else{const i=doc.roots.indexOf(r0);doc.roots[i]=x}
  x.children.forEach((ch,i)=>{if(!ch.color)ch.color=PAL[i%10]});balance(x);
@@ -1409,9 +1420,51 @@ function detach(x){
 const balSide=t=>{const r=t.children.filter(c=>c.side!==-1).length;return r<=t.children.length-r?1:-1};
 function reparent(n,t){const p=n._p;p.children.splice(p.children.indexOf(n),1);if(isR(t)){n.side=balSide(t);if(!n.color||!isR(p))n.color=freeColor(t)}else{if(isR(p))delete n.color;delete n.side}t.collapsed=false;t.children.push(n)}
 function topSel(){const ids=msel.size?[...msel]:(sel?[sel]:[]),ns=ids.map(i=>index[i]).filter(n=>n&&!isR(n)&&!isG(n));return ns.filter(n=>!ns.some(m=>m!==n&&isDesc(m,n)))}
-let moveFrom=null;
+let moveFrom=null,rootOp=null;
+/* ---------- centres: turn one into a branch, or merge two ---------- */
+const PAGEK=['links','roots','layout','theme','stroke'];
+const topRoot=n=>{let r=n;while(r&&r._p)r=r._p;return r};
+const centres=()=>[doc,...(doc.roots||[])];
+function promoteMain(nr){
+ // another centre becomes the main one: the page settings and the other centres move over to it
+ const old=doc;if(nr===old)return;try{const m=curMap();if(m&&!m.title&&old.text){m.title=old.text;touch(m);persistMaps()}}catch(e){}const rs=(old.roots||[]).filter(x=>x!==nr);
+ PAGEK.forEach(k=>{if(k in old){if(k!=='roots')nr[k]=old[k];delete old[k]}});
+ if(rs.length)nr.roots=rs;else delete nr.roots;delete nr.kind;if(!nr.pos)nr.pos={x:0,y:0};doc=nr;
+}
+function centreToBranch(r,t){
+ if(!r||!isR(r)||!t||isG(t)&&false)return;
+ if(t===r||topRoot(t)===r){toast('自分の中の枝にはつなげません');return}
+ if(r===doc&&!(doc.roots||[]).length){toast('ほかに中心トピックがないので、枝にはできません');return}
+ push();
+ if(r===doc)promoteMain(topRoot(t));else doc.roots=doc.roots.filter(x=>x!==r);
+ if(doc.roots&&!doc.roots.length)delete doc.roots;
+ ['kind','pos','shape'].forEach(k=>delete r[k]);
+ r.children.forEach(c=>{delete c.side;delete c.color});
+ if(isR(t)){r.side=balSide(t);r.color=freeColor(t)}else{delete r.color;delete r.side}
+ t.collapsed=false;t.children.push(r);
+ sel=r.id;msel.clear();render();fit();queueSave();toast(`「${r.text||'中心'}」を「${t.text||'写真'}」の枝にしました(元に戻せます)`);
+}
+function mergeCentres(a,b){
+ // everything that grows from a moves to b; a's own label goes away
+ if(!a||!b||a===b||!isR(a)||!isR(b))return;push();
+ if(a===doc){promoteMain(b)}else doc.roots=doc.roots.filter(x=>x!==a);
+ if(doc.roots&&!doc.roots.length)delete doc.roots;
+ a.children.forEach(c=>{if(c.side!==1&&c.side!==-1)c.side=balSide(b);b.children.push(c)});
+ if(a.groups&&a.groups.length)b.groups=[...(b.groups||[]),...a.groups];
+ (doc.links||[]).forEach(l=>{if(l.a===a.id)l.a=b.id;if(l.b===a.id)l.b=b.id});doc.links=(doc.links||[]).filter(l=>l.a!==l.b);if(!doc.links.length)delete doc.links;
+ b.collapsed=false;sel=b.id;msel.clear();render();fit();queueSave();
+ toast(`「${a.text||'中心'}」を「${b.text||'中心'}」に結合しました(元に戻せます)`);
+}
+function startRootOp(kind){
+ const r=index[sel];if(!r||!isR(r))return;closePops();if(editing)commit();
+ if(centres().length<2){toast(kind==='merge'?'結合するには、中心トピックが2つ以上必要です':'ほかに中心トピックがないので、枝にはできません');return}
+ rootOp={kind,id:r.id};moveFrom=[r.id];stage.classList.add('linking');$('#moveHint').hidden=false;
+ $('#moveTxt').textContent=kind==='merge'?`「${r.text||'中心'}」を結合する先の中心(またはその枝)をクリック`:`「${r.text||'中心'}」をつなぐ先の枝をクリック`;updateBar();
+}
+function doRootOp(op,t){const r=index[op.id];if(!r||!t)return;
+ if(op.kind==='merge'){const b=isR(t)?t:topRoot(t);if(b===r){toast('別の中心トピックを選んでください');render();return}mergeCentres(r,b)}else centreToBranch(r,t)}
 function startMove(){const ns=topSel();if(!ns.length){toast('移植する枝を選んでください');return}closePops();moveFrom=ns.map(n=>n.id);stage.classList.add('linking');$('#moveHint').hidden=false;$('#moveTxt').textContent=`${ns.length}本の枝の移植先をクリック`;updateBar()}
-function stopMove(){moveFrom=null;stage.classList.remove('linking');$('#moveHint').hidden=true;over.innerHTML='';updateBar()}
+function stopMove(){moveFrom=null;rootOp=null;stage.classList.remove('linking');$('#moveHint').hidden=true;over.innerHTML='';updateBar()}
 function moveTo(ids,t){
  if(!t||isG(t)&&false)return;const ns=ids.map(i=>index[i]).filter(n=>n&&!isR(n)&&!isG(n)&&n!==t&&!isDesc(n,t)&&n._p.children.includes(n)&&n._p!==t);
  if(!ns.length){toast('そこには移せません');return}push();ns.forEach(n=>reparent(n,t));msel.clear();sel=ns[0].id;render();ensureVisible(ns[0]);queueSave();toast(`${ns.length}本の枝を「${t.text||'写真'}」へ移植しました`);
@@ -1459,6 +1512,7 @@ function openMore(n,btn){
  if(!R0&&!G)it.push(['before','＋ 前に枝を追加','Shift+Enter'],['move','↪ 別の枝へ移植…',''],['copy','コピー','Ctrl+C'],['cut','切り取り','Ctrl+X']);
  if(!G)it.push(['paste',hasClip?`貼り付け(${CLIP.nodes.length}本)`:'貼り付け','Ctrl+V']);
  if(!R0&&!G)it.push(['dup','複製','Ctrl+D'],['center','◎ この枝を中心にする',''],['detach','◎ 独立した中心にする','']);
+ if(R0&&!G)it.push(['r2b','↪ この中心を枝にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  it.push(['root','＋ 中心トピックを追加','']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
  const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋'};
@@ -1467,7 +1521,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
- if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='root')addRoot()});
+ if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='merge')startRootOp('merge');else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
 $('#bAI').onclick=openAI;
@@ -1842,7 +1896,11 @@ function olKey(e){
   if(e.shiftKey||isR(n)||isG(n)){olAfter(()=>{push();const m=N('');if(isR(n)){m.side=balSide(n);m.color=freeColor(n)}n.collapsed=false;n.children.push(m);return m.id});return}
   const atStart=inp.selectionStart===0&&inp.value.length>0;
   olAfter(()=>{push();const p=n._p,m=N(''),arr=p.children;if(isR(p)){m.side=n.side;m.color=freeColor(p)}arr.splice(arr.indexOf(n)+(atStart?0:1),0,m);return m.id});return}
- if(k==='Tab'){e.preventDefault();olCommit();if(isR(n)||isG(n))return;const p=n._p;
+ if(k==='Tab'){e.preventDefault();olCommit();
+  // centres live at the left edge: Tab turns one into a branch of the centre above, Shift+Tab on a main branch makes it a centre
+  if(isR(n)){if(e.shiftKey){olEdit(n.id);return}const cs=centres(),i=cs.indexOf(n);if(i<1){toast(cs.length>1?'いちばん上の中心は下げられません':'ほかに中心トピックがないので下げられません');olEdit(n.id);return}centreToBranch(n,cs[i-1]);olRender(true);olEdit(n.id);return}
+  if(isG(n))return;const p=n._p;
+  if(e.shiftKey&&isR(p)){detach(n);olRender(true);olEdit(n.id);return}
   if(e.shiftKey){const gp=p._p;if(!gp||isR(p)||isG(p)){toast('これ以上左には出せません');olEdit(n.id);return}
    olAfter(()=>{push();p.children.splice(p.children.indexOf(n),1);const arr=gp.children;arr.splice(arr.indexOf(p)+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}else if(isR(p)){delete n.side}return n.id});return}
   const sibs=olKids(p).filter(x=>!isG(x)),i=sibs.indexOf(n),prev=sibs[i-1];if(!prev){toast('上に同じ階層の枝がないので右に下げられません');olEdit(n.id);return}
