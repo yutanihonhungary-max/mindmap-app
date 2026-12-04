@@ -106,6 +106,21 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
 #svg [data-fold]{cursor:pointer}
+body.presenting header,body.presenting #bar,body.presenting #mbar,body.presenting #lbar,body.presenting .zoom,body.presenting #hint,body.presenting .hint,body.presenting #sampleChip,body.presenting #toast,body.presenting .banner,body.presenting .barnav,body.presenting #pips{display:none!important}
+body.presenting #svg .fdt,body.presenting #svg .fdb{display:none}
+body.presenting #stage{cursor:pointer}
+body.presenting #svg{background:var(--bg)!important}
+#pres{position:fixed;inset:0;pointer-events:none;z-index:15}
+#pres[hidden]{display:none}
+.prbar{position:absolute;left:0;right:0;top:0;height:4px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.prbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C9A2FF,#6FDDFF);transition:width .4s}
+.prctl{pointer-events:auto;position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:999px;background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line);box-shadow:0 8px 28px rgb(0 0 0/.18);max-width:calc(100vw - 24px);opacity:.55;transition:opacity .2s}
+.prctl:hover,.prctl:focus-within{opacity:1}
+.pb{width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:var(--ink);flex:none}.pb.sm{font-size:16px;width:38px;height:38px}.pb:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 9%,transparent)}.pb:disabled{opacity:.3;cursor:default}
+.prn{font-weight:800;font-size:14px;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
+.prt{font-weight:700;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw;padding:0 6px}
+.propt{pointer-events:auto;position:absolute;left:50%;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 66px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px 12px;box-shadow:0 8px 28px rgb(0 0 0/.2);display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 24px)}
+.propt[hidden]{display:none}.propt .seg{flex-wrap:wrap}
+@media(max-width:560px){.prt{display:none}}
 .btn.ai{background:linear-gradient(135deg,color-mix(in srgb,#C9A2FF 26%,var(--panel)),color-mix(in srgb,#6FDDFF 22%,var(--panel)));gap:6px}
 .aiin{position:relative;display:flex;flex-direction:column;gap:8px}
 .card .aiin textarea{min-height:200px;max-height:42vh}
@@ -244,6 +259,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   </div>
   <button class="btn" id="bFile" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
   <button class="btn" id="bApp" hidden data-st=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
+  <button class="btn" id="bPres" title="スライド形式で順番に見せる(矢印キーで進む・Escで終了)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10.5 8.2v5.6l4.6-2.8z" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span class="lbl">スライド</span></button>
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button>
   <button class="btn" id="bUndo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
@@ -312,6 +328,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div id="toast" role="status"></div>
 </main>
 <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,application/json,text/plain,text/markdown" hidden>
+<div id="pres" hidden><div class="prbar"><i id="prBar"></i></div>
+ <div class="prctl" role="toolbar" aria-label="スライドの操作"><button class="pb" id="prPrev" aria-label="前へ">‹</button><span class="prn" id="prN"></span><button class="pb" id="prNext" aria-label="次へ">›</button><span class="prt" id="prT"></span><button class="pb sm" id="prCfg" aria-label="見せ方の設定" title="見せ方の設定">⚙</button><button class="pb sm" id="prX" aria-label="スライドを終わる" title="終わる (Esc)">✕</button></div>
+ <div class="propt" id="prOpt" hidden></div></div>
 <div class="modal" id="modal" hidden><div class="card" id="mcard"></div></div>
 <script>
 {
@@ -392,7 +411,7 @@ const RO=n=>({x:n._ox||0,y:n._oy||0,rx:n._rx||150,ry:n._ry||100});
 const mc=document.createElement('canvas').getContext('2d');
 const tw=(t,s)=>{mc.font=`${s.wt} ${s.fs}px ${FONT}`;return mc.measureText(t||'　').width};
 const FP=16,FPX=22;
-let EX={},LAYK=null,LAYX={};
+let EX={},LAYK=null,LAYX={},PRES=null;
 // folding normally keeps the map's shape: folded branches still hold their place, they are just not drawn
 let FOLDPACK=false;try{FOLDPACK=localStorage.getItem('mm.foldpack')==='1'}catch(e){}
 const LCo=n=>FOLDPACK&&!!n.collapsed;
@@ -677,6 +696,11 @@ function build(dark,withSel,bgc){
  const ext=(x0,y0,x1,y1)=>{bb.x0=Math.min(bb.x0,x0);bb.y0=Math.min(bb.y0,y0);bb.x1=Math.max(bb.x1,x1);bb.y1=Math.max(bb.y1,y1)};
 
  visible().forEach(n=>{
+  if(PRES&&!PRES.show.has(n.id)){n._vis=true;return}
+  const q0=[it.length,lab.length,hls.length,gr.length];drawNode(n);
+  if(PRES&&!PRES.hot.has(n.id))[it,lab,hls,gr].forEach((A,k)=>{for(let q=q0[k];q<A.length;q++)A[q].po=PRES.dim});
+ });
+ function drawNode(n){
   n._vis=true;if(isR(n))return;
   if(isG(n)){const fb=n._fb,c=col(n),bgx=bgc||(dark?'#17181a':'#ffffff');if(!fb)return;n._c=c;
    if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
@@ -696,9 +720,12 @@ function build(dark,withSel,bgc){
   if(n._im)lab.push({t:'img',id:n.id,k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
   if(n._ub)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
- });
+ }
  it.unshift(...gr);
  [doc,...(doc.roots||[])].forEach(r=>{
+  if(PRES&&!PRES.show.has(r.id))return;const r0=[it.length,lab.length,hls.length];drawRoot(r);if(PRES&&!PRES.hot.has(r.id))[it,lab,hls].forEach((A,k)=>{for(let q=r0[k];q<A.length;q++)A[q].po=PRES.dim});
+ });
+ function drawRoot(r){
   const rc=r.color||ROOTC,o=RO(r),sk=r.shape||'blob',rd=rootPath(sk,o.rx,o.ry,r.id),fb=dark?mix(rc,'#17181a',.85):mix(rc,'#ffffff',.96);
   ext(o.x-o.rx-14,o.y-o.ry-14,o.x+o.rx+14,o.y+o.ry+14);
   it.push({t:'root',d:rd,d2:sk==='blob'?rd:null,f:fb,s:rc,ox:o.x,oy:o.y});
@@ -709,12 +736,14 @@ function build(dark,withSel,bgc){
   if(r.hl){const hy=o.y+ry-RS.fs*.36;hls.push({t:'hl',d:`M${(o.x-r._tw/2-6).toFixed(1)} ${hy.toFixed(1)}L${(o.x+r._tw/2+6).toFixed(1)} ${hy.toFixed(1)}`,w:RS.fs*1.16,c:r.hl,op:dark?.42:.62})}
   if(r._ih)it.push({t:'img',id:r.id,k:r.img,x:o.x,y:o.y+ry+12+r._ih/2,a:0,w:r._iw,h:r._ih,c:rc,bg:dark?'#222326':'#ffffff'});
   else if(r.icon&&ICONS[r.icon])it.push({t:'ic',k:r.icon,x:o.x,y:o.y+o.ry*.43,z:68,c:rc,bg:fb});
- });
+ }
  (doc.links||[]).forEach(l=>{
+  if(PRES&&!(PRES.show.has(l.a)&&PRES.show.has(l.b)))return;const lq=[it.length,lab.length];
   const g=linkGeom(l);l._g=g;if(!g)return;const c=dark?mix(col(index[l.a]),'#ffffff',.12):mix(col(index[l.a]),'#000000',.18);
   [g.P0,g.c1,g.c2,g.P3].forEach(q=>ext(q.x-10,q.y-10,q.x+10,q.y+10));
   it.push({t:'lk',d:g.d,ah:g.ah,x0:g.P0.x,y0:g.P0.y,c,sel:withSel&&selLink===l.id});
   if(l.t){mc.font=`700 15px ${FONT}`;lab.push({t:'lt',x:g.mid.x,y:g.mid.y,w:mc.measureText(l.t).width+20,s:l.t,c,bg:bgc||(dark?'#17181a':'#ffffff')})}
+  if(PRES&&!(PRES.hot.has(l.a)&&PRES.hot.has(l.b))){for(let q=lq[0];q<it.length;q++)it[q].po=PRES.dim;for(let q=lq[1];q<lab.length;q++)lab[q].po=PRES.dim}
  });
  return{it:it.concat(hls,lab),bb};
 }
@@ -723,7 +752,9 @@ function iconSVG(o){
  return `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${(o.a||0).toFixed(1)}) translate(${-o.z/2} ${-o.z/2}) scale(${k.toFixed(3)})" fill="none" stroke="${o.c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">`+ICONS[o.k].p.map(([d,m])=>m==='s'?`<path d="${d}"/>`:`<path d="${d}" fill="${m==='f'?o.c:o.bg}" stroke="none"/>`).join('')+'</g>';
 }
 function toSVG(it){
- return it.map(o=>{
+ return it.map(o=>{const v=svgOne(o);return o.po!=null&&v?`<g opacity="${o.po}">${v}</g>`:v}).join('');
+}
+function svgOne(o){{
   if(o.t==='p')return`<path d="${o.d}" fill="${o.f}"/>`;
   if(o.t==='frm')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="22" fill="${o.f}" stroke="${o.c}" stroke-width="2.4"/>`;
   if(o.t==='fsel')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="28" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="7 6"/>`;
@@ -745,7 +776,7 @@ function toSVG(it){
   if(o.t==='url'){const k=o.z/24;return`<a href="${esc(o.href)}" target="_blank" rel="noopener noreferrer"><title>${esc(o.href)}</title><g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${(o.a||0).toFixed(1)})"><circle r="${(o.z*.62).toFixed(1)}" fill="${o.bg}" stroke="${o.c}" stroke-width="1.8"/><g transform="translate(${-o.z/2} ${-o.z/2}) scale(${k.toFixed(3)})"><path d="${CHAIN}" fill="none" stroke="${o.c}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g></g></a>`}
   if(o.t==='bd')return`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="12" fill="${o.c}"/><text x="${o.x.toFixed(1)}" y="${(o.y+4.5).toFixed(1)}" font-size="13" font-weight="800" fill="#fff" text-anchor="middle">${o.n}</text>`;
   return'';
- }).join('');
+ }
 }
 function drawCanvas(ctx,it){
  it.forEach(o=>{
@@ -1362,6 +1393,114 @@ function openAI(){
   };
  });
 }
+/* ---------- slide show: present the map branch by branch ---------- */
+const PO2=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.pres')||'{}')}catch(e){}return Object.assign({step:'branch',look:'build'},o)})();
+let SL=null;
+function presOrder(r){
+ // reading order of a centre's main branches: right side top→bottom, then left side bottom→top (clockwise)
+ const R=r.children.filter(c=>c.side!==-1).sort((a,b)=>a._y-b._y),L=r.children.filter(c=>c.side===-1).sort((a,b)=>b._y-a._y);
+ const G=(r.groups||[]);const all=[...R,...L];
+ // a group frame follows its last member
+ G.forEach(g=>{const ms=g.members.map(id=>index[id]).filter(Boolean);const at=Math.max(...ms.map(m=>all.indexOf(m)));if(at>=0)all.splice(at+1,0,g)});
+ return all;
+}
+const kidsInOrder=n=>{const ks=[...n.children].sort((a,b)=>a._y-b._y);(n.groups||[]).forEach(g=>{const ms=g.members.map(id=>index[id]).filter(Boolean);const at=Math.max(...ms.map(m=>ks.indexOf(m)));ks.splice(at+1,0,g)});return ks};
+function subIds(n,out){out=out||new Set();out.add(n.id);if(!n.collapsed){n.children.forEach(c=>subIds(c,out));(n.groups||[]).forEach(g=>subIds(g,out))}
+ if(isG(n))(n.members||[]).forEach(id=>{const m=index[id];if(m)subIds(m,out)});return out}
+const ancIds=n=>{const o=[];for(let p=n;p;p=p._p)o.push(p.id);return o};
+function presSlides(){
+ const S2=[],roots=[doc,...(doc.roots||[])];const fine=PO2.step==='fine';
+ roots.forEach(r=>{
+  const seen=new Set([r.id]);S2.push({title:r.text,crumb:[r.text],show:new Set(seen),focus:[r.id],hot:new Set([r.id]),root:r.id});
+  presOrder(r).forEach(b=>{
+   const bIds=subIds(b);
+   if(fine&&kidsOrderOk(b)){
+    const head=new Set([b.id]);if(isG(b))(b.members||[]).forEach(id=>head.add(id));
+    head.forEach(id=>seen.add(id));S2.push({title:b.text||'グループ',crumb:[r.text,b.text||'グループ'],show:new Set(seen),focus:[b.id],hot:new Set([...head,r.id]),root:r.id,peek:true});
+    kidsInOrder(b).forEach(k=>{const kIds=subIds(k);kIds.forEach(id=>seen.add(id));
+     S2.push({title:k.text||'グループ',crumb:[r.text,b.text||'グループ',k.text||'グループ'],show:new Set(seen),focus:[k.id,b.id],hot:new Set([...kIds,...ancIds(k)]),root:r.id})});
+   }else{bIds.forEach(id=>seen.add(id));S2.push({title:b.text||'グループ',crumb:[r.text,b.text||'グループ'],show:new Set(seen),focus:[b.id],hot:new Set([...bIds,r.id]),root:r.id})}
+  });
+  if(r.children.length)S2.push({title:r.text+' — まとめ',crumb:[r.text,'まとめ'],show:new Set(seen),focus:null,hot:new Set(seen),root:r.id,all:true});
+ });
+ return S2;
+}
+const kidsOrderOk=b=>!b.collapsed&&(b.children.length+(b.groups||[]).length)>1;
+function presBox(ids){
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const add=(a,b,c,d)=>{x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,c);y1=Math.max(y1,d)};
+ ids.forEach(id=>{const n=index[id];if(!n)return;
+  if(isR(n)){add(n._ox-n._rx,n._oy-n._ry,n._ox+n._rx,n._oy+n._ry);return}
+  if(isG(n)){const f=n._fb;if(f)add(f.x0,f.y0-18,f.x1,f.y1);return}
+  if(n._lb)add(n._lb.x,n._lb.y,n._lb.x+n._lb.w,n._lb.y+n._lb.h);(n._pts||[]).forEach((q,i)=>{if(i%4===0)add(q.x,q.y-q.w,q.x,q.y+q.w)})});
+ return x0<1e9?{x0,y0,x1,y1}:null;
+}
+function presCam(sl,anim){
+ const W=stage.clientWidth,H=stage.clientHeight;let b;
+ if(sl.all||!sl.focus){const ids=[...sl.show];b=presBox(ids)}
+ else{const ids=new Set();sl.focus.forEach(id=>{const n=index[id];if(!n)return;(sl.peek?[id]:[...subIds(n)]).forEach(x=>{if(sl.show.has(x))ids.add(x)})});
+  if(sl.peek){const n=index[sl.focus[0]];if(n){ids.add(n.id);if(n._p)ids.add(n._p.id)}}b=presBox([...ids])}
+ if(!b)return;const pad=W<600?24:70,bw=Math.max(b.x1-b.x0,200),bh=Math.max(b.y1-b.y0,140);
+ const k=clamp(Math.min((W-pad*2)/bw,(H-pad*2-90)/bh),.12,sl.root&&sl.focus&&sl.focus.length===1&&index[sl.focus[0]]&&isR(index[sl.focus[0]])?1.6:1.5);
+ const tx=W/2-k*(b.x0+bw/2),ty=(H-80)/2-k*(b.y0+bh/2);
+ if(!anim){view.k=k;view.x=tx;view.y=ty;applyView();return}
+ const f={k:view.k,x:view.x,y:view.y},t0=performance.now(),D=520,id=++presCam.n;
+ const step=now=>{if(id!==presCam.n)return;const u=Math.min(1,(now-t0)/D),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  // zoom in log space so it feels even
+  view.k=Math.exp(Math.log(f.k)+(Math.log(k)-Math.log(f.k))*e);const kk=view.k;
+  const cx0=(W/2-f.x)/f.k,cy0=((H-80)/2-f.y)/f.k,cx1=(W/2-tx)/k,cy1=((H-80)/2-ty)/k,cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e;
+  view.x=W/2-kk*cx;view.y=(H-80)/2-kk*cy;applyView();if(u<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+}
+presCam.n=0;
+function presShow(i,anim=true){
+ if(!SL)return;SL.i=clamp(i,0,SL.list.length-1);const sl=SL.list[SL.i];
+ const look=PO2.look;PRES={show:look==='all'?SL.everything:look==='dim'?SL.everything:sl.show,hot:look==='all'?SL.everything:sl.hot,dim:look==='dim'?.13:.13};
+ if(look==='build'){PRES.hot=new Set(sl.show);sl.hot.forEach(x=>PRES.hot.add(x))}
+ if(look==='build'&&PO2.fade){PRES.hot=sl.hot;PRES.dim=.38}
+ render();presCam(sl,anim);
+ $('#prN').textContent=`${SL.i+1} / ${SL.list.length}`;$('#prT').textContent=sl.crumb.join(' › ');
+ $('#prBar').style.width=((SL.i+1)/SL.list.length*100)+'%';$('#prPrev').disabled=SL.i===0;$('#prNext').disabled=SL.i===SL.list.length-1;
+}
+function presStart(fromSel){
+ if(editing)commit();closePops();if(!doc.children.length&&!(doc.roots||[]).length){toast('枝がまだありません');return}
+ SL={keepSel:sel,keepView:{...view},list:[],i:0};layout();S=build(isDark(),false);
+ SL.everything=new Set(visible().map(n=>n.id));SL.list=presSlides();
+ let start=0;if(fromSel&&index[sel]){const n=index[sel],a=new Set(ancIds(n));const k=SL.list.findIndex(x=>x.focus&&x.focus.some(id=>id===n.id));const k2=k>=0?k:SL.list.findIndex(x=>x.focus&&a.has(x.focus[0])&&!isR(index[x.focus[0]]));if(k2>=0)start=k2}
+ sel=null;msel.clear();document.body.classList.add('presenting');$('#pres').hidden=false;
+ const fs=document.documentElement;try{if(fs.requestFullscreen&&!document.fullscreenElement)fs.requestFullscreen().catch(()=>{})}catch(e){}
+ setTimeout(()=>presShow(start,false),document.fullscreenElement?0:60);
+}
+function presEnd(){
+ if(!SL)return;const k=SL.keepSel,v=SL.keepView;SL=null;PRES=null;presCam.n++;document.body.classList.remove('presenting');$('#pres').hidden=true;$('#prOpt').hidden=true;
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
+ sel=k&&index[k]?k:null;render();Object.assign(view,v);applyView();
+}
+const presNext=()=>{if(SL&&SL.i<SL.list.length-1)presShow(SL.i+1)},presPrev=()=>{if(SL&&SL.i>0)presShow(SL.i-1)};
+document.addEventListener('keydown',e=>{if(!SL)return;const k=e.key;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter','n'].includes(k)){e.preventDefault();e.stopImmediatePropagation();presNext()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p'].includes(k)){e.preventDefault();e.stopImmediatePropagation();presPrev()}
+ else if(k==='Home'){e.preventDefault();e.stopImmediatePropagation();presShow(0)}else if(k==='End'){e.preventDefault();e.stopImmediatePropagation();presShow(SL.list.length-1)}
+ else if(k==='Escape'){e.preventDefault();e.stopImmediatePropagation();presEnd()}
+ else{e.stopImmediatePropagation();if(!e.ctrlKey&&!e.metaKey)e.preventDefault()}},true);
+document.addEventListener('fullscreenchange',()=>{if(SL&&!document.fullscreenElement&&SL.fsOn)presEnd();if(SL&&document.fullscreenElement){SL.fsOn=true;presShow(SL.i,false)}});
+// tap / click / swipe on the map: right two-thirds = next, left third = back
+{let t0=null;
+ stage.addEventListener('pointerdown',e=>{if(!SL||e.target.closest('#pres'))return;e.stopPropagation();e.preventDefault();t0={x:e.clientX,y:e.clientY,t:Date.now()}},true);
+ stage.addEventListener('pointerup',e=>{if(!SL||!t0||e.target.closest('#pres'))return;e.stopPropagation();const dx=e.clientX-t0.x,dy=e.clientY-t0.y;t0=null;
+  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)){dx<0?presNext():presPrev();return}if(Math.hypot(dx,dy)<12){e.clientX<stage.clientWidth/3?presPrev():presNext()}},true);
+ stage.addEventListener('wheel',e=>{if(!SL)return;e.preventDefault();e.stopPropagation();if(Math.abs(e.deltaY)<20)return;clearTimeout(stage._pw);if(stage._pwl)return;stage._pwl=1;e.deltaY>0?presNext():presPrev();stage._pw=setTimeout(()=>stage._pwl=0,450)},{capture:true,passive:false});
+ stage.addEventListener('dblclick',e=>{if(SL){e.stopPropagation();e.preventDefault()}},true);
+}
+addEventListener('resize',()=>{if(SL)presShow(SL.i,false)});
+$('#prPrev').onclick=presPrev;$('#prNext').onclick=presNext;$('#prX').onclick=presEnd;
+$('#prCfg').onclick=e=>{e.stopPropagation();const o=$('#prOpt');o.hidden=!o.hidden;if(!o.hidden)presOptUI()};
+function presOptUI(){
+ const seg3=(key,opts)=>`<div class="seg">${Object.entries(opts).map(([k,t])=>`<button class="opt" data-k="${key}" data-v="${k}" aria-pressed="${PO2[key]===k}">${t}</button>`).join('')}</div>`;
+ $('#prOpt').innerHTML=`<div class="mh">進め方</div>${seg3('step',{branch:'大きな枝ごと',fine:'子の枝まで1つずつ'})}<div class="mh">見せ方</div>${seg3('look',{build:'順に出していく',dim:'全体を見せて他は薄く',all:'全部見せて動くだけ'})}`;
+}
+$('#prOpt').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;e.stopPropagation();PO2[b.dataset.k]=b.dataset.v;try{localStorage.setItem('mm.pres',JSON.stringify(PO2))}catch(err){}
+ const cur=SL.list[SL.i],key=cur&&cur.focus&&cur.focus[0];SL.list=presSlides();let i=key?SL.list.findIndex(x=>x.focus&&x.focus[0]===key):-1;if(i<0)i=Math.min(SL.i,SL.list.length-1);presOptUI();presShow(i)});
+$('#bPres').onclick=()=>presStart(true);
 /* ---------- floating photo viewer (picture-in-picture style) ---------- */
 const PIPS=new Map();let pipZ=1,pipN=0;
 // own layer: above the map and zoom buttons, below the toolbar, menus, messages and dialogs
