@@ -218,11 +218,21 @@ body.olR #outl{order:2;border-right:0;border-left:1px solid var(--line)}
 .olft{border-top:1px solid var(--line);padding:8px 12px 10px;display:flex;flex-direction:column;gap:5px;background:color-mix(in srgb,var(--ink) 2%,var(--panel))}
 .olpath{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12.5px;min-height:20px}.olpath button{border:0;background:none;padding:1px 5px;border-radius:6px;cursor:pointer;color:var(--mute);font:inherit}.olpath button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}.olpath button.cur{color:var(--ink);font-weight:700}.olpath i{font-style:normal;color:var(--mute);font-size:11px}
 .olkeys{font-size:11px;color:var(--mute);line-height:1.5}.olkeys kbd{font:inherit;font-weight:700;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 4px;background:var(--panel)}
+body.olonly:not(.presenting) #stage{display:none}
+body.olonly #outl{flex:1;width:auto;border:0;background:var(--bg)}
+body.olonly .olh,body.olonly .olft{padding-left:max(16px,calc((100% - 860px)/2));padding-right:max(10px,calc((100% - 860px)/2))}
+body.olonly .olh{background:var(--panel)}body.olonly .olh b{font-size:16px}
+body.olonly .oll{padding:18px max(10px,calc((100% - 860px)/2)) 120px}
+body.olonly .olr{font-size:16px;min-height:40px;padding-left:calc(10px + var(--d)*26px)}body.olonly .olr::before{left:10px;width:calc(var(--d)*26px);background:repeating-linear-gradient(90deg,transparent 0 10px,color-mix(in srgb,var(--ink) 13%,transparent) 10px 11.5px,transparent 11.5px 26px)}
+body.olonly .olr.d1{font-size:17px;margin-top:10px}body.olonly .olr.root{font-size:21px;padding:12px 14px}
+body.olonly .olrz,body.olonly #olSide,body.olonly #olFade{display:none}
+#olFull[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 28%,transparent)}
+.olbk{display:none;margin-left:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}body.olonly .olbk{display:inline-flex;align-items:center;gap:4px}
 #svg .olm{pointer-events:none;fill:none}#svg .olm rect{stroke-linejoin:round}
 #svg .olm.ed rect.r1{stroke-dasharray:10 7;animation:olmd 1s linear infinite}@keyframes olmd{to{stroke-dashoffset:-34}}
 #svg .olm.ed rect.r0{animation:olmp 1.6s ease-in-out infinite}@keyframes olmp{0%,100%{opacity:.16}50%{opacity:.34}}
 @media(prefers-reduced-motion:reduce){#svg .olm rect{animation:none!important}}
-@media(max-width:699px){body.olon #row{flex-direction:column}#outl,body.olR #outl{order:2;width:auto;height:50%;border:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08)}.olrz{display:none}.olr.on .ola,.olr.ed .ola{opacity:1}.olr:not(.on):not(.ed) .ola{display:none}.olkeys{display:none}#olSide{display:none}.olh{padding:6px 8px 6px 14px}}
+@media(max-width:699px){body.olon #row{flex-direction:column}#outl,body.olR #outl{order:2;width:auto;height:50%;border:0;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgb(0 0 0/.08)}.olrz{display:none}.olr.on .ola,.olr.ed .ola{opacity:1}.olr:not(.on):not(.ed) .ola{display:none}.olkeys{display:none}#olSide{display:none}body.olonly #outl,body.olonly.olR #outl{height:auto;flex:1;border-top:0;box-shadow:none}.olh{padding:6px 8px 6px 14px}}
 body.presenting #outl{display:none}
 .srch{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);width:min(460px,calc(100% - 24px))}
 .srch[hidden]{display:none}.srch svg{width:18px;height:18px;flex:none;color:var(--mute)}
@@ -394,7 +404,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
 </header>
-<div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olrz" id="olRz" title="ドラッグで幅を変える"></div><div class="olh"><b>アウトライン</b><span class="olcnt" id="olCnt"></span><span class="olsp"></span><button class="ib2" id="olFade" title="編集中の枝以外を薄くする" aria-label="編集中の枝以外を薄くする" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/></svg></button><button class="ib2" id="olSide" title="左右を入れ替える" aria-label="パネルを反対側に移す">⇄</button><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div><div class="olft"><div class="olpath" id="olPath"></div><div class="olkeys" id="olKeys">クリックで選ぶ · もう一度クリック(ダブルクリック)で編集</div></div></aside>
+<div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olrz" id="olRz" title="ドラッグで幅を変える"></div><div class="olh"><b>アウトライン</b><span class="olcnt" id="olCnt"></span><button class="olbk" id="olBack" title="マップも表示する">🗺 マップに戻る</button><span class="olsp"></span><button class="ib2" id="olFade" title="編集中の枝以外を薄くする" aria-label="編集中の枝以外を薄くする" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/></svg></button><button class="ib2" id="olFull" title="アウトラインだけを表示" aria-label="アウトラインだけを表示" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib2" id="olSide" title="左右を入れ替える" aria-label="パネルを反対側に移す">⇄</button><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div><div class="olft"><div class="olpath" id="olPath"></div><div class="olkeys" id="olKeys">クリックで選ぶ · もう一度クリック(ダブルクリック)で編集</div></div></aside>
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmpc" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.4"/></filter><filter id="mmbr" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="mmch" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.2"/></filter><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
   <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off"><button class="vmic" id="edMic" hidden aria-label="声で入力" title="声で入力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
@@ -1214,6 +1224,7 @@ function nav(k){
  if(t){sel=t.id;render();ensureVisible(t)}
 }
 function ensureVisible(n){
+ if(OL.on&&OL.only)return;
  const W=stage.clientWidth,H=stage.clientHeight;const b=isR(n)?{x:n._ox-n._rx,y:n._oy-n._ry,w:2*n._rx,h:2*n._ry}:n._hb;if(!b)return;
  const x0=view.x+b.x*view.k,x1=x0+b.w*view.k,y0=view.y+b.y*view.k,y1=y0+b.h*view.k;
  let dx=0,dy=0;if(x0<20)dx=20-x0;else if(x1>W-70)dx=W-70-x1;if(y0<20)dy=20-y0;else if(y1>H-90)dy=H-90-y1;
@@ -1222,6 +1233,7 @@ function ensureVisible(n){
 /* ---------- editing ---------- */
 let edOld='',edNew=false;
 function startEdit(n,isNew){
+ if(OL.on&&OL.only&&!document.body.classList.contains('presenting')){sel=n.id;olRender(true);olEdit(n.id);return}
  if(isG(n)){closePops();askText('グループ名',n.text,v=>{if(v===(n.text||''))return;push();n.text=v;render();queueSave()},'例:信頼関係(空欄で名前なし)');return}
  closePops();editing=n;edOld=n.text;edNew=isNew==='ins'?'ins':!!isNew;ed.value=n.text;ed.placeholder=isR(n)?'中心のテーマ':'トピック';
  render();ed.style.display='block';posEditor();ed.focus();ed.select();
@@ -1749,10 +1761,10 @@ function srMarks(){
  $('#srUp').onclick=()=>srGo(-1);$('#srDn').onclick=()=>srGo(1);$('#srX').onclick=srClose;$('#zFind').onclick=srOpen;
 }
 /* ---------- outline panel: the map as an editable bullet list ---------- */
-const OL={on:false,ed:null,hov:null,fade:true,side:'R',w:360};
-try{OL.on=localStorage.getItem('mm.outline')==='1'&&innerWidth>=700;const o=JSON.parse(localStorage.getItem('mm.olui')||'{}');if(o.fade===false)OL.fade=false;if(o.side==='L')OL.side='L';if(o.w>=260)OL.w=o.w}catch(e){}
-const olSaveUI=()=>{try{localStorage.setItem('mm.olui',JSON.stringify({fade:OL.fade,side:OL.side,w:OL.w}))}catch(e){}};
-function olApplyUI(){document.body.classList.toggle('olR',OL.side==='R');document.documentElement.style.setProperty('--olw',Math.round(Math.min(OL.w,Math.max(260,innerWidth*.6)))+'px');$('#olFade').setAttribute('aria-pressed',OL.fade)}
+const OL={on:false,ed:null,hov:null,fade:true,side:'R',w:360,only:false};
+try{OL.on=localStorage.getItem('mm.outline')==='1'&&innerWidth>=700;const o=JSON.parse(localStorage.getItem('mm.olui')||'{}');if(o.fade===false)OL.fade=false;if(o.side==='L')OL.side='L';if(o.w>=260)OL.w=o.w;if(o.only)OL.only=OL.needFit=true}catch(e){}
+const olSaveUI=()=>{try{localStorage.setItem('mm.olui',JSON.stringify({fade:OL.fade,side:OL.side,w:OL.w,only:OL.only}))}catch(e){}};
+function olApplyUI(){document.body.classList.toggle('olonly',OL.on&&OL.only);$('#olFull').setAttribute('aria-pressed',OL.only);$('#olFull').title=OL.only?'マップも表示する':'アウトラインだけを表示';document.body.classList.toggle('olR',OL.side==='R');document.documentElement.style.setProperty('--olw',Math.round(Math.min(OL.w,Math.max(260,innerWidth*.6)))+'px');$('#olFade').setAttribute('aria-pressed',OL.fade)}
 // what stays bright on the map while a topic is being edited in the outline: its path, its neighbours and what grows from it
 function olFocus(){
  if(!OL.on||!OL.ed||!OL.fade)return null;const n=index[OL.ed.id];if(!n||isR(n))return null;const f=new Set();
@@ -1800,7 +1812,7 @@ function olMark(){const box=$('#olList');box.querySelectorAll('.olr.on,.olr.ed,.
  olPath()}
 function olToggle(v){
  OL.on=v===undefined?!OL.on:v;try{localStorage.setItem('mm.outline',OL.on?'1':'0')}catch(e){}
- document.body.classList.toggle('olon',OL.on);$('#outl').hidden=!OL.on;$('#bOutl').setAttribute('aria-pressed',OL.on);olApplyUI();if(!OL.on){OL.hov=null;OL.ed=null}
+ document.body.classList.toggle('olon',OL.on);$('#outl').hidden=!OL.on;$('#bOutl').setAttribute('aria-pressed',OL.on);if(!OL.on){OL.hov=null;OL.ed=null;OL.only=false;olSaveUI()}olApplyUI();
  if(OL.on)olRender(true);requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd()});
 }
 function olEdit(id,caret){
@@ -1841,7 +1853,9 @@ function olKey(e){
  if(k==='ArrowDown'){e.preventDefault();go(1);return}
  if(k==='Backspace'&&!inp.value&&!isR(n)&&!isG(n)&&!n.children.length){e.preventDefault();const R=rows(),prev=R[R.indexOf(n)-1];OL.ed=null;
   push();const p=n._p;p.children.splice(p.children.indexOf(n),1);sel=prev?prev.id:p.id;render();queueSave();olRender(true);if(prev)olEdit(prev.id);return}
- if(k==='Escape'){e.preventDefault();inp.value=E.orig;olCommit();olRender(true);svg.focus&&svg.focus();return}
+ if(k==='Escape'){e.preventDefault();
+  if(!E.orig&&!isR(n)&&!isG(n)&&!n.children.length&&n._p){const R=rows(),prev=R[R.indexOf(n)-1];n.text='';OL.ed=null;push();const p=n._p;p.children.splice(p.children.indexOf(n),1);sel=prev?prev.id:p.id;render();queueSave();olRender(true);return}
+  inp.value=E.orig;olCommit();olRender(true);svg.focus&&svg.focus();return}
  if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();n.text=E.orig;OL.ed=null;e.shiftKey?redo():undo();olRender(true)}
 }
 function olPasteLines(t){
@@ -1862,6 +1876,13 @@ $('#bOutl').onclick=()=>olToggle();$('#olX').onclick=()=>olToggle(false);
 $('#olList').addEventListener('pointerover',e=>{const r=e.target.closest('.olr'),id=r?r.dataset.id:null;if(id===OL.hov)return;OL.hov=id;olMarksPaint()});
 $('#olList').addEventListener('pointerleave',()=>{if(!OL.hov)return;OL.hov=null;olMarksPaint()});
 $('#olPath').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const n=index[b.dataset.go];if(!n)return;if(OL.ed)olCommit();sel=n.id;msel.clear();render();olRender(true);ensureVisible(n)});
+function olOnly(v){
+ // outline alone, full width: the map waits behind it, and comes back where it was
+ OL.only=v===undefined?!OL.only:v;if(OL.only&&!OL.on)olToggle(true);olSaveUI();olApplyUI();
+ requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd();if(!OL.only){if(OL.needFit){OL.needFit=false;fit()}else{const n=sel&&index[sel];if(n)ensureVisible(n)}}});
+ if(OL.ed)OL.ed.inp.focus();else{const r=$('#olList .olr.on');if(r)r.scrollIntoView({block:'center'})}
+}
+$('#olFull').onclick=()=>olOnly();$('#olBack').onclick=()=>olOnly(false);
 $('#olFade').onclick=()=>{OL.fade=!OL.fade;olSaveUI();olApplyUI();render();if(OL.ed)OL.ed.inp.focus()};
 $('#olSide').onclick=()=>{OL.side=OL.side==='R'?'L':'R';olSaveUI();olApplyUI();requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd()})};
 // the map tells the outline which row the pointer is on
@@ -1894,7 +1915,7 @@ function memPaint(){if(!MEM.on)return;const pk=MEM.lv==='pick';$('#memPick').hid
  if(MEM.pick){$('#memN').textContent=`隠す枝 ${memMarked()} 個`;$('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv));return}
  const[b,a]=memCount();$('#memN').textContent=pk&&!a?'まだ隠す枝が選ばれていません':`めくった ${b} / ${a}`;$('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv))}
 function memToggle(v){
- MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear()}MEM.pick=MEM.on&&MEM.lv==='pick'&&!memMarked();document.body.classList.toggle('mempick',MEM.pick);
+ MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear();if(OL.only)olOnly(false)}MEM.pick=MEM.on&&MEM.lv==='pick'&&!memMarked();document.body.classList.toggle('mempick',MEM.pick);
  $('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);render();memPaint();
  if(MEM.on)toast(MEM.pick?'隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます':'隠れた枝をクリック(タップ)するとめくれます');
 }
@@ -1997,6 +2018,7 @@ function openView(btn){
  const lm=layMode(),T=TH();
  $('#viewBody').innerHTML=`<button class="mi" data-v="look">🎨 テーマと枝の描き方<small>${esc(T.n)} · ${esc(STROKES[strokeKind()])}</small></button>
   <button class="mi" data-v="outl">${OL.on?'☑':'☐'} アウトライン<small>箇条書きで編集</small></button>
+  <button class="mi" data-v="olonly">${OL.on&&OL.only?'☑':'☐'} アウトラインだけ表示<small>マップを隠して箇条書きを大きく</small></button>
   <button class="mi" data-v="mem">${MEM.on?'☑':'☐'} 暗記モード<small>文字を隠してめくる</small></button>
   <button class="mi" data-v="find">🔍 マップ内を検索<small>Ctrl+F</small></button>
   <button class="mi" data-v="pres">▶ スライドで見せる<small>→ で進む</small></button>
@@ -2005,7 +2027,7 @@ function openView(btn){
  openPop($('#popView'),btn);
 }
 $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
- if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
+ if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openKeys(){
  const K=[['ダブルクリック / F2','文字を編集'],['Tab','子トピックを追加'],['Enter','同じ階層に追加'],['Shift+Enter','前に枝を追加'],['Delete','削除'],['矢印キー','枝の移動'],['Shift+クリック','複数選択'],['Ctrl+G','グループにする'],['Ctrl+/','折りたたみ(Ctrl+クリックで先の枝まで)'],['Ctrl+F','マップ内を検索'],['Ctrl+C / X / V','コピー・切り取り・貼り付け'],['Ctrl+D','複製'],['Ctrl+Z / Ctrl+Shift+Z','元に戻す / やり直す'],['H','蛍光ペン'],['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動'],['スライド中 → ← Esc','進む・戻る・終わる']];
