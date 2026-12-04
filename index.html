@@ -116,6 +116,8 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .aichk{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;font-weight:700}.aichk label{display:flex;gap:6px;align-items:center}
 .aikey{border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .aikey{display:flex;flex-direction:column;gap:8px}.aikey select,.card .aikey input{height:40px;min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);color:var(--ink);font-size:14px}.aikey select{flex:1;min-width:0}.aikey summary{cursor:pointer;font-weight:800;font-size:14px}
+.aierr{margin:0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#e0457b 12%,var(--panel));color:light-dark(#a3123f,#ff9cbc);font-size:13px;font-weight:700;word-break:break-word}.aierr[hidden]{display:none}
+.note.ok{color:light-dark(#2f7a3d,#8fe0a0);font-weight:700}.note.bad{color:light-dark(#a3123f,#ff9cbc);font-weight:700;word-break:break-word}
 .aiprog{display:flex;align-items:center;gap:12px;font-weight:700;font-size:14px}.aiprog[hidden]{display:none}
 .aibar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.aibar i{display:block;width:40%;height:100%;border-radius:3px;background:linear-gradient(90deg,#C9A2FF,#6FDDFF);animation:aib 1.2s ease-in-out infinite}
 @keyframes aib{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
@@ -1135,10 +1137,11 @@ const PROV={
   pick(L,tier){const small=m=>/mini|nano|luna/.test(m.id),f=fn=>L.filter(fn).sort((a,b)=>b.t-a.t)[0];return tier==='quick'?(f(small)||f(()=>true)):(f(m=>!small(m)&&/^gpt-/.test(m.id))||f(()=>true))}}
 };
 async function aiErrOf(r){let m='';try{const j=await r.json(),er=j.error||{};m=(er.message||er||'')+' '+((er.details||[]).map(d=>d.reason||'').join(' '))}catch(e){}return aiHttpErr(r.status,String(m).trim())}
-function aiHttpErr(st,m){const e=new Error(m||String(st));
- if(/ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(m||'')&&!/API key not valid/i.test(m||'')){const e2=new Error(m);e2.userMsg='このキーではこのモデルを使えないようです。モデルを「自動」か最新のGeminiにしてお試しください';return e2}
+function aiHttpErr(st,m){const e=new Error(m||String(st));e.status=st;e.raw=m||'';
+ if(/ACCESS_TOKEN_TYPE_UNSUPPORTED/.test(m||'')&&!/API key not valid/i.test(m||'')){const e2=new Error(m);e2.status=st;e2.raw=m;e2.userMsg='このキーで使えるGeminiのモデルが見つかりませんでした';return e2}
  if(/API key not valid|API_KEY_INVALID|invalid x-api-key|Incorrect API key|invalid_api_key/i.test(m||''))st=401;
  e.userMsg=st===401||st===403?'APIキーが正しくないか、権限がありません。設定し直してください':st===429?'利用上限に達しました(無料枠の上限の場合もあります)。少し待ってからお試しください':st===529||st===503||st===500?'AIが混み合っています。少し待ってからお試しください':st===404?'選んだモデルが使えません。モデルを「自動」にしてお試しください':st===400&&/credit|billing|quota/i.test(m)?'APIの残高・支払い設定を確認してください':'AIへの接続に失敗しました('+st+(m?': '+m.slice(0,80):'')+')';return e}
+function aiErrText(e){return (e&&e.userMsg||'接続できませんでした')+(e&&e.status?` [${e.status}] `:' ')+((e&&e.raw)||'').slice(0,160)+(e&&e.tried?` (試したモデル: ${e.tried.join(', ')})`:'')}
 const aiProv=()=>PROV[LSg('mm.aiprov')]?LSg('mm.aiprov'):'claude';
 const aiKey=p=>LSg('mm.aikey.'+(p||aiProv()));
 const aiModels=p=>{try{return JSON.parse(LSg('mm.aimodels.'+p)||'null')}catch(e){return null}};
@@ -1154,7 +1157,7 @@ const AI={ready:()=>true,images:async()=>true,needKey:()=>!aiKey(),
   <div class="seg" id="aiProv" role="group">${Object.entries(PROV).map(([k,v])=>`<button class="opt" data-v="${k}" aria-pressed="${k===p}">${v.n}</button>`).join('')}</div>
   <p class="note" id="aiKeyNote"></p>
   <div class="airow"><input id="aiKey" type="password" autocomplete="off" value=""><button class="btn" id="aiKeySave" type="button">保存</button><button class="btn" id="aiKeyDel" type="button">削除</button></div>
-  <div class="airow"><span class="note">モデル</span><select id="aiModel"></select><button class="btn" id="aiModelRe" type="button" title="使えるモデルの一覧を取り直す">↻</button></div></details>`},
+  <div class="airow"><span class="note">モデル</span><select id="aiModel"></select><button class="btn" id="aiModelRe" type="button" title="使えるモデルの一覧を取り直す">↻</button><button class="btn" id="aiTest" type="button">接続テスト</button></div><p class="note" id="aiTestR"></p></details>`},
  bindKey(c){
   const q=s=>c.querySelector(s),sum=q('#aiSum'),note=q('#aiKeyNote'),inp=q('#aiKey'),sel2=q('#aiModel');
   const fill=()=>{const p=aiProv(),P=PROV[p],k=aiKey(p),L=aiModels(p)||[],cur=LSg('mm.aimodel.'+p);
@@ -1168,31 +1171,68 @@ const AI={ready:()=>true,images:async()=>true,needKey:()=>!aiKey(),
   q('#aiKeySave').onclick=save;inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();save()}});
   q('#aiKeyDel').onclick=()=>{const p=aiProv();LSs('mm.aikey.'+p,'');LSs('mm.aimodels.'+p,'');LSs('mm.aimodel.'+p,'');fill();toast('APIキーを削除しました')};
   sel2.onchange=()=>LSs('mm.aimodel.'+aiProv(),sel2.value);q('#aiModelRe').onclick=refresh;
+  q('#aiTest').onclick=async()=>{const R=q('#aiTestR'),b=q('#aiTest');b.disabled=true;R.className='note';R.textContent='テスト中…';
+   try{const m=await AI.test();R.textContent='✓ つながりました。使うモデル: '+m;R.className='note ok';fill()}catch(e){R.className='note bad';R.textContent='✕ '+aiErrText(e)}b.disabled=false};
   c.querySelector('#aiTier').addEventListener('click',()=>setTimeout(fill,0));
   fill();
  },
  async run(prompt,{images,tier,onText,signal}){
-  const p=aiProv(),k=aiKey(p),model=aiModelFor(p,tier||'default'),imgs=[];for(const b of images||[])imgs.push({type:b.type||'image/jpeg',data:await b64(b)});let out='',r;
-  if(p==='claude'){
-   r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model,max_tokens:16000,stream:true,messages:[{role:'user',content:[...imgs.map(i=>({type:'image',source:{type:'base64',media_type:i.type,data:i.data}})),{type:'text',text:prompt}]}]})});
-   if(!r.ok)throw await aiErrOf(r);
-   for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){out+=j.delta.text;onText&&onText(out)}else if(j.type==='error')throw aiHttpErr(500,j.error&&j.error.message)}
-  }else if(p==='gemini'){
-   r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':k},
-    body:JSON.stringify({contents:[{role:'user',parts:[...imgs.map(i=>({inline_data:{mime_type:i.type,data:i.data}})),{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:32000}})});
-   if(!r.ok)throw await aiErrOf(r);
-   for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(j.error.code||500,j.error.message);
-    const c0=j.candidates&&j.candidates[0];((c0&&c0.content&&c0.content.parts)||[]).forEach(pt=>{if(pt.text&&!pt.thought){out+=pt.text}});onText&&onText(out);
-    if(c0&&c0.finishReason==='SAFETY'){const e=new Error('safety');e.userMsg='Geminiの安全フィルターで止められました。文章を変えてお試しください';throw e}}
-  }else{
-   r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'content-type':'application/json',authorization:'Bearer '+k},
-    body:JSON.stringify({model,stream:true,response_format:{type:'json_object'},max_completion_tokens:32000,messages:[{role:'user',content:[{type:'text',text:prompt},...imgs.map(i=>({type:'image_url',image_url:{url:`data:${i.type};base64,${i.data}`}}))]}]})});
-   if(!r.ok)throw await aiErrOf(r);
-   for await(const d of sseLines(r)){if(d==='[DONE]')break;let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(500,j.error.message);const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){out+=t;onText&&onText(out)}}
-  }
-  return out;
+  const p=aiProv(),k=aiKey(p),imgs=[];for(const b of images||[])imgs.push({type:b.type||'image/jpeg',data:await b64(b)});
+  const pinned=LSg('mm.aimodel.'+p),C=pinned?[pinned]:aiCands(p,tier||'default');let last=null,tried=[];
+  for(const model of C.slice(0,6)){let got=false;
+   try{const out=await aiCall(p,k,model,prompt,imgs,{signal,onText:t=>{got=true;onText&&onText(t)}});if(!pinned)LSs('mm.aiok.'+p+'.'+(tier||'default'),model);return out}
+   catch(e){if(e.name==='AbortError'||got||!aiRetryable(p,e))throw aiAddTried(e,tried.concat(model));last=e;tried.push(model)}}
+  throw aiAddTried(last||new Error('no model'),tried);
+ },
+ async test(){
+  // tiny request to find a model this key can really use
+  const p=aiProv(),k=aiKey(p);if(!k)throw Object.assign(new Error('nokey'),{userMsg:'先にAPIキーを保存してください'});
+  const C=LSg('mm.aimodel.'+p)?[LSg('mm.aimodel.'+p)]:aiCands(p,'default');let last=null,tried=[];
+  for(const model of C.slice(0,8)){try{await aiCall(p,k,model,'Reply with the single word OK.',[],{maxTok:p==='gemini'?400:20});LSs('mm.aiok.'+p+'.default',model);return model}catch(e){last=e;tried.push(model);if(!aiRetryable(p,e))break}}
+  throw aiAddTried(last,tried);
  }};
+function aiAddTried(e,t){if(e&&t&&t.length)e.tried=t;return e}
+function aiRetryable(p,e){const m=(e&&e.raw)||'',st=e&&e.status;
+ // a model this key or project may not use: try the next one instead of giving up
+ if(st===404||/NOT_FOUND|not found|model_not_found|does not exist|is not supported|not available|PERMISSION_DENIED|ACCESS_TOKEN_TYPE_UNSUPPORTED|SERVICE_DISABLED|not have access/i.test(m))return true;
+ return false;
+}
+function aiCands(p,tier){
+ const out=[],add=x=>{if(x&&!out.includes(x))out.push(x)};
+ add(LSg('mm.aiok.'+p+'.'+tier));const L=aiModels(p);if(L){const m=PROV[p].pick(L,tier);add(m&&m.id)}
+ if(p==='gemini'){
+  const ver=id=>{const m=id.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0},fam=tier==='quick'?/flash-lite/:tier==='complex'?/-pro\b/:/flash(?!-lite)/;
+  (L||[]).filter(m=>fam.test(m.id)).sort((a,b)=>ver(b.id)-ver(a.id)).forEach(m=>add(m.id));
+  const known=tier==='quick'?['gemini-3.8-flash-lite','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-flash-lite-latest']:tier==='complex'?['gemini-3.1-pro-preview','gemini-pro-latest']:[];
+  known.concat(['gemini-3.8-flash','gemini-3.7-flash','gemini-3.6-flash','gemini-3.5-flash','gemini-3-flash-preview','gemini-flash-latest','gemini-2.5-flash']).forEach(add);
+ }else add(PROV[p].fb[tier]||PROV[p].fb.default);
+ return out;
+}
+async function aiCall(p,k,model,prompt,imgs,{onText,signal,maxTok}={}){
+ let out='',r;
+ if(p==='claude'){
+  r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+   body:JSON.stringify({model,max_tokens:maxTok||16000,stream:true,messages:[{role:'user',content:[...imgs.map(i=>({type:'image',source:{type:'base64',media_type:i.type,data:i.data}})),{type:'text',text:prompt}]}]})});
+  if(!r.ok)throw await aiErrOf(r);
+  for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){out+=j.delta.text;onText&&onText(out)}else if(j.type==='error')throw aiHttpErr(500,j.error&&j.error.message)}
+ }else if(p==='gemini'){
+  const gc={maxOutputTokens:maxTok||32000};if(!maxTok)gc.responseMimeType='application/json';
+  r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,{method:'POST',signal,headers:{'content-type':'application/json','x-goog-api-key':k},
+   body:JSON.stringify({contents:[{role:'user',parts:[...imgs.map(i=>({inline_data:{mime_type:i.type,data:i.data}})),{text:prompt}]}],generationConfig:gc})});
+  if(!r.ok)throw await aiErrOf(r);
+  for await(const d of sseLines(r)){let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(j.error.code||500,(j.error.message||'')+' '+(j.error.status||''));
+   const c0=j.candidates&&j.candidates[0];((c0&&c0.content&&c0.content.parts)||[]).forEach(pt=>{if(pt.text&&!pt.thought){out+=pt.text}});if(out)onText&&onText(out);
+   if(c0&&c0.finishReason==='SAFETY'){const e=new Error('safety');e.userMsg='Geminiの安全フィルターで止められました。文章を変えてお試しください';throw e}
+   if(j.promptFeedback&&j.promptFeedback.blockReason){const e=new Error('blocked');e.userMsg='Geminiに内容をブロックされました('+j.promptFeedback.blockReason+')';throw e}}
+  if(!out&&!maxTok){const e=new Error('empty');e.userMsg='Geminiから空の答えが返りました。もう一度お試しください';throw e}
+ }else{
+  const body={model,stream:true,messages:[{role:'user',content:[{type:'text',text:prompt},...imgs.map(i=>({type:'image_url',image_url:{url:`data:${i.type};base64,${i.data}`}}))]}]};if(maxTok)body.max_completion_tokens=maxTok;else{body.response_format={type:'json_object'};body.max_completion_tokens=32000}
+  r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',signal,headers:{'content-type':'application/json',authorization:'Bearer '+k},body:JSON.stringify(body)});
+  if(!r.ok)throw await aiErrOf(r);
+  for await(const d of sseLines(r)){if(d==='[DONE]')break;let j;try{j=JSON.parse(d)}catch(e){continue}if(j.error)throw aiHttpErr(500,j.error.message);const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){out+=t;onText&&onText(out)}}
+ }
+ return out;
+}
 $('#bAI').hidden=false;
 /* ---------- /ai provider ---------- */
 /* ---------- AI: text / images → mind map ---------- */
@@ -1286,6 +1326,7 @@ function openAI(){
  <div class="aichk"><label><input type="checkbox" id="aiIc" ${AIO.icons?'checked':''}> アイコンを付ける</label><label><input type="checkbox" id="aiHl" ${AIO.hl?'checked':''}> 大事な語に蛍光ペン</label><label><input type="checkbox" id="aiLk" ${AIO.links?'checked':''}> 関連線(→)も付ける</label></div>
  <input id="aiFocus" type="text" placeholder="重視してほしいこと(任意) 例: 試験に出るポイント中心、薬の名前は英語で" value="${esc(AIO.focus||'')}">
  ${AI.keyUI?AI.keyUI():''}
+ <p class="aierr" id="aiErr" hidden role="alert"></p>
  <div class="aiprog" id="aiProg" hidden><div class="aibar"><i></i></div><span id="aiMsg">考え中…</span></div>
  <div class="row"><button class="btn" data-close id="aiClose">閉じる</button><button class="btn pri" id="aiGo">✨ マップにする</button></div>`,c=>{
   c.classList.add('wide');const tx=c.querySelector('#aiTx'),cnt=c.querySelector('#aiCnt'),box=c.querySelector('#aiImgs'),go=c.querySelector('#aiGo'),prog=c.querySelector('#aiProg'),msg=c.querySelector('#aiMsg');
@@ -1309,13 +1350,14 @@ function openAI(){
    const text=tx.value.trim().slice(0,60000);if(!text&&!imgs.length){toast('文章か画像を入れてください');tx.focus();return}
    if(AI.needKey&&AI.needKey()){toast('APIキーを入力してください');const k=c.querySelector('#aiKey');k&&k.focus();return}
    AIO.icons=c.querySelector('#aiIc').checked;AIO.hl=c.querySelector('#aiHl').checked;AIO.links=c.querySelector('#aiLk').checked;AIO.focus=c.querySelector('#aiFocus').value.trim().slice(0,200);aiSaveOpts();
-   const mode=AIO.mode;ctl=new AbortController();busy(true);msg.textContent='読み込み中…';
+   const mode=AIO.mode;ctl=new AbortController();busy(true);c.querySelector('#aiErr').hidden=true;msg.textContent='読み込み中…';
    try{
     const out=await AI.run(aiPrompt(text,imgs.length,AIO),{images:imgs.map(x=>x.blob),tier:AIO.tier,signal:ctl.signal,onText:t=>{const k=(t.match(/"text"\s*:/g)||[]).length;msg.textContent=k?`整理中… ${k} 個のトピック`:'考え中…'}});
     let res;try{res=aiToTree(looseJSON(out))}catch(e){const r=parseOutline(out);if(!r)throw Object.assign(new Error('parse'),{code:'parse'});res={root:r,links:[],count:countNodes(r)}}
     ctl=null;busy(false);
     if(applyAI(res,mode)){$('#modal').hidden=true;c.innerHTML=''}
    }catch(e){ctl=null;busy(false);const code=e&&(e.code||e.name);
+    if(code!=='AbortError'&&code!=='aborted'){const er=c.querySelector('#aiErr');er.textContent='うまくいきませんでした: '+(typeof aiErrText==='function'?aiErrText(e):((e&&e.userMsg)||(e&&e.message)||''));er.hidden=false}
     toast(code==='AbortError'||code==='aborted'?'中止しました':code==='not_granted'?'AIの利用が許可されませんでした':code==='rate_limited'?'混み合っています。少し待ってからもう一度お試しください':code==='parse'?'AIの答えをマップにできませんでした。もう一度お試しください':(e&&e.userMsg)||'AIでの作成に失敗しました。もう一度お試しください')}
   };
  });
