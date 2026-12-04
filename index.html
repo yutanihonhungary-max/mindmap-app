@@ -106,6 +106,49 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
 #svg [data-fold]{cursor:pointer}
+.vmic[hidden]{display:none!important}
+#edMic{position:absolute;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 10px rgb(0 0 0/.15)}#edMic svg{width:18px;height:18px}
+#edMic.on,.vmic.on{background:#e0457b;color:#fff;border-color:#e0457b;animation:vpul 1.2s ease-in-out infinite}
+@keyframes vpul{50%{box-shadow:0 0 0 8px rgb(224 69 123/.18)}}
+.vchip{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:7;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--panel);border:1px solid #e0457b;box-shadow:0 8px 24px rgb(0 0 0/.18);max-width:calc(100% - 100px)}
+.vchip[hidden]{display:none}.vchip b{display:block;font-size:13px}.vchip #vchipP{display:block;font-size:13px;color:var(--mute);min-height:1.2em}
+.vdot{width:12px;height:12px;border-radius:50%;background:#e0457b;flex:none;animation:vpul 1.2s ease-in-out infinite}
+@media(max-width:1439px){#bOutl .lbl,#bMem .lbl,#bPres .lbl,#bRoot .lbl{display:none}#bOutl,#bMem,#bPres,#bRoot{padding:0 11px}}
+@media(max-width:1100px){#bAI .lbl{display:none}}
+#svg [data-ml]{cursor:pointer}
+.navb{position:absolute;left:12px;top:44px;z-index:6;height:38px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);box-shadow:0 6px 18px rgb(0 0 0/.14);font-weight:800;font-size:13px;cursor:pointer;color:var(--ink);max-width:calc(100% - 100px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navb[hidden]{display:none}.navb::before{content:'← '}
+.pml{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.pmi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink)}.pmi:hover{background:color-mix(in srgb,var(--ink) 5%,var(--panel))}.pmi.on{border-color:#6FDDFF;box-shadow:0 0 0 2px #6FDDFF inset}.pmi small{color:var(--mute)}
+body.presenting .navb{display:none}
+.memb{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:max-content;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);max-width:calc(100% - 90px)}
+.memb[hidden]{display:none}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
+body.memon .srch{top:66px}
+#svg .msk{cursor:pointer}
+body.presenting .memb{display:none}
+#row{flex:1;display:flex;min-height:0;position:relative}
+#outl{width:320px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel);min-height:0}
+#outl[hidden]{display:none}
+.olh{display:flex;align-items:center;gap:4px;padding:8px 6px 8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}.olh b{font-size:14px}.olh .note{flex:1;font-size:11px;min-width:120px}
+.oll{flex:1;overflow:auto;padding:6px 0 80px}
+.olr{display:flex;align-items:center;gap:4px;padding:2px 8px 2px calc(6px + var(--d)*18px);min-height:32px;cursor:pointer;font-size:14px;line-height:1.35}
+.olr:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.olr.on{background:color-mix(in srgb,#6FDDFF 22%,transparent)}
+.olr.root{font-weight:800;font-size:15px;margin-top:4px}.olr.grp .olt i{font-style:normal;font-size:11px;border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--mute)}
+.olf{width:20px;height:24px;border:0;background:none;color:var(--mute);cursor:pointer;font-size:12px;flex:none;padding:0}.olf:disabled{cursor:default}
+.old{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.olt{flex:1;min-width:0;overflow-wrap:anywhere}.olt em{color:var(--mute)}
+.olc{font-size:11px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:9px;padding:0 6px}
+.oli{flex:1;min-width:0;font:inherit;border:1.5px solid #6FDDFF;border-radius:6px;padding:2px 6px;background:var(--bg);color:var(--ink);outline:none}
+@media(max-width:699px){#outl{position:absolute;inset:0;width:auto;z-index:7}}
+body.presenting #outl{display:none}
+.srch{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:4px 6px 4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);width:min(460px,calc(100% - 24px))}
+.srch[hidden]{display:none}.srch svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.srch input{flex:1;min-width:0;border:0;background:none;font-size:15px;height:38px;outline:none;color:var(--ink)}
+.srch.none input{color:light-dark(#a3123f,#ff9cbc)}
+.srn{font-size:12px;font-weight:800;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ib2{width:34px;height:34px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--ink);font-size:15px;flex:none}.ib2:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+#svg .srm{fill:rgb(255 214 0/.18);stroke:#f5b700;stroke-width:2;pointer-events:none}#svg .srm.cur{fill:rgb(255 214 0/.32);stroke:#e08a00;stroke-width:3.5}
+#svg .srd{fill:#f5b700;stroke:var(--bg);stroke-width:2;pointer-events:none}
 body.presenting header,body.presenting #bar,body.presenting #mbar,body.presenting #lbar,body.presenting .zoom,body.presenting #hint,body.presenting .hint,body.presenting #sampleChip,body.presenting #toast,body.presenting .banner,body.presenting .barnav,body.presenting #pips{display:none!important}
 body.presenting #svg .fdt,body.presenting #svg .fdb{display:none}
 body.presenting #stage{cursor:pointer}
@@ -259,6 +302,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   </div>
   <button class="btn" id="bFile" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
   <button class="btn" id="bApp" hidden data-st=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
+  <button class="btn" id="bOutl" aria-pressed="false" title="アウトライン(箇条書き)で表示・編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1M9 6h11M7 12h1M12 12h8M7 18h1M12 18h8"/></svg><span class="lbl">アウトライン</span></button>
+  <button class="btn" id="bMem" aria-pressed="false" title="暗記モード: 枝の文字を隠してめくって覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6" stroke-width="3.2" opacity=".55"/></svg><span class="lbl">暗記</span></button>
   <button class="btn" id="bPres" title="スライド形式で順番に見せる(矢印キーで進む・Escで終了)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10.5 8.2v5.6l4.6-2.8z" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span class="lbl">スライド</span></button>
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button>
@@ -266,16 +311,22 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
 </header>
+<div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olh"><b>アウトライン</b><span class="note">Enter 追加 · Tab 下げる · Shift+Tab 上げる · Alt+↑↓ 並べ替え</span><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div></aside>
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
-  <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off">
+  <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off"><button class="vmic" id="edMic" hidden aria-label="声で入力" title="声で入力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  <div class="vchip" id="vchip" hidden><span class="vdot"></span><div><b id="vchipT"></b><span id="vchipP"></span></div><button class="btn sm" id="vchipX">止める</button></div>
   <div class="hint">ダブルクリックで編集 · Tab 子トピック · Enter 同じ階層 · Shift+クリックで複数選択 → Ctrl+G でグループ · ドラッグで付け替え · 枝先の ⊖ で折りたたみ(Ctrl+クリックで先の枝まで) · ホイールで拡大縮小</div>
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
+  <button class="navb" id="navBack" hidden><span></span></button>
+  <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
+  <div class="memb" id="memBar" hidden><b>暗記モード</b><div class="seg"><button class="opt" data-lv="leaf">末端だけ隠す</button><button class="opt" data-lv="d2">2段目から隠す</button><button class="opt" data-lv="all">中心以外ぜんぶ</button></div><span class="srn" id="memN"></span><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><button class="btn sm" id="memCsv" title="隠す枝を一問一答カードにして書き出す(Ankiなどに読み込めるタブ区切り)">一問一答を書き出す</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
   <div class="zoom">
+    <button class="btn" id="zFind" aria-label="マップ内を検索" title="マップ内を検索 (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
     <button class="btn" id="zPct" aria-label="倍率を100%に">100%</button>
     <button class="btn" id="zOut" aria-label="縮小">－</button>
-    <button class="btn" id="zFold" aria-label="折りたたみ・階層の表示" title="折りたたみ・階層の表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M8 12h8M8 18h8M4 6v12M4 12h4M4 18h4"/><circle cx="19" cy="6" r="2.2"/></svg></button>
+    <button class="btn" id="zFold" aria-label="レイアウト・折りたたみ" title="レイアウト・折りたたみ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M8 12h8M8 18h8M4 6v12M4 12h4M4 18h4"/><circle cx="19" cy="6" r="2.2"/></svg></button>
     <button class="btn" id="zFit" aria-label="全体を表示" title="全体を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
   <div id="bar" hidden>
@@ -290,6 +341,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" data-a="group" title="複数の枝を選んで枠で囲む (Shift+クリックでも選択)">グループ化</button>
     <button class="btn" data-a="ungroup" title="枠を外す(枠から出た枝は残す)">枠を外す</button>
     <button class="btn" data-a="link" title="別の枝へ矢印を引く">→ 関連線</button>
+    <button class="btn" data-a="voice" hidden title="話した言葉を子トピックとして次々に追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>音声で追加</button>
     <button class="btn" data-a="photo" title="写真を付ける・写真の枝を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M20.5 15.5l-5-4.5-8 7.5"/></svg>写真</button>
     <button class="btn" data-a="url" title="URLを貼る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/></svg><span id="urlLbl">リンク</span></button>
     <button class="btn" data-a="side" title="左右を入れ替え">左右入替</button>
@@ -326,7 +378,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="pop" id="popIcon" hidden><h4>アイコン</h4><div class="ics" id="ics"></div></div>
   <button class="barnav" id="navL" hidden aria-label="ツールを左へ">‹</button><button class="barnav" id="navR" hidden aria-label="ツールを右へ">›</button>
   <div id="toast" role="status"></div>
-</main>
+</main></div>
 <input type="file" id="fileIn" accept=".json,.md,.markdown,.txt,application/json,text/plain,text/markdown" hidden>
 <div id="pres" hidden><div class="prbar"><i id="prBar"></i></div>
  <div class="prctl" role="toolbar" aria-label="スライドの操作"><button class="pb" id="prPrev" aria-label="前へ">‹</button><span class="prn" id="prN"></span><button class="pb" id="prNext" aria-label="次へ">›</button><span class="prt" id="prT"></span><button class="pb sm" id="prCfg" aria-label="見せ方の設定" title="見せ方の設定">⚙</button><button class="pb sm" id="prX" aria-label="スライドを終わる" title="終わる (Esc)">✕</button></div>
@@ -353,6 +405,7 @@ const star=(n,ro,ri)=>{let d='';for(let i=0;i<n*2;i++){const r=i%2?ri:ro,a=Math.
 const rays=()=>{let d='';for(let i=0;i<8;i++){const a=i*Math.PI/4;d+=`M${(12+6.6*Math.cos(a)).toFixed(2)} ${(12+6.6*Math.sin(a)).toFixed(2)}L${(12+9*Math.cos(a)).toFixed(2)} ${(12+9*Math.sin(a)).toFixed(2)}`}return d};
 const petals=()=>{let d='';for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;d+=C(+(12+4.9*Math.cos(a)).toFixed(2),+(12+4.9*Math.sin(a)).toFixed(2),4)}return d};
 const ICONS={
+ mapk:{n:'マップ',hide:1,p:[['M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2z','s'],['M9 4.5v13M15 6.5v13','s']]},
  kid:{n:'子ども',p:[[C(12,12.8,8.4),'b'],[C(12,12.8,8.4),'s'],['M3.7 11.4C4.3 6.8 7.8 4.3 12 4.3s7.7 2.5 8.3 7.1c-3-.2-6.3-1.5-8.3-4.1-1.9 2.6-5.2 3.9-8.3 4.1z','f'],[C(9.2,13.4,1),'f'],[C(14.8,13.4,1),'f'],['M9.4 16.4c1.5 1.4 3.7 1.4 5.2 0','s']]},
  face:{n:'笑顔',p:[[C(12,12,8.5),'s'],[C(9.2,10.6,1),'f'],[C(14.8,10.6,1),'f'],['M8.8 14.2c1.8 2 4.6 2 6.4 0','s']]},
  heart:{n:'ハート',p:[['M12 20.3C7 16.6 3.6 13.6 3.6 9.6 3.6 7 5.6 5 8.1 5c1.6 0 3 .8 3.9 2.1C12.9 5.8 14.3 5 15.9 5c2.5 0 4.5 2 4.5 4.6 0 4-3.4 7-8.4 10.7z','f']]},
@@ -418,7 +471,7 @@ const LCo=n=>FOLDPACK&&!!n.collapsed;
 const laidOut=()=>{const out=[];const f=n=>{out.push(n);if(!LCo(n)){n.children.forEach(f);(n.groups||[]).forEach(f)}};f(doc);(doc.roots||[]).forEach(f);return out};const exOf=u=>EX[u.c?u.c.id:u.g.id]||0;
 function lay(n,d,side,par){
  const s=sp(d);n._d=d;n._s=side;n._p=par;n._st=s;
- n._tw=n.text||!n.img?textW(n.text,s):0;n._lk=Math.round(s.icon*.9);n._c0=n._tw+(n.icon?8+s.icon:0)+(n.url?8+n._lk:0);
+ n._tw=n.text||!n.img?textW(n.text,s):0;n._lk=Math.round(s.icon*.9);n._c0=n._tw+(n.icon?8+s.icon:0)+(n.url?8+n._lk:0)+(n.ml?8+n._lk:0);
  const ph=n.img&&IMGS[n.img];if(ph){const w=[0,180,150,124,108][Math.min(d,4)]*({s:.7,l:1.45}[n.imgS]||1);n._iw=w;n._ih=Math.min(w*1.35,w*ph.h/ph.w)}else n._iw=n._ih=0;
  n._cw=Math.max(n._c0,n._iw);n._off=(n._cw-n._c0)/2;
  n._ph=!!n._ih;if(n._ph){n._cap=n.text?s.fs*1.35:0;n._capW=n.text?n._tw+(n.icon?8+s.icon:0):0}
@@ -496,9 +549,81 @@ function placeAll(){
   const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
   r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
   r.children.forEach(c=>{if(c.side!==-1)c.side=1});r._US={};
-  [1,-1].forEach(side=>{const L=r.children.filter(c=>c.side===side),u=layUnits(r,L,1,side);r._US[side]=u.U;placeUnits(r,u.U,u.tot,r._ox+side*(r._rx+92),r._oy,1,side)});
+  const RO1=layMode()==='right';[1,-1].forEach(side=>{const L=RO1?(side===1?r.children:[]):r.children.filter(c=>c.side===side),u=layUnits(r,L,1,side);r._US[side]=u.U;placeUnits(r,u.U,u.tot,r._ox+side*(r._rx+92),r._oy,1,side)});
  });
 }
+/* ---------- layout styles: organic both sides / right only / logic tree / org chart ---------- */
+const LAYOUTS={lr:'左右に広げる',right:'右に広げる',logic:'ロジックツリー(右へ)',down:'組織図(下へ)'};
+const layMode=()=>LAYOUTS[doc&&doc.layout]?doc.layout:'lr';
+const cardMode=()=>{const m=layMode();return m==='logic'||m==='down'};
+const CST=[null,{fs:22,wt:800,icon:24,pad:14,h:48},{fs:18,wt:700,icon:20,pad:12,h:40},{fs:16,wt:700,icon:18,pad:10,h:36},{fs:15,wt:700,icon:17,pad:10,h:34}];
+const cst=d=>CST[Math.min(Math.max(d,1),CST.length-1)];
+function cardSize(n,d){
+ const s=cst(d);n._st=s;
+ if(isG(n)){mc.font=`800 ${s.fs-2}px ${FONT}`;const w=Math.max(70,mc.measureText(n.text||'グループ').width+28);n._bw=w;n._bh=s.h-6;return}
+ mc.font=`${s.wt} ${s.fs}px ${FONT}`;const tw0=n.text?mc.measureText(n.text).width:0;n._tw=tw0;
+ const extra=(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0);let w=Math.max(s.h*1.6,tw0+extra+s.pad*2),h=s.h;
+ const ph=n.img&&IMGS[n.img];n._cim=null;
+ if(ph){const iw=Math.min(180,Math.max(110,w-16)),ih=Math.min(150,iw*ph.h/ph.w);n._cim={w:iw,h:ih};w=Math.max(w,iw+16);h=ih+(n.text?s.h:12)+8}
+ n._bw=w;n._bh=h;
+}
+const cKids=n=>LCo(n)?[]:olKids(n);
+function cardLayout(){
+ const mode=layMode(),GX=mode==='down'?26:46,GY=mode==='down'?64:14;
+ // 1) sizes and subtree extents (simple tidy tree: each subtree gets its own band)
+ const ext=(n,d)=>{n._d=d;cardSize(n,d);const ks=cKids(n);ks.forEach(k=>{k._p=n;ext(k,d+1)});
+  if(mode==='down'){const sw=ks.reduce((a,k)=>a+k._sw,0)+GX*Math.max(0,ks.length-1);n._sw=Math.max(n._bw,sw);n._kw=sw}
+  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1);n._sh=Math.max(n._bh,sh);n._kh=sh}};
+ // 2) positions
+ const put=(n,x,y)=>{ // x,y = box centre
+  n._x=x;n._y=y;n._s=1;const ks=cKids(n);n._lb={x:x-n._bw/2,y:y-n._bh/2,w:n._bw,h:n._bh};n._hb=n._lb;
+  if(mode==='down'){n._P2={x,y:y+n._bh/2};n._ed={x:0,y:1};let cx=x-n._kw/2;const cy=y+n._bh/2+GY;ks.forEach(k=>{put(k,cx+k._sw/2,cy+k._bh/2);cx+=k._sw+GX})}
+  else{n._P2={x:x+n._bw/2,y};n._ed={x:1,y:0};let cy=y-n._kh/2;const cx=x+n._bw/2+GX;ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY})}
+ };
+ [doc,...(doc.roots||[])].forEach(r=>{
+  r._d=0;r._p=null;r._st=RS;r._tw=tw(r.text,RS);r._ox=r.pos&&+r.pos.x||0;r._oy=r.pos&&+r.pos.y||0;
+  const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
+  r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
+  r._US={};const ks=cKids(r);ks.forEach(k=>{k._p=r;ext(k,1)});
+  if(mode==='down'){const sw=ks.reduce((a,k)=>a+k._sw,0)+GX*Math.max(0,ks.length-1);let cx=r._ox-sw/2;const cy=r._oy+r._ry+GY;r._P2={x:r._ox,y:r._oy+r._ry};ks.forEach(k=>{put(k,cx+k._sw/2,cy+k._bh/2);cx+=k._sw+GX})}
+  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1);let cy=r._oy-sh/2;const cx=r._ox+r._rx+GX+10;r._P2={x:r._ox+r._rx,y:r._oy};ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY})}
+ });
+ // label anchor points for arrows, highlights and masks: a line through the text
+ walk(doc,n=>{if(isR(n)||!n._lb)return;const b=n._lb,ty=n._cim?b.y+b.h-(n._st.h)/2:b.y+b.h/2,tx0=b.x+b.w/2-(n._tw||40)/2,tx1=b.x+b.w/2+(n._tw||40)/2;
+  n._mk=[{x:tx0,y:ty},{x:(tx0+tx1)/2,y:ty},{x:tx1,y:ty}];n._pts=[{x:b.x,y:b.y,w:0},{x:b.x+b.w,y:b.y+b.h,w:0}];n._lab=null;
+  if(isG(n)){const ms=n.members.map(id=>index[id]).filter(Boolean);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;ms.forEach(m=>{if(!m._lb)return;x0=Math.min(x0,m._lb.x);y0=Math.min(y0,m._lb.y);x1=Math.max(x1,m._lb.x+m._lb.w);y1=Math.max(y1,m._lb.y+m._lb.h)});n._fb={x0:x0-10,y0:y0-10,x1:x1+10,y1:y1+10}}});
+}
+function cardConn(p,n){
+ // connector from the parent's edge to the child's edge, squared off with rounded corners
+ const mode=layMode(),a=p._P2,r=10;let d;
+ if(mode==='down'){const b={x:n._x,y:n._lb.y},my=(a.y+b.y)/2;if(Math.abs(a.x-b.x)<1)d=`M${a.x} ${a.y}V${b.y}`;else{const sx=Math.sign(b.x-a.x),rr=Math.min(r,Math.abs(b.x-a.x)/2,Math.abs(my-a.y));d=`M${a.x} ${a.y}V${my-rr}Q${a.x} ${my} ${a.x+sx*rr} ${my}H${b.x-sx*rr}Q${b.x} ${my} ${b.x} ${my+rr}V${b.y}`}}
+ else{const b={x:n._lb.x,y:n._y},mx=a.x+Math.min(26,(b.x-a.x)/2);if(Math.abs(a.y-b.y)<1)d=`M${a.x} ${a.y}H${b.x}`;else{const sy=Math.sign(b.y-a.y),rr=Math.min(r,Math.abs(b.y-a.y)/2,Math.abs(mx-a.x));d=`M${a.x} ${a.y}H${mx-rr}Q${mx} ${a.y} ${mx} ${a.y+sy*rr}V${b.y-sy*rr}Q${mx} ${b.y} ${mx+rr} ${b.y}H${b.x}`}}
+ return d;
+}
+function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
+ const s=n._st,b=n._lb,bgx=bgc||(dark?'#17181a':'#ffffff'),p=n._p;
+ if(p&&(p._P2))it.push({t:'ln',d:cardConn(isG(p)?p:p,n),c,w:n._d<=1?3.2:2.2});
+ if(isG(n)){const f=n._fb;gr.push({t:'frm',x:f.x0,y:f.y0,w:f.x1-f.x0,h:f.y1-f.y0,c:mix(c,bgx,.25),f:mix(c,bgx,dark?.86:.94)});ext(f.x0-4,f.y0-4,f.x1+4,f.y1+4);
+  lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:b.h/2,f:bgx,s:c,dash:1});lab.push({t:'tx',x:b.x+b.w/2,y:b.y+b.h/2+(s.fs-2)*.36,s:n.text||'グループ',fs:s.fs-2,wt:800,f:tcol(c,dark),mid:1});
+  if(withSel&&sel===n.id)lab.push({t:'fsel',x:b.x-6,y:b.y-6,w:b.w+12,h:b.h+12,c});
+  if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)})}return}
+ const strong=n._d===1,fill=strong?c:mix(c,bgx,dark?.82:.9),tc=strong?'#ffffff':tcol(c,dark);
+ lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:Math.min(14,b.h/2),f:fill,s:c});ext(b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4);
+ const ty=n._mk[1].y,tx=b.x+b.w/2;let lx=b.x+b.w/2-((n._tw||0)+(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0))/2;
+ if(n._cim){const im=n._cim;lab.push({t:'img',id:n.id,k:n.img,x:tx,y:b.y+8+im.h/2,a:0,w:im.w,h:im.h,c,bg:bgx})}
+ if(n.icon&&ICONS[n.icon]){lab.push({t:'ic',k:n.icon,x:lx+s.icon/2,y:ty,a:0,z:s.icon,c:strong?'#ffffff':c,bg:fill});lx+=s.icon+8}
+ const tcx=lx+(n._tw||0)/2;
+ if(n.hl)lab.push({t:'hl',d:`M${(lx-4).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)+4).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.2,c:n.hl,op:dark?.5:.75});
+ if(n.text){if(withSel&&memHidden(n))lab.push({t:'msk',d:`M${(lx).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.25,c:mix(c,bgx,dark?.35:.45),e:c});
+  else if(editing!==n)lab.push({t:'tx',x:tcx,y:ty+s.fs*.36,s:n.text,fs:s.fs,wt:s.wt,f:tc,mid:1})}
+ lx+=(n._tw||0)+6;
+ n._ub=n.url?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.url){lab.push({t:'url',x:lx+s.icon/2,y:ty,a:0,z:s.icon,c:strong?'#ffffff':c,bg:fill,href:n.url});lx+=s.icon+6}
+ n._mb=n.ml?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.ml)lab.push({t:'ic',k:'mapk',x:lx+s.icon/2,y:ty,a:0,z:s.icon*.8,c:strong?'#ffffff':c,bg:fill,ring:1});
+ n._lk=s.icon;
+ if(withSel&&(sel===n.id||msel.has(n.id)))lab.push({t:'fsel',x:b.x-6,y:b.y-6,w:b.w+12,h:b.h+12,c});
+ if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
+}
+function setLayout(m){if(!LAYOUTS[m]||layMode()===m)return;push();if(m==='lr')delete doc.layout;else doc.layout=m;LAYK=null;render();setTimeout(fit,30);queueSave();toast('レイアウト: '+LAYOUTS[m])}
 /* ---------- overlap check: draw everything once, then open up the gaps where text or branches of neighbouring subtrees touch ---------- */
 const BKT=10;
 function shapesOf(n){
@@ -558,8 +683,9 @@ function layout(){
  index={};walk(doc,n=>{index[n.id]=n;n._vis=false});
  doc.links=(doc.links||[]).filter(l=>index[l.a]&&index[l.b]&&l.a!==l.b);
  // the overlap check is the expensive part: redo it only when something that changes shapes changed
- const key=(FOLDPACK?ser():ser().replace(/"collapsed":true,?/g,''))+'|'+(document.fonts?document.fonts.size+document.fonts.status:'');
- if(key===LAYK){EX=LAYX;placeAll()}
+ const key=layMode()+'|'+(FOLDPACK?ser():ser().replace(/"collapsed":true,?/g,''))+'|'+(document.fonts?document.fonts.size+document.fonts.status:'');
+ if(cardMode()){cardLayout();LAYK=null}
+ else if(key===LAYK){EX=LAYX;placeAll()}
  else{EX={};placeAll();for(let pass=0;pass<12&&resolveOverlaps();pass++)placeAll();LAYK=key;LAYX=EX}
  R.rx=doc._rx;R.ry=doc._ry;
 }
@@ -583,7 +709,7 @@ function photoLabel(n){
  const s=n._st,C=n._card,rot=C.rot,a=C.a,cy0=C.H/2+6+s.fs*.98,gl=[];let x=-(n._capW||0)/2;
  [...(n.text||'')].forEach(ch=>{const w=adv(ch,s),o=rot(x+w/2,cy0);gl.push({c:ch,x:o.x,y:o.y,a});x+=w});
  let ic=null;if(n.text&&n.icon&&ICONS[n.icon]){const o=rot(-(n._capW||0)/2+n._tw+8+s.icon/2,cy0-s.fs*.36);ic={x:o.x,y:o.y,a}}
- const sd=n._s,ub=n.url?rot(sd*(C.W/2-2),-C.H/2+2):null;n._ub=ub?{x:ub.x,y:ub.y,a}:null;
+ const sd=n._s,ub=n.url?rot(sd*(C.W/2-2),-C.H/2+2):null;n._ub=ub?{x:ub.x,y:ub.y,a}:null;const mb=n.ml?rot(-sd*(C.W/2-2),-C.H/2+2):null;n._mb=mb?{x:mb.x,y:mb.y,a}:null;
  n._mk=n.text?[rot(-(n._capW||0)/2-4,cy0-s.fs*.36),rot((n._capW||0)/2+4,cy0-s.fs*.36)]:null;
  n._im={x:C.x,y:C.y,a,w:C.w,h:C.h};
  const P=[rot(-C.W/2,-C.H/2),rot(C.W/2,-C.H/2),rot(C.W/2,C.H/2),rot(-C.W/2,C.H/2)];if(n.text){P.push(rot(-(n._capW||0)/2,cy0+s.fs*.3),rot((n._capW||0)/2,cy0+s.fs*.3))}if(ub)P.push({x:ub.x+16,y:ub.y-16},{x:ub.x-16,y:ub.y+16});
@@ -629,7 +755,7 @@ function label(n){
   bx0=Math.min(bx0,o.x-m);bx1=Math.max(bx1,o.x+m);by0=Math.min(by0,o.y-s.fs*1.05);by1=Math.max(by1,o.y+s.fs*.25);return o};
  const o0=n._off||0,gl=[];let r=o0;[...n.text].forEach(ch=>{const a=adv(ch,s);gl.push({c:ch,...put(r+a/2,0)});r+=a});
  let ic=null;if(n.icon&&ICONS[n.icon])ic=put(o0+n._tw+8+s.icon/2,s.fs*.36);
- n._ub=n.url?put(o0+n._c0-n._lk/2,s.fs*.36):null;
+ n._ub=n.url?put(o0+n._c0-n._lk/2-(n.ml?n._lk+8:0),s.fs*.36):null;n._mb=n.ml?put(o0+n._c0-n._lk/2,s.fs*.36):null;
  n._im=null;if(n._ih){const lift=(n.text?s.fs*1.2:2)+n._ih/2+8,o=put(T/2,lift),R2=Math.hypot(n._iw,n._ih)/2+8;n._im={...o,w:n._iw,h:n._ih};bx0=Math.min(bx0,o.x-R2);bx1=Math.max(bx1,o.x+R2);by0=Math.min(by0,o.y-R2);by1=Math.max(by1,o.y+R2)}
  const halo=[];for(let rc=-8;rc<=T+8;rc+=5)halo.push(put(rc,s.fs*.38));
  const mk=[];for(let rc=-4;rc<=T+4;rc+=3)mk.push(put(clamp(rc,-4,T+4),s.fs*.36));n._mk=mk;
@@ -697,7 +823,7 @@ function build(dark,withSel,bgc){
 
  visible().forEach(n=>{
   if(PRES&&!PRES.show.has(n.id)){n._vis=true;return}
-  const q0=[it.length,lab.length,hls.length,gr.length];drawNode(n);
+  const q0=[it.length,lab.length,hls.length,gr.length];if(cardMode()){n._vis=true;if(!isR(n)){const c=col(n);n._c=c;drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext)}}else drawNode(n);
   if(PRES&&!PRES.hot.has(n.id))[it,lab,hls,gr].forEach((A,k)=>{for(let q=q0[k];q<A.length;q++)A[q].po=PRES.dim});
  });
  function drawNode(n){
@@ -715,10 +841,12 @@ function build(dark,withSel,bgc){
   n._pts.forEach(q=>ext(q.x-q.w,q.y-q.w,q.x+q.w,q.y+q.w));
   ext(n._hb.x,n._hb.y,n._hb.x+n._hb.w,n._hb.y+n._hb.h);
   if(withSel&&(sel===n.id||msel.has(n.id))&&L.halo.length)lab.push({t:'halo',d:capsule(L.halo,s.fs*1.5),c});
-  if(editing!==n&&L.gl.length)lab.push({t:'gl',g:L.gl,fs:s.fs,wt:s.wt,f:tcol(c,dark)});
+  if(withSel&&memHidden(n)&&n._mk&&n._mk.length)lab.push({t:'msk',d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
+  else if(editing!==n&&L.gl.length)lab.push({t:'gl',g:L.gl,fs:s.fs,wt:s.wt,f:tcol(c,dark)});
   if(L.ic)lab.push({t:'ic',k:n.icon,x:L.ic.x,y:L.ic.y,a:L.ic.a,z:s.icon,c,bg:bgc||(dark?'#17181a':'#ffffff')});
   if(n._im)lab.push({t:'img',id:n.id,k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
   if(n._ub)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
+  if(n._mb)lab.push({t:'ic',k:'mapk',x:n._mb.x,y:n._mb.y,a:n._mb.a,z:n._lk*.8,c,bg:bgc||(dark?'#17181a':'#ffffff'),ring:1});
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
  }
  it.unshift(...gr);
@@ -759,6 +887,9 @@ function svgOne(o){{
   if(o.t==='frm')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="22" fill="${o.f}" stroke="${o.c}" stroke-width="2.4"/>`;
   if(o.t==='fsel')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="28" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="7 6"/>`;
   if(o.t==='grp')return`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${o.c}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${(q.w+5).toFixed(1)}"/>`).join('')+`</g><g stroke="${o.f}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${q.w.toFixed(1)}"/>`).join('')+'</g></g>';
+  if(o.t==='ln')return`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if(o.t==='box')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="${o.rx.toFixed(1)}" fill="${o.f}" stroke="${o.s}" stroke-width="2"${o.dash?' stroke-dasharray="6 4"':''}/>`;
+  if(o.t==='msk')return`<g class="msk"><path d="${o.d}" fill="none" stroke="${o.e}" stroke-width="${(o.w+3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/><path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   if(o.t==='hl')return`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${o.op}" filter="url(#mmhl)"/>`;
   if(o.t==='gtag')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="24" rx="12" fill="${o.c}"/><text x="${(o.x+o.w/2).toFixed(1)}" y="${(o.y+17.5).toFixed(1)}" font-size="15" font-weight="800" fill="${o.tc||'#2b2a25'}" text-anchor="middle">${esc(o.s)}</text>`;
   if(o.t==='lk')return(o.sel?`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-opacity=".2" stroke-width="12" stroke-linecap="round"/>`:'')+`<circle cx="${o.x0.toFixed(1)}" cy="${o.y0.toFixed(1)}" r="3.6" fill="${o.c}"/><path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="2.6" stroke-dasharray="9 7" stroke-linecap="round"/><path d="${o.ah}" fill="${o.c}"/>`;
@@ -769,7 +900,7 @@ function svgOne(o){{
   if(o.t==='gl')return`<g font-size="${o.fs}" font-weight="${o.wt}" fill="${o.f}" text-anchor="middle">`+o.g.map(q=>`<text transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${q.a.toFixed(1)})">${esc(q.c)}</text>`).join('')+'</g>';
   if(o.t==='sel')return`<rect x="${o.b.x.toFixed(1)}" y="${o.b.y.toFixed(1)}" width="${o.b.w.toFixed(1)}" height="${o.b.h.toFixed(1)}" rx="12" fill="${o.c}" fill-opacity=".14" stroke="${o.c}" stroke-width="2" stroke-dasharray="6 5"/>`;
   if(o.t==='tx')return`<text x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" font-size="${o.fs}" font-weight="${o.wt}" fill="${o.f}"${o.mid?' text-anchor="middle"':''}>${esc(o.s)}</text>`;
-  if(o.t==='ic')return iconSVG(o);
+  if(o.t==='ic')return(o.ring?`<circle cx="${o.x.toFixed(1)}" cy="${o.y.toFixed(1)}" r="${(o.z*.78).toFixed(1)}" fill="${o.bg}" stroke="${o.c}" stroke-width="1.8"/>`:'')+iconSVG(o);
   if(o.t==='img'){const d=IMGS[o.k];if(!d)return'';const w=o.w,h=o.h,cid='ph'+o.k+Math.round(o.x)+'_'+Math.round(o.y);
    if(d.cut)return`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${(o.a||0).toFixed(1)})"><image href="${d.s}" x="${(-w/2).toFixed(1)}" y="${(-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid meet"/>${o.sel?`<rect x="${(-w/2-8).toFixed(1)}" y="${(-h/2-8).toFixed(1)}" width="${(w+16).toFixed(1)}" height="${(h+16).toFixed(1)}" rx="14" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="6 5"/>`:''}</g>`;
    return`<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) rotate(${(o.a||0).toFixed(1)})"><rect x="${(-w/2-5).toFixed(1)}" y="${(-h/2-5).toFixed(1)}" width="${(w+10).toFixed(1)}" height="${(h+10).toFixed(1)}" rx="11" fill="${o.bg}" stroke="${o.c}" stroke-width="2.2"/><clipPath id="${cid}"><rect x="${(-w/2).toFixed(1)}" y="${(-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="7"/></clipPath><image href="${d.s}" x="${(-w/2).toFixed(1)}" y="${(-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/>${o.sel?`<rect x="${(-w/2-11).toFixed(1)}" y="${(-h/2-11).toFixed(1)}" width="${(w+22).toFixed(1)}" height="${(h+22).toFixed(1)}" rx="15" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="6 5"/>`:''}</g>`}
@@ -788,9 +919,11 @@ function drawCanvas(ctx,it){
   else if(o.t==='lk'){ctx.save();ctx.strokeStyle=o.c;ctx.fillStyle=o.c;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.setLineDash([9,7]);ctx.stroke(new Path2D(o.d));ctx.setLineDash([]);ctx.fill(new Path2D(o.ah));ctx.beginPath();ctx.arc(o.x0,o.y0,3.6,0,Math.PI*2);ctx.fill();ctx.restore()}
   else if(o.t==='lt'){const r=new Path2D();r.roundRect?r.roundRect(o.x-o.w/2,o.y-13,o.w,26,13):r.rect(o.x-o.w/2,o.y-13,o.w,26);ctx.fillStyle=o.bg;ctx.fill(r);ctx.lineWidth=1.5;ctx.strokeStyle=o.c;ctx.stroke(r);ctx.font=`700 15px ${FONT}`;ctx.fillStyle=o.c;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(o.s,o.x,o.y+5.5)}
   else if(o.t==='root'){ctx.save();ctx.translate(o.ox||0,o.oy||0);ctx.lineJoin='round';const P=new Path2D(o.d);ctx.fillStyle=o.f;ctx.fill(P);ctx.lineWidth=3.2;ctx.strokeStyle=o.s;ctx.stroke(P);if(o.d2){ctx.globalAlpha=.55;ctx.lineWidth=1.3;ctx.rotate(1.6*Math.PI/180);ctx.scale(1.018,1.03);ctx.stroke(new Path2D(o.d2))}ctx.restore()}
+  else if(o.t==='ln'){ctx.save();ctx.strokeStyle=o.c;ctx.lineWidth=o.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(o.d));ctx.restore()}
+  else if(o.t==='box'){ctx.save();ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,o.rx);ctx.fillStyle=o.f;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=o.s;if(o.dash)ctx.setLineDash([6,4]);ctx.stroke();ctx.restore()}
   else if(o.t==='tx'){ctx.font=`${o.wt} ${o.fs}px ${FONT}`;ctx.fillStyle=o.f;ctx.textAlign=o.mid?'center':'left';ctx.textBaseline='alphabetic';ctx.fillText(o.s,o.x,o.y)}
   else if(o.t==='gl'){ctx.font=`${o.wt} ${o.fs}px ${FONT}`;ctx.fillStyle=o.f;ctx.textAlign='center';ctx.textBaseline='alphabetic';o.g.forEach(q=>{ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.a*Math.PI/180);ctx.fillText(q.c,0,0);ctx.restore()})}
-  else if(o.t==='ic'){ctx.save();ctx.translate(o.x,o.y);ctx.rotate((o.a||0)*Math.PI/180);ctx.translate(-o.z/2,-o.z/2);ctx.scale(o.z/24,o.z/24);ctx.lineWidth=1.9;ctx.lineCap='round';ctx.lineJoin='round';
+  else if(o.t==='ic'){if(o.ring){ctx.save();ctx.beginPath();ctx.arc(o.x,o.y,o.z*.78,0,Math.PI*2);ctx.fillStyle=o.bg;ctx.fill();ctx.lineWidth=1.8;ctx.strokeStyle=o.c;ctx.stroke();ctx.restore()}ctx.save();ctx.translate(o.x,o.y);ctx.rotate((o.a||0)*Math.PI/180);ctx.translate(-o.z/2,-o.z/2);ctx.scale(o.z/24,o.z/24);ctx.lineWidth=1.9;ctx.lineCap='round';ctx.lineJoin='round';
    ICONS[o.k].p.forEach(([d,m])=>{const p=new Path2D(d);if(m==='s'){ctx.strokeStyle=o.c;ctx.stroke(p)}else{ctx.fillStyle=m==='f'?o.c:o.bg;ctx.fill(p)}});ctx.restore()}
   else if(o.t==='img'){const im=getIM(o.k);ctx.save();ctx.translate(o.x,o.y);ctx.rotate((o.a||0)*Math.PI/180);const w=o.w,h=o.h,rr=(x,y,W,H,R)=>{const p=new Path2D();p.roundRect?p.roundRect(x,y,W,H,R):p.rect(x,y,W,H);return p};
    if(IMGS[o.k]&&IMGS[o.k].cut){if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,-w/2,-h/2,w,h);ctx.restore();return}
@@ -809,12 +942,13 @@ function render(){
  let h=toSVG(S.it);
  visible().forEach(n=>{if(isG(n)&&n._hb){const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" rx="22" fill="transparent"/>`}});
  visible().forEach(n=>{if(isG(n))return;if(isR(n))h+=`<ellipse data-id="${n.id}" cx="${n._ox}" cy="${n._oy}" rx="${n._rx}" ry="${n._ry}" fill="transparent"/>`;else{const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="transparent"/>`}});
+ visible().forEach(n=>{if(n._mb&&n.ml){const nm=mapName(mapById(n.ml));h+=`<g data-ml="${n.id}"><title>マップ「${esc(nm)}」を開く</title><circle cx="${n._mb.x.toFixed(1)}" cy="${n._mb.y.toFixed(1)}" r="${Math.max(16,n._lk*.75).toFixed(1)}" fill="transparent"/></g>`}});
  visible().forEach(n=>{if(n._ub&&n.url)h+=`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer" data-url="1"><title>${esc(n.url)}</title><circle cx="${n._ub.x.toFixed(1)}" cy="${n._ub.y.toFixed(1)}" r="${Math.max(16,(isR(n)?34:n._lk)*.75).toFixed(1)}" fill="transparent"/></a>`});
  visible().forEach(n=>{if(isR(n)||!n.children.length||!n._P2||!n._ed)return;const c=n._c||'#888',x=n._P2.x+n._ed.x*18,y=n._P2.y+(isG(n)?0:n._ed.y*18);
   if(n.collapsed)h+=`<circle class="fdb" data-fold="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="transparent"><title>クリックで展開(Ctrl+クリックでこの先もすべて展開)</title></circle>`;
   else h+=`<g class="fdt${sel===n.id?' on':''}" data-fold="${n.id}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>折りたたむ(Ctrl+クリックでこの先もすべて)</title><circle r="16" fill="transparent"/><circle r="9.5" fill="${isDark()?'#17181a':'#fff'}" stroke="${c}" stroke-width="2"/><path d="M-4.5 0H4.5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/></g>`});
  (doc.links||[]).forEach(l=>{if(l._g)h+=`<path data-link="${l.id}" d="${l._g.d}" fill="none" stroke="transparent" stroke-width="18"/>`});
- world.innerHTML=h;if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
+ h+=srMarks();world.innerHTML=h;if(OL.on)olRender();if(MEM.on)memPaint();if(hovF){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.add('on')}
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
@@ -916,7 +1050,7 @@ function startEdit(n,isNew){
  render();ed.style.display='block';posEditor();ed.focus();ed.select();
 }
 function posEditor(){
- if(!editing)return;const n=editing,k=view.k;
+ if(!editing){$('#edMic').style.display='none';return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';m.style.left=(ed.offsetLeft+ed.offsetWidth+6)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
  if(isR(n)){const fs=RS.fs*k,w=Math.max(n._tw*k+50,200);Object.assign(ed.style,{left:view.x+n._ox*k-w/2+'px',top:view.y+(n._oy+n._ty-RS.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
  if(!n._st||!n._lb)return;const s=n._st,fs=s.fs*k,b=n._lb,w=Math.max(b.w*k+30,150),cx=view.x+(b.x+b.w/2)*k,cy=view.y+(b.y+b.h/2)*k;
  Object.assign(ed.style,{left:cx-w/2+'px',top:cy-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:s.wt,textAlign:'center',color:tcol(col(n),isDark())});
@@ -938,7 +1072,7 @@ ed.addEventListener('keydown',e=>{
  else if(e.key==='Tab'){e.preventDefault();const n=editing;commit();if(index[n.id])addChild(n)}
  e.stopPropagation();
 });
-ed.addEventListener('blur',()=>{if(editing&&!pastingImg)commit()});
+ed.addEventListener('blur',()=>{if(editing&&!pastingImg&&!(VOICE.on&&VOICE.mode==='ed'))commit()});
 const IMG_EXT=/\.(png|jpe?g|gif|webp|bmp|avif|svg|heic|heif)(\?|#|$)/i;
 const isImgFile=f=>f&&(/^image\//.test(f.type)||(!f.type&&IMG_EXT.test(f.name||'')));
 // read everything synchronously while the paste event is live; returns null when the clipboard holds no picture
@@ -981,6 +1115,7 @@ const ptrs=new Map();let rdrag=null,down=null,pinch=null,dragN=null,dropT=null,l
 const hitNode=(w,skip)=>{let found=null,fg=null;visible().forEach(n=>{if(skip&&(n===skip||isDesc(skip,n)))return;if(isG(n)){const b=n._hb;if(b&&w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)fg=n;return}if(isR(n)){if(((w.x-n._ox)/n._rx)**2+((w.y-n._oy)/n._ry)**2<=1)found=n}else{const b=n._hb;if(w.x>=b.x&&w.x<=b.x+b.w&&w.y>=b.y&&w.y<=b.y+b.h)found=n}});return found||fg};
 svg.addEventListener('pointerdown',e=>{
  if(e.target.closest('a[data-url]')&&!linkFrom)return;
+ const mlE=e.target.closest('[data-ml]');if(mlE&&!linkFrom&&!moveFrom&&!ptrs.size){const mn=index[mlE.dataset.ml];if(mn&&mn.ml){e.preventDefault();openMapById(mn.ml)}return}
  const fdE=e.target.closest('[data-fold]');if(fdE&&!linkFrom&&!moveFrom&&!ptrs.size){closePops();if(editing)commit();const fn=index[fdE.dataset.fold];if(fn){e.preventDefault();toggleFold(fn,e.ctrlKey||e.metaKey)}return}
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
@@ -1014,6 +1149,7 @@ function endPtr(e){
   if(d.id&&(d.mod||multi)){const t=index[d.id];if(isR(t)||isG(t)){toast('中心やグループ枠は選べません');return}
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
   if(!multi)msel.clear();
+  if(MEM.on&&d.id&&memElig(index[d.id])){sel=d.id;lastTap={id:null,t:0};memFlip(index[d.id]);return}
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
   render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY});return}
@@ -1269,7 +1405,7 @@ $('#bAI').hidden=false;
 /* ---------- AI: text / images → mind map ---------- */
 const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,tier:'default'},o)})();
 const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
-const ICON_HELP=()=>Object.entries(ICONS).map(([k,v])=>`${k}=${v.n}`).join(', ');
+const ICON_HELP=()=>Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`${k}=${v.n}`).join(', ');
 function aiPrompt(text,nImg,o){
  const size={low:'ざっくり: 主要な枝 3〜6本、全体で 12〜30 トピック、深さ 2〜3 段',mid:'ふつう: 主要な枝 4〜8本、全体で 25〜70 トピック、深さ 3〜4 段',high:'くわしく: 主要な枝 4〜10本、全体で 60〜160 トピック、深さ 4〜5 段。細かい事実や数値も残す'}[o.depth];
  const lang={src:'元の文章と同じ言語で書く(専門用語は原文のまま)',ja:'日本語で書く(専門用語は一般的な日本語訳を使い、必要なら英語を括弧で添える)',en:'Write every topic in English',both:'各トピックを「日本語 / English」の形で日英併記する(短く)'}[o.lang];
@@ -1349,7 +1485,7 @@ function openAI(){
  <p class="note" style="margin-top:-4px">講義ノート・教科書・記事などを貼り付けてください。スライドやノートの写真・スクショも読み取れます(貼り付け・ドロップ可)。</p>
  <div class="aiin"><textarea id="aiTx" placeholder="ここに文章を貼り付け(画像もここに貼り付けできます)"></textarea>
   <div class="aiimgs" id="aiImgs"></div>
-  <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
+  <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><button class="btn vmic" id="aiMic" type="button" hidden>🎤 声で入力</button><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
  <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだ枝の下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
  <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
  <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
@@ -1362,6 +1498,8 @@ function openAI(){
  <div class="row"><button class="btn" data-close id="aiClose">閉じる</button><button class="btn pri" id="aiGo">✨ マップにする</button></div>`,c=>{
   c.classList.add('wide');const tx=c.querySelector('#aiTx'),cnt=c.querySelector('#aiCnt'),box=c.querySelector('#aiImgs'),go=c.querySelector('#aiGo'),prog=c.querySelector('#aiProg'),msg=c.querySelector('#aiMsg');
   AI.images().then(ok=>{if(!ok){c.querySelector('#aiImgL').hidden=true;tx.placeholder='ここに文章を貼り付け'}});
+  {const mb=c.querySelector('#aiMic');mb.hidden=!voiceOK();let base='';mb.onclick=()=>{if(VOICE.on){voiceStop();return}base=tx.value+(tx.value&&!/\n$/.test(tx.value)?'\n':'');mb.textContent='■ 止める';mb.classList.add('on');
+   voiceStart({partial:t=>{tx.value=base+t;upd()},final:t=>{base+=t+'。';tx.value=base;upd()},stop:()=>{mb.textContent='🎤 声で入力';mb.classList.remove('on');tx.value=base;upd()}})}}
   const upd=()=>{const n=tx.value.length;cnt.textContent=(n?n.toLocaleString()+' 文字':'')+(imgs.length?` ・ 画像 ${imgs.length}枚`:'')+(n>60000?' (長すぎるため先頭6万字だけ使います)':'')};
   const drawImgs=()=>{box.innerHTML='';imgs.forEach((im,i)=>{const d=document.createElement('div');d.className='aith';const g=document.createElement('img');g.src=im.url;g.alt='';const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','この画像を外す');x.onclick=()=>{imgs.splice(i,1);drawImgs()};d.append(g,x);box.appendChild(d)});upd()};
   const addImgs=async fs=>{for(const f of fs){if(imgs.length>=6){toast('画像は6枚までです');break}try{imgs.push(await aiImageBlob(f))}catch(e){toast('読み込めない画像がありました')}}drawImgs()};
@@ -1393,6 +1531,224 @@ function openAI(){
   };
  });
 }
+/* ---------- search in the map ---------- */
+const SR={on:false,q:'',hits:[],i:-1};
+// width / kana insensitive: ｶﾀｶﾅ = カタカナ = かたかな, ＡＢＣ = abc
+const normQ=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/\s+/g,' ').trim();
+function srFind(){
+ const q=normQ(SR.q);SR.hits=[];if(!q)return;
+ const all=[];walk(doc,n=>all.push(n));
+ all.forEach(n=>{const t=normQ((n.text||'')+' '+(n.note||''));if(t.includes(q))SR.hits.push(n.id)});
+}
+function srOpen(){
+ if(SL)return;if(editing)commit();closePops();SR.on=true;$('#srch').hidden=false;const i=$('#srIn');i.focus();i.select();if(i.value){SR.q=i.value;srFind();srPaint()}
+}
+function srClose(){SR.on=false;$('#srch').hidden=true;SR.hits=[];SR.i=-1;render()}
+function srGo(d){
+ if(!SR.hits.length){srPaint();return}SR.i=(SR.i+d+SR.hits.length)%SR.hits.length;const n=index[SR.hits[SR.i]];if(!n)return;
+ if(revealNode(n)){queueSave()}sel=n.id;msel.clear();render();srCenter(n);srPaint();
+}
+function srCenter(n){const W=stage.clientWidth,H=stage.clientHeight,b=isR(n)?{x:n._ox-n._rx,y:n._oy-n._ry,w:2*n._rx,h:2*n._ry}:n._hb;if(!b)return;
+ const k=Math.max(view.k,.7);view.k=k;view.x=W/2-k*(b.x+b.w/2);view.y=H/2-k*(b.y+b.h/2);applyView()}
+function srPaint(){const c=$('#srN');c.textContent=SR.q?(SR.hits.length?`${SR.i<0?'-':SR.i+1} / ${SR.hits.length}`:'0件'):'';$('#srch').classList.toggle('none',!!SR.q&&!SR.hits.length);render()}
+function srMarks(){
+ // rings around every match on screen; the current one is stronger
+ if(!SR.on||!SR.hits.length)return'';let h='';const cur=SR.hits[SR.i];
+ SR.hits.forEach(id=>{const n=index[id];if(!n||!n._vis)return;const hidden=hiddenBy(n);if(hidden)return;
+  const b=isR(n)?{x:n._ox-n._rx,y:n._oy-n._ry,w:2*n._rx,h:2*n._ry}:n._hb;if(!b)return;
+  h+=`<rect class="srm${id===cur?' cur':''}" x="${(b.x-6).toFixed(1)}" y="${(b.y-4).toFixed(1)}" width="${(b.w+12).toFixed(1)}" height="${(b.h+8).toFixed(1)}" rx="12"/>`});
+ // folded branches that hide matches get a small dot
+ const hid=new Set();SR.hits.forEach(id=>{const n=index[id];const hb=n&&hiddenBy(n);if(hb)hid.add(hb.id)});
+ hid.forEach(id=>{const n=index[id];if(n&&n._P2&&n._ed){const x=n._P2.x+n._ed.x*18+12,y=n._P2.y-14;h+=`<circle class="srd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/>`}});
+ return h;
+}
+{const i=$('#srIn');let t=null;
+ i.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{SR.q=i.value;srFind();SR.i=-1;if(SR.hits.length)srGo(1);else srPaint()},120)});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();clearTimeout(t);if(SR.q!==i.value){SR.q=i.value;srFind();SR.i=-1}srGo(e.shiftKey?-1:1)}else if(e.key==='Escape'){e.preventDefault();srClose()}});
+ $('#srUp').onclick=()=>srGo(-1);$('#srDn').onclick=()=>srGo(1);$('#srX').onclick=srClose;$('#zFind').onclick=srOpen;
+}
+/* ---------- outline panel: the map as an editable bullet list ---------- */
+const OL={on:false,ed:null};
+try{OL.on=localStorage.getItem('mm.outline')==='1'&&innerWidth>=700}catch(e){}
+function olKids(n){
+ // display order: for a centre the right side first, then the left; a group frame follows its last member
+ let ks=isR(n)?[...n.children.filter(c=>c.side!==-1),...n.children.filter(c=>c.side===-1)]:[...n.children];
+ (n.groups||[]).forEach(g=>{const ms=g.members.map(id=>index[id]).filter(Boolean);const at=Math.max(-1,...ms.map(m=>ks.indexOf(m)));ks.splice(at+1,0,g)});
+ return ks;
+}
+function olRows(){const rows=[];const f=(n,d)=>{rows.push({n,d});if(n.collapsed)return;olKids(n).forEach(c=>f(c,d+1))};f(doc,0);(doc.roots||[]).forEach(r=>f(r,0));return rows}
+function olRender(force){
+ if(!OL.on)return;const box=$('#olList');
+ if(OL.ed&&!force){olMark();return}
+ const rows=olRows();
+ box.innerHTML=rows.map(({n,d})=>{const kids=n.children.length>0,ph=n.img?'📷 ':'',c=isR(n)?(n.color||ROOTC):col(n);
+  return `<div class="olr${isR(n)?' root':''}${isG(n)?' grp':''}" data-id="${n.id}" style="--d:${d}"><button class="olf" tabindex="-1" ${kids&&!isR(n)?'':'disabled'} aria-label="${n.collapsed?'展開':'折りたたむ'}">${kids&&!isR(n)?(n.collapsed?'▸':'▾'):''}</button><span class="old" style="--c:${c}"></span><span class="olt">${isG(n)?'<i>枠</i> ':''}${ph}${esc(n.text||'')||'<em>(無題)</em>'}</span>${n.collapsed&&kids?`<span class="olc">${descCount(n)}</span>`:''}</div>`}).join('');
+ olMark();
+}
+function olMark(){const box=$('#olList');box.querySelectorAll('.olr.on').forEach(r=>r.classList.remove('on'));const r=sel&&box.querySelector(`.olr[data-id="${sel}"]`);if(r){r.classList.add('on');const b=box.getBoundingClientRect(),q=r.getBoundingClientRect();if(q.top<b.top||q.bottom>b.bottom)r.scrollIntoView({block:'nearest'})}}
+function olToggle(v){
+ OL.on=v===undefined?!OL.on:v;try{localStorage.setItem('mm.outline',OL.on?'1':'0')}catch(e){}
+ document.body.classList.toggle('olon',OL.on);$('#outl').hidden=!OL.on;$('#bOutl').setAttribute('aria-pressed',OL.on);
+ if(OL.on)olRender(true);requestAnimationFrame(()=>{applyView();window.__barUpd&&window.__barUpd()});
+}
+function olEdit(id,caret){
+ const box=$('#olList'),row=box.querySelector(`.olr[data-id="${id}"]`);if(!row)return;const n=index[id];if(!n)return;
+ if(OL.ed)olCommit();sel=id;msel.clear();
+ const t=row.querySelector('.olt'),inp=document.createElement('input');inp.className='oli';inp.value=n.text||'';inp.setAttribute('aria-label','トピックの文字');
+ t.replaceWith(inp);OL.ed={id,inp,orig:n.text||''};inp.focus();const L=inp.value.length;inp.setSelectionRange(caret==='start'?0:L,L);
+ render();ensureVisible(n);
+ inp.addEventListener('keydown',olKey);inp.addEventListener('blur',()=>setTimeout(()=>{if(OL.ed&&OL.ed.inp===inp&&document.activeElement!==inp){olCommit();olRender(true)}},0));
+ inp.addEventListener('paste',e=>{const t2=e.clipboardData&&e.clipboardData.getData('text/plain');if(!t2||!/\n/.test(t2.trim()))return;e.preventDefault();olPasteLines(t2)});
+}
+function olCommit(){
+ const E=OL.ed;if(!E)return;OL.ed=null;const n=index[E.id];if(!n)return;const v=E.inp.value.replace(/\s+/g,' ').trim();
+ if(v!==(n.text||'')&&!(isR(n)&&!v)){push();n.text=v;render();queueSave()}
+}
+function olAfter(fn){
+ // run a structural change, redraw and keep typing in the outline
+ const id=fn();render();queueSave();olRender(true);if(id)olEdit(id);
+}
+function olKey(e){
+ const E=OL.ed;if(!E)return;const n=index[E.id];if(!n)return;e.stopPropagation();
+ if(e.isComposing||e.keyCode===229)return;const k=e.key,inp=E.inp;
+ const rows=()=>olRows().map(r=>r.n),go=d=>{const R=rows(),i=R.indexOf(n),m=R[i+d];if(m){olCommit();olRender(true);olEdit(m.id)}};
+ if(k==='Enter'){e.preventDefault();olCommit();
+  if(e.shiftKey||isR(n)||isG(n)){olAfter(()=>{push();const m=N('');if(isR(n)){m.side=balSide(n);m.color=freeColor(n)}n.collapsed=false;n.children.push(m);return m.id});return}
+  const atStart=inp.selectionStart===0&&inp.value.length>0;
+  olAfter(()=>{push();const p=n._p,m=N(''),arr=p.children;if(isR(p)){m.side=n.side;m.color=freeColor(p)}arr.splice(arr.indexOf(n)+(atStart?0:1),0,m);return m.id});return}
+ if(k==='Tab'){e.preventDefault();olCommit();if(isR(n)||isG(n))return;const p=n._p;
+  if(e.shiftKey){const gp=p._p;if(!gp||isR(p)||isG(p)){toast('これ以上左には出せません');olEdit(n.id);return}
+   olAfter(()=>{push();p.children.splice(p.children.indexOf(n),1);const arr=gp.children;arr.splice(arr.indexOf(p)+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}else if(isR(p)){delete n.side}return n.id});return}
+  const sibs=olKids(p).filter(x=>!isG(x)),i=sibs.indexOf(n),prev=sibs[i-1];if(!prev){toast('上に同じ階層の枝がないので右に下げられません');olEdit(n.id);return}
+  olAfter(()=>{push();p.children.splice(p.children.indexOf(n),1);if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);return n.id});return}
+ if(k==='ArrowUp'&&e.altKey){e.preventDefault();olCommit();olAfter(()=>{moveSib(n,-1);return n.id});return}
+ if(k==='ArrowDown'&&e.altKey){e.preventDefault();olCommit();olAfter(()=>{moveSib(n,1);return n.id});return}
+ if(k==='ArrowUp'){e.preventDefault();go(-1);return}
+ if(k==='ArrowDown'){e.preventDefault();go(1);return}
+ if(k==='Backspace'&&!inp.value&&!isR(n)&&!isG(n)&&!n.children.length){e.preventDefault();const R=rows(),prev=R[R.indexOf(n)-1];OL.ed=null;
+  push();const p=n._p;p.children.splice(p.children.indexOf(n),1);sel=prev?prev.id:p.id;render();queueSave();olRender(true);if(prev)olEdit(prev.id);return}
+ if(k==='Escape'){e.preventDefault();inp.value=E.orig;olCommit();olRender(true);svg.focus&&svg.focus();return}
+ if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z'){e.preventDefault();OL.ed=null;e.shiftKey?redo():undo();olRender(true)}
+}
+function olPasteLines(t){
+ // several lines pasted into a row become topics under it (indentation kept)
+ const E=OL.ed;if(!E)return;const n=index[E.id];olCommit();const r=parseOutline('x\n'+t.split(/\r?\n/).map(l=>'  '+l).join('\n'));if(!r||!r.children.length)return;
+ olAfter(()=>{push();const tgt=isR(n)||isG(n)||!n._p?n:n._p,arr=tgt.children;let at=tgt===n?arr.length:arr.indexOf(n)+1;
+  r.children.forEach(c=>{const m=JSON.parse(JSON.stringify(c));reid(m,{});delete m.color;delete m.side;if(isR(tgt)){m.side=balSide(tgt);m.color=freeColor(tgt)}arr.splice(at++,0,m)});return r.children.length?null:n.id});
+ toast(`${r.children.length}本の枝を追加しました`);
+}
+$('#olList').addEventListener('click',e=>{const r=e.target.closest('.olr');if(!r)return;const n=index[r.dataset.id];if(!n)return;
+ if(e.target.closest('.olf')){if(OL.ed)olCommit();toggleFold(n,e.ctrlKey||e.metaKey);olRender(true);return}
+ if(e.target.closest('.oli'))return;
+ if(sel===n.id&&!OL.ed){olEdit(n.id);return}
+ if(OL.ed)olCommit();sel=n.id;msel.clear();render();olRender(true);ensureVisible(n)});
+$('#olList').addEventListener('dblclick',e=>{const r=e.target.closest('.olr');if(r&&!e.target.closest('.olf,.oli'))olEdit(r.dataset.id)});
+$('#bOutl').onclick=()=>olToggle();$('#olX').onclick=()=>olToggle(false);
+$('#olCopy').onclick=async()=>{try{await navigator.clipboard.writeText(outline());toast('箇条書きでコピーしました')}catch(e){textModal('アウトライン',outline())}};
+if(OL.on)setTimeout(()=>olToggle(true),0);
+/* ---------- memorise mode: hide topics, tap to reveal ---------- */
+const MEM={on:false,lv:'d2',rev:new Set()};
+try{const o=JSON.parse(localStorage.getItem('mm.mem')||'{}');if(o.lv)MEM.lv=o.lv}catch(e){}
+const memElig=n=>!!n&&!isR(n)&&!isG(n)&&!!(n.text||'').trim()&&(MEM.lv==='leaf'?!n.children.length:MEM.lv==='d2'?n._d>=2:n._d>=1);
+const memHidden=n=>MEM.on&&memElig(n)&&!MEM.rev.has(n.id);
+function memCount(){let a=0,b=0;visible().forEach(n=>{if(memElig(n)){a++;if(MEM.rev.has(n.id))b++}});return[b,a]}
+function memPaint(){if(!MEM.on)return;const[b,a]=memCount();$('#memN').textContent=`めくった ${b} / ${a}`;$('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv))}
+function memToggle(v){
+ MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear()}
+ $('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);render();memPaint();
+ if(MEM.on)toast('隠れた枝をクリック(タップ)するとめくれます');
+}
+function memFlip(n){MEM.rev.has(n.id)?MEM.rev.delete(n.id):MEM.rev.add(n.id);render();memPaint()}
+function memCards(){
+ // one card per hidden topic: the path to it on the front, the topic on the back (tab-separated: imports into Anki etc.)
+ const rows=[];walk(doc,n=>{if(isR(n)||isG(n)||!(n.text||'').trim())return;const okD=MEM.lv==='leaf'?!n.children.length:MEM.lv==='d2'?n._d>=2:n._d>=1;if(!okD)return;
+  const path=[];for(let p=n._p;p;p=p._p)if(!isG(p))path.unshift(p.text||'');
+  const sibs=(n._p?n._p.children:[]).filter(x=>x!==n).map(x=>x.text).filter(Boolean);
+  rows.push([path.join(' › ')+' › ？'+(n.children.length?`(${n.children.map(c=>c.text).filter(Boolean).slice(0,4).join('・')} をまとめる語)`:''),n.text+(sibs.length?` ／ 同じ階層: ${sibs.slice(0,6).join('・')}`:'')])});
+ const clean=t=>String(t).replace(/[\t\r\n]+/g,' ');return rows.map(r=>r.map(clean).join('\t')).join('\n');
+}
+$('#bMem').onclick=()=>memToggle();$('#memX').onclick=()=>memToggle(false);
+$('#memBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.lv){MEM.lv=b.dataset.lv;try{localStorage.setItem('mm.mem',JSON.stringify({lv:MEM.lv}))}catch(err){}MEM.rev.clear();render();memPaint()}
+ else if(b.id==='memAll'){visible().forEach(n=>{if(memElig(n))MEM.rev.add(n.id)});render();memPaint()}
+ else if(b.id==='memNone'){MEM.rev.clear();render();memPaint()}
+ else if(b.id==='memCsv'){const t=memCards();if(!t){toast('カードにする枝がありません');return}deliver(safeName(doc.text)+'_一問一答.tsv',new Blob(['﻿'+t],{type:'text/tab-separated-values'}),()=>textModal('一問一答(タブ区切り)',t))}});
+/* ---------- links between maps ---------- */
+const NAVS=[];
+const liveMaps=()=>maps.filter(m=>!m.del);
+function mapById(id){return liveMaps().find(m=>m.id===id)||null}
+function openMapById(id,opts){
+ const m=mapById(id);if(!m){toast('つないだマップが見つかりません(削除された可能性があります)');return false}
+ if(editing)commit();closePops();if(SR.on)srClose();
+ if(!opts||!opts.back)NAVS.push({id:curId,sel,view:{...view},name:doc.text});
+ try{saveNow();openDoc(JSON.parse(m.data),m.id)}catch(e){toast('マップを開けませんでした');return false}
+ const nb=$('#navBack');if(NAVS.length){nb.hidden=false;nb.querySelector('span').textContent=`「${(NAVS[NAVS.length-1].name||'前のマップ').slice(0,18)}」に戻る`}else nb.hidden=true;
+ return true;
+}
+function navBack(){const b=NAVS.pop();if(!b)return;if(openMapById(b.id,{back:true})){if(b.sel&&index[b.sel])sel=b.sel;render();Object.assign(view,b.view);applyView()}
+ const nb=$('#navBack');nb.hidden=!NAVS.length;if(NAVS.length)nb.querySelector('span').textContent=`「${(NAVS[NAVS.length-1].name||'前のマップ').slice(0,18)}」に戻る`}
+function linkMenu(n,btn){
+ $('#moreBody').innerHTML=`<div class="mh">リンク</div><button class="mi" data-lk="url">🔗 ${n.url?'URLを編集':'URLを貼る'}<small>${n.url?esc(n.url.slice(0,40)):'Webページなど'}</small></button>
+  <button class="mi" data-lk="map">🗺 ${n.ml?'つなぐマップを変える':'ほかのマップにつなぐ'}<small>${n.ml?esc(mapName(mapById(n.ml))):'クリックでそのマップへ移動'}</small></button>
+  ${n.ml?'<button class="mi" data-lk="go">→ つないだマップを開く</button><button class="mi" data-lk="unmap">マップへのつながりを外す</button>':''}`;
+ openPop($('#popMore'),btn,true);
+}
+$('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;const n=index[sel];closePops();if(!n)return;const k=b.dataset.lk;
+ if(k==='url')editUrl(n);else if(k==='map')pickMap(n);else if(k==='go')openMapById(n.ml);else if(k==='unmap'){push();delete n.ml;render();queueSave();toast('つながりを外しました')}});
+function pickMap(n){
+ const list=()=>liveMaps().filter(m=>m.id!==curId).sort((a,b)=>(b.t||0)-(a.t||0));
+ modal(`<h3>🗺 「${esc((n.text||'この枝').slice(0,20))}」からつなぐマップ</h3><input id="pmQ" type="search" placeholder="マップ名で絞り込み" autocomplete="off"><div class="pml" id="pmL"></div>
+  <div class="row"><button class="btn" data-close>やめる</button><button class="btn" id="pmNew">＋ 新しいマップを作ってつなぐ</button></div>`,c=>{
+  const draw=()=>{const q=normQ(c.querySelector('#pmQ').value),L=list().filter(m=>!q||normQ(mapName(m)).includes(q));
+   c.querySelector('#pmL').innerHTML=L.length?L.map(m=>`<button class="pmi${m.id===n.ml?' on':''}" data-id="${m.id}"><b>${esc(mapName(m))}</b><small>${m.count?m.count+' トピック · ':''}${m.t?new Date(m.t).toLocaleDateString():''}</small></button>`).join(''):'<p class="note">ほかのマップがありません。下のボタンで新しく作れます。</p>'};
+  c.querySelector('#pmQ').addEventListener('input',draw);draw();setTimeout(()=>c.querySelector('#pmQ').focus(),40);
+  c.querySelector('#pmL').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;push();n.ml=b.dataset.id;$('#modal').hidden=true;c.innerHTML='';render();queueSave();toast('🗺 マップをつなぎました。枝の地図マークで移動できます')});
+  c.querySelector('#pmNew').onclick=()=>{
+   // a new map whose centre is this topic; it opens right away, with a way back
+   const id=uid(),r=N((n.text||'新しいマップ').slice(0,60),{color:ROOTC});push();n.ml=id;queueSave();saveNow();
+   maps.push({id,data:JSON.stringify(r),name:r.text,title:'',t:Date.now(),created:Date.now(),count:1});if(typeof markDirty==='function')markDirty(id);persistMaps();
+   $('#modal').hidden=true;c.innerHTML='';openMapById(id);toast('新しいマップを作ってつなぎました。左上から元のマップに戻れます')};
+ });
+}
+$('#navBack').onclick=navBack;
+/* ---------- voice input ---------- */
+// Claude's dictation where the page runs inside Claude, the browser's own speech recognition elsewhere
+const VOICE={dict:null,rec:null,on:false,mode:null,end:null};
+// the browser speech recognition is used here
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const voiceOK=()=>!!(VOICE.dict||SRC);
+function voiceUI(){const ok=voiceOK();document.querySelectorAll('.vmic').forEach(b=>b.hidden=!ok);const a=$('[data-a="voice"]');if(a)a.hidden=!ok}
+function voiceStart(h){
+ // h: {partial(text), final(text), stop()} — must be called straight from a click
+ if(VOICE.on)voiceStop();VOICE.on=true;VOICE.h=h;
+ if(VOICE.dict){const d=VOICE.dict;
+  if(!VOICE.bound){VOICE.bound=1;d.onPartial(({text})=>VOICE.h&&VOICE.h.partial&&VOICE.h.partial(text));d.onFinal(({text})=>VOICE.h&&VOICE.h.final&&VOICE.h.final(text));
+   d.onState(({state,reason})=>{if(state==='idle'&&VOICE.on){VOICE.on=false;const hh=VOICE.h;VOICE.h=null;hh&&hh.stop&&hh.stop(reason)}})}
+  d.start().catch(e=>{VOICE.on=false;const hh=VOICE.h;VOICE.h=null;toast(e&&e.code==='not_granted'?'マイクの利用が許可されませんでした':'音声入力を始められませんでした');hh&&hh.stop&&hh.stop('error')});return}
+ const r=new SRC();VOICE.rec=r;r.lang=(navigator.language||'ja-JP').startsWith('ja')?'ja-JP':navigator.language;r.interimResults=true;r.continuous=true;
+ r.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){VOICE.h&&VOICE.h.final&&VOICE.h.final(x[0].transcript)}else part+=x[0].transcript}VOICE.h&&VOICE.h.partial&&VOICE.h.partial(part)};
+ r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('マイクの利用が許可されませんでした');else if(ev.error==='no-speech')toast('声が聞き取れませんでした');else if(ev.error!=='aborted')toast('音声入力でエラーが起きました('+ev.error+')')};
+ r.onend=()=>{if(VOICE.rec!==r)return;VOICE.rec=null;if(VOICE.on){VOICE.on=false;const hh=VOICE.h;VOICE.h=null;hh&&hh.stop&&hh.stop('end')}};
+ try{r.start()}catch(e){VOICE.on=false;toast('音声入力を始められませんでした')}
+}
+function voiceStop(){if(!VOICE.on)return;VOICE.on=false;const hh=VOICE.h;VOICE.h=null;if(VOICE.dict){VOICE.dict.stop().catch(()=>{})}else if(VOICE.rec){try{VOICE.rec.stop()}catch(e){}VOICE.rec=null}hh&&hh.stop&&hh.stop('user')}
+// 1) mic next to the topic text box: speech goes into the text being edited
+{const b=$('#edMic');let base='';
+ b.addEventListener('pointerdown',e=>e.preventDefault());
+ b.addEventListener('click',()=>{if(VOICE.on&&VOICE.mode==='ed'){voiceStop();return}if(!editing)return;base=ed.value;VOICE.mode='ed';b.classList.add('on');
+  voiceStart({partial:t=>{if(editing)ed.value=(base+t).slice(0,200)},final:t=>{base=(base+t).slice(0,200);if(editing)ed.value=base},stop:()=>{b.classList.remove('on');VOICE.mode=null;if(editing){ed.value=base;ed.focus()}}});ed.focus()});
+}
+// 2) talk to grow branches: every phrase becomes a new child of the chosen topic
+function voiceBranches(n){
+ if(!n)return;if(VOICE.on){voiceStop();return}if(editing)commit();const pid=n.id;let k=0;
+ $('#vchip').hidden=false;$('#vchipT').textContent=`「${(n.text||'中心').slice(0,12)}」に話した言葉を枝として足していきます`;$('#vchipP').textContent='';VOICE.mode='br';
+ voiceStart({partial:t=>{$('#vchipP').textContent=t},
+  final:t=>{const p=index[pid];const v=String(t).replace(/[。、．,.\s]+$/,'').trim();$('#vchipP').textContent='';if(!p||!v)return;
+   push();const m=N(v.slice(0,80));if(isR(p)){m.side=balSide(p);m.color=freeColor(p)}p.collapsed=false;p.children.push(m);k++;render();ensureVisible(m);queueSave()},
+  stop:()=>{$('#vchip').hidden=true;VOICE.mode=null;if(k)toast(`音声で${k}本の枝を足しました`)}});
+}
+$('#vchipX').onclick=()=>voiceStop();
+voiceUI();
 /* ---------- slide show: present the map branch by branch ---------- */
 const PO2=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.pres')||'{}')}catch(e){}return Object.assign({step:'branch',look:'build'},o)})();
 let SL=null;
@@ -1475,7 +1831,7 @@ function presEnd(){
  try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  sel=k&&index[k]?k:null;render();Object.assign(view,v);applyView();
 }
-const presNext=()=>{if(SL&&SL.i<SL.list.length-1)presShow(SL.i+1)},presPrev=()=>{if(SL&&SL.i>0)presShow(SL.i-1)};
+const presNext=()=>{if(!SL)return;if(MEM.on){const sl=SL.list[SL.i],hot=PO2.look==='build'?sl.hot:PRES.hot;const m=[...hot].map(id=>index[id]).filter(n=>n&&n._vis&&memHidden(n));if(m.length){m.forEach(n=>MEM.rev.add(n.id));render();return}}if(SL.i<SL.list.length-1)presShow(SL.i+1)},presPrev=()=>{if(SL&&SL.i>0)presShow(SL.i-1)};
 document.addEventListener('keydown',e=>{if(!SL)return;const k=e.key;
  if(['ArrowRight','ArrowDown','PageDown',' ','Enter','n'].includes(k)){e.preventDefault();e.stopImmediatePropagation();presNext()}
  else if(['ArrowLeft','ArrowUp','PageUp','Backspace','p'].includes(k)){e.preventDefault();e.stopImmediatePropagation();presPrev()}
@@ -1772,6 +2128,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();refreshThumb();toast('保存しました');return}
  if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();openFiles('list');return}
+ if(mod&&e.key.toLowerCase()==='f'){e.preventDefault();srOpen();return}
  if(mod&&!e.shiftKey&&e.key.toLowerCase()==='c'&&topSel().length){e.preventDefault();copySel(false);return}
  if(mod&&e.key.toLowerCase()==='x'&&topSel().length){e.preventDefault();copySel(true);return}
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
@@ -1819,13 +2176,13 @@ function foldAll(level,base){
  toast(level?`第${level}階層まで表示しました`:'すべて展開しました');
 }
 function openFoldMenu(btn){
- const n=index[sel],it=[['all0','すべて展開','']];[1,2,3].forEach(l=>it.push(['all'+l,`第${l}階層まで表示`,l===1?'中心のすぐ外側だけ':'']));
+ const n=index[sel],it=[['all0','すべて展開','']],lm=layMode();[1,2,3].forEach(l=>it.push(['all'+l,`第${l}階層まで表示`,l===1?'中心のすぐ外側だけ':'']));
  if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','この枝の中をすべて展開',''],['sub1','この枝の子だけ表示','孫から先をたたむ'])}
  it.push(['pack',(FOLDPACK?'☑':'☐')+' たたんだら枝を詰める',FOLDPACK?'たたむと周りの枝が寄ります':'オフ: たたんでも形はそのまま']);
- $('#moreBody').innerHTML='<div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('');
+ $('#moreBody').innerHTML='<div class="mh">レイアウト</div>'+Object.entries(LAYOUTS).map(([k,v])=>`<button class="mi" data-lay="${k}">${k===lm?'● ':'○ '}${v}</button>`).join('')+'<div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('');
  openPop($('#popMore'),btn,true);
 }
-$('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-fo]');if(!b)return;closePops();const k=b.dataset.fo,l=+k.slice(3);
+$('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const b=e.target.closest('[data-fo]');if(!b)return;closePops();const k=b.dataset.fo,l=+k.slice(3);
  if(k==='pack'){FOLDPACK=!FOLDPACK;try{localStorage.setItem('mm.foldpack',FOLDPACK?'1':'0')}catch(e){}LAYK=null;render();toast(FOLDPACK?'たたむと枝を詰めます':'たたんでも形を保ちます');return}
  if(k.startsWith('all'))foldAll(l);else{const n=index[sel];if(n)foldAll(l,n)}});
 /* ---------- bar & popovers ---------- */
@@ -1835,6 +2192,7 @@ function updateBar(){
  $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
+ q('voice').hidden=!voiceOK();if(VOICE.on&&VOICE.mode==='br')q('voice').classList.add('on');else q('voice').classList.remove('on');
  q('side').hidden=!isR(n._p);q('del').hidden=n===doc;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
  q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);
@@ -1854,7 +2212,7 @@ function openPop(p,btn,above){
  p.style.left=x-host.left+'px';p.style.top=y-host.top+'px';
 }
 $('#sws').innerHTML=PAL.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('');
-$('#ics').innerHTML='<button class="ic" data-k="" aria-label="アイコンなし">なし</button>'+Object.entries(ICONS).map(([k,v])=>`<button class="ic" data-k="${k}" title="${v.n}" aria-label="${v.n}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${v.p.map(([d,m])=>m==='s'?`<path d="${d}"/>`:`<path d="${d}" fill="${m==='f'?'currentColor':'var(--panel)'}" stroke="none"/>`).join('')}</svg></button>`).join('');
+$('#ics').innerHTML='<button class="ic" data-k="" aria-label="アイコンなし">なし</button>'+Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`<button class="ic" data-k="${k}" title="${v.n}" aria-label="${v.n}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${v.p.map(([d,m])=>m==='s'?`<path d="${d}"/>`:`<path d="${d}" fill="${m==='f'?'currentColor':'var(--panel)'}" stroke="none"/>`).join('')}</svg></button>`).join('');
 $('#hsws').innerHTML=GPAL.map(([c,nm])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${nm}" title="${nm}"></button>`).join('');
 function setHl(n,c){if(!n)return;if((n.hl||'')===(c||''))return;push();if(c)n.hl=c;else delete n.hl;render();queueSave()}
 $('#hsws').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;setHl(index[sel],b.dataset.c);closePops()});
@@ -1876,10 +2234,11 @@ bar.addEventListener('click',e=>{
  else if(a==='ungroup')ungroup(n,true);
  else if(a==='shape'){const rc=n.color||ROOTC;$('#shps').innerHTML=SHAPES.map(([k,nm])=>`<button data-k="${k}" class="${(n.shape||'blob')===k?'on':''}" aria-label="${nm}"><svg width="70" height="48" viewBox="-120 -82 240 164"><path d="${rootPath(k,100,66,'pv')}" fill="${mix(rc,'#ffffff',.9)}" stroke="${rc}" stroke-width="6"/></svg>${nm}</button>`).join('');openPop($('#popShape'),b,true)}
  else if(a==='link')startLink(n);
- else if(a==='url')editUrl(n);
+ else if(a==='url')linkMenu(n,b);
  else if(a==='ins')insertBetween();
  else if(a==='more')openMore(n,b);
  else if(a==='photo')openPhoto(n,b);
+ else if(a==='voice')voiceBranches(n);
  else if(a==='icon'){document.querySelectorAll('.ic').forEach(x=>x.classList.toggle('on',(x.dataset.k||'')===(n.icon||'')));openPop($('#popIcon'),b,true)}
 });
 /* ---------- file & export ---------- */
@@ -2021,7 +2380,7 @@ function clean(x,d){
  if(x.group&&typeof x.group.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.group.c)){n.group={c:x.group.c};if(typeof x.group.t==='string'&&x.group.t.trim())n.group.t=x.group.t.slice(0,40);if(typeof x.group.w==='number'&&x.group.w!==1)n.group.w=clamp(x.group.w,.6,1.7)}
  if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;
  if(typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color))n.color=x.color;
- if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
+ if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down'].includes(x.layout))n.layout=x.layout;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
  if(d===0&&x.pos&&isFinite(x.pos.x)&&isFinite(x.pos.y))n.pos={x:+x.pos.x,y:+x.pos.y};
  if(d===0&&Array.isArray(x.roots))n.roots=x.roots.map(r=>{const c=clean(r,1);if(!c)return null;c.kind='r';c.pos={x:+(r.pos&&r.pos.x)||0,y:+(r.pos&&r.pos.y)||0};if(SHAPES.some(z=>z[0]===r.shape))c.shape=r.shape;return c}).filter(Boolean);
