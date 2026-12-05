@@ -713,29 +713,43 @@ const cKids=n=>LCo(n)?[]:olKids(n);
 // words on a line: the concept map writes the relation on the line itself (n.el into a topic, n.jl on the stem before it splits)
 const ELF=d=>d<=1?14:13;
 function elW(t,d){if(!t)return 0;mc.font=`700 ${ELF(d)}px ${FONT}`;return mc.measureText(t).width}
+// one parent can grow several stems: brothers side by side with the same words (n.st) share a stem and its fork;
+// brothers without their own stem share the parent's stem words (p.jl) when there are two or more of them
+function conRuns(n){
+ const runs=[];cKids(n).forEach(k=>{const key=isG(k)?null:(k.st||null),l=runs[runs.length-1];if(l&&l.key===key)l.kids.push(k);else runs.push({key,kids:[k]})});
+ runs.forEach(r=>{r.multi=r.kids.length>1;r.label=r.key||(r.multi?(n.jl||''):'')});return runs;
+}
 function cardLayout(){
  const mode=layMode(),CON=mode==='concept',GX=mode==='down'?26:46,GY=mode==='down'?64:CON?30:14;
  // concept map: a stem (with its words) up to the fork, then a fan of lines long enough for the longest words
- const gapOf=n=>{if(!CON)return GX;const ks=cKids(n),d=(n._d||0)+1,jl=ks.length>1?elW(n.jl,d):0,em=Math.max(0,...ks.map(k=>elW(k.el,d)));
-  n._T=ks.length>1?(jl?jl+34:isR(n)?0:24):0;n._R=ks.length>1?Math.max(64,em+38):Math.max(84,em+48);return n._T+n._R};
+ const RG=CON?GY*.9:0;
+ const gapOf=n=>{if(!CON)return GX;const runs=conRuns(n),d=(n._d||0)+1;let T=0,R=0;
+  runs.forEach(r=>{if(r.multi){const lw=elW(r.label,d);T=Math.max(T,lw?lw+34:isR(n)&&runs.length===1?0:24);R=Math.max(R,64,Math.max(0,...r.kids.map(k=>elW(k.el,d)))+38)}
+   else{const k=r.kids[0],a=elW(r.key,d),b=elW(k.el,d);R=Math.max(R,84,a&&b?a+b+90:Math.max(a,b)+48)}});
+  n._T=T;n._R=R;n._runs=runs;return T+R};
+ const runGap=n=>CON?RG*Math.max(0,conRuns(n).length-1):0;
+ // each stem leaves the parent on the side of its bundle (near a top or bottom corner) and forks on the way to it
+ const conGeo=n=>{if(!CON)return;const P=n._P2,runs=n._runs||conRuns(n),many=runs.length>1,R0=isR(n),half=R0?n._ry*.42:n._bh/2-3;
+  runs.forEach(r=>{const mid=(r.kids[0]._y+r.kids[r.kids.length-1]._y)/2,dy=many?clamp(mid-P.y,-half,half):0;
+   const S=R0?{x:n._ox+n._rx*Math.sqrt(Math.max(0,1-(dy/n._ry)**2))-2,y:P.y+dy}:{x:P.x,y:P.y+dy};
+   r.S=S;r.F=r.multi&&n._T?{x:P.x+n._T,y:S.y+(mid-S.y)*.55}:null;r.kids.forEach(k=>k._run=r)});n._runs=runs};
  // 1) sizes and subtree extents (simple tidy tree: each subtree gets its own band)
  const ext=(n,d)=>{n._d=d;cardSize(n,d);const ks=cKids(n);ks.forEach(k=>{k._p=n;ext(k,d+1)});
   if(mode==='down'){const sw=ks.reduce((a,k)=>a+k._sw,0)+GX*Math.max(0,ks.length-1);n._sw=Math.max(n._bw,sw);n._kw=sw}
-  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1);n._sh=Math.max(n._bh,sh);n._kh=sh}};
+  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1)+runGap(n);n._sh=Math.max(n._bh,sh);n._kh=sh}};
  // 2) positions
  const put=(n,x,y)=>{ // x,y = box centre
   n._x=x;n._y=y;n._s=1;const ks=cKids(n);n._lb={x:x-n._bw/2,y:y-n._bh/2,w:n._bw,h:n._bh};n._hb=n._lb;
   if(mode==='down'){n._P2={x,y:y+n._bh/2};n._ed={x:0,y:1};let cx=x-n._kw/2;const cy=y+n._bh/2+GY;ks.forEach(k=>{put(k,cx+k._sw/2,cy+k._bh/2);cx+=k._sw+GX})}
-  else{n._P2={x:x+n._bw/2,y};n._ed={x:1,y:0};let cy=y-n._kh/2;const cx=x+n._bw/2+gapOf(n);ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY});conFork(n,ks)}
+  else{n._P2={x:x+n._bw/2,y};n._ed={x:1,y:0};let cy=y-n._kh/2;const cx=x+n._bw/2+gapOf(n);ks.forEach((k,i)=>{if(CON&&i&&(k.st||null)!==(ks[i-1].st||null))cy+=RG;put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY});conGeo(n)}
  };
- const conFork=(n,ks)=>{if(!CON)return;n._F=n._T&&ks.length>1?{x:n._P2.x+n._T,y:n._P2.y+((ks[0]._y+ks[ks.length-1]._y)/2-n._P2.y)*.5}:null};
  [doc,...(doc.roots||[])].forEach(r=>{
   r._d=0;r._p=null;r._st=RS;r._tw=tw(r.text,RS);r._ox=r.pos&&+r.pos.x||0;r._oy=r.pos&&+r.pos.y||0;
   const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
   r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
   r._US={};const ks=cKids(r);ks.forEach(k=>{k._p=r;ext(k,1)});
   if(mode==='down'){const sw=ks.reduce((a,k)=>a+k._sw,0)+GX*Math.max(0,ks.length-1);let cx=r._ox-sw/2;const cy=r._oy+r._ry+GY;r._P2={x:r._ox,y:r._oy+r._ry};ks.forEach(k=>{put(k,cx+k._sw/2,cy+k._bh/2);cx+=k._sw+GX})}
-  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1);let cy=r._oy-sh/2;r._P2={x:r._ox+r._rx,y:r._oy};const cx=r._ox+r._rx+(CON?gapOf(r):GX+10);ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY});conFork(r,ks)}
+  else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1)+runGap(r);let cy=r._oy-sh/2;r._P2={x:r._ox+r._rx,y:r._oy};const cx=r._ox+r._rx+(CON?gapOf(r):GX+10);ks.forEach((k,i)=>{if(CON&&i&&(k.st||null)!==(ks[i-1].st||null))cy+=RG;put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY});conGeo(r)}
  });
  // label anchor points for arrows, highlights and masks: a line through the text
  walk(doc,n=>{if(isR(n)||!n._lb)return;const b=n._lb,ty=n._cim?b.y+b.h-(n._st.h)/2:b.y+b.h/2,tx0=b.x+b.w/2-(n._tw||40)/2,tx1=b.x+b.w/2+(n._tw||40)/2;
@@ -757,15 +771,17 @@ function conLabel(lab,P,ang,txt,d,c,dark,id,k,ph){
  lab.push({t:'elh',x,y,w:w+14,h:fs*1.6,a,id,k});return{x,y,w}
 }
 function conConn(p,n,c,dark,withSel,it,lab,ext){
- const d=n._d,A=p._F||p._P2,B={x:n._lb.x,y:n._y},R=B.x-A.x,w=d<=1?2.6:2;
- // the stem from the parent to the fork is drawn once, with the first branch
- if(p._F&&cKids(p)[0]===n){const S=p._P2,F=p._F;it.push({t:'ln',d:`M${S.x.toFixed(1)} ${S.y.toFixed(1)}L${F.x.toFixed(1)} ${F.y.toFixed(1)}`,c,w:w+.4});
+ const r=n._run||{S:p._P2,F:null,kids:[n],multi:false,key:null,label:''},d=n._d,S=r.S||p._P2,A=r.F||S,B={x:n._lb.x,y:n._y},R=B.x-A.x,w=d<=1?2.6:2;
+ // the stem of a bundle is drawn once, with its first branch; its words belong to the bundle (st) or to the parent (jl)
+ if(r.F&&r.kids[0]===n){const F=r.F;it.push({t:'ln',d:`M${S.x.toFixed(1)} ${S.y.toFixed(1)}L${F.x.toFixed(1)} ${F.y.toFixed(1)}`,c,w:w+.4});
   const ang=Math.atan2(F.y-S.y,F.x-S.x)*180/Math.PI,M={x:(S.x+F.x)/2,y:(S.y+F.y)/2};
-  if(p.jl)conLabel(lab,M,ang,p.jl,d,c,dark,p.id,'jl');else if(withSel&&sel===p.id)conLabel(lab,M,ang,'＋ 説明',d,c,dark,p.id,'jl',1)}
+  if(r.label)conLabel(lab,M,ang,r.label,d,c,dark,r.key?n.id:p.id,r.key?'st':'jl');else if(withSel&&sel===p.id)conLabel(lab,M,ang,'＋ 説明',d,c,dark,p.id,'jl',1)}
  const c1={x:A.x+R*.36,y:A.y+(B.y-A.y)*.3},c2={x:B.x-R*.38,y:B.y};
  it.push({t:'ln',d:`M${A.x.toFixed(1)} ${A.y.toFixed(1)}C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`,c,w});
- const t=.5,q=bez(A,c1,c2,B,t),q2=bez(A,c1,c2,B,t+.02),ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI;
- if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&sel===n.id)conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
+ // a bundle of one: its stem words sit on its single line (first part), the topic's own words after them
+ const own=!r.multi&&r.key,t0=own&&n.el?.3:.5,q=bez(A,c1,c2,B,t0),q2=bez(A,c1,c2,B,t0+.02),ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI,txt=own?r.key:n.el;
+ if(txt)conLabel(lab,q,ang,txt,d,c,dark,n.id,own?'st':'el');else if(withSel&&sel===n.id)conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
+ if(own&&n.el){const q3=bez(A,c1,c2,B,.76),q4=bez(A,c1,c2,B,.78);conLabel(lab,q3,Math.atan2(q4.y-q3.y,q4.x-q3.x)*180/Math.PI,n.el,d,c,dark,n.id,'el')}
 }
 function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  const s=n._st,b=n._lb,bgx=bgc||(dark?'#17181a':'#ffffff'),p=n._p,CON=conMode()&&!isG(n);
@@ -1273,7 +1289,7 @@ function addChild(p){
 }
 function addSib(n){
  if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');
- if(isR(p)){m.side=n.side;m.color=freeColor(p)}
+ if(isR(p)){m.side=n.side;m.color=freeColor(p)}if(n.st)m.st=n.st;
  p.children.splice(p.children.indexOf(n)+1,0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
 function makeGroup(ids){
@@ -1297,7 +1313,7 @@ function del(n){
 }
 function moveSib(n,dir){
  if(!n||isR(n)||isG(n))return;const p=n._p,arr=p.children;let i=arr.indexOf(n),j=i+dir;
- while(j>=0&&j<arr.length&&isR(p)&&arr[j].side!==n.side)j+=dir;
+ while(j>=0&&j<arr.length&&isR(p)&&!cardMode()&&arr[j].side!==n.side)j+=dir;
  if(j<0||j>=arr.length)return;push();[arr[i],arr[j]]=[arr[j],arr[i]];render();queueSave();
 }
 const descCount=n=>{let k=-1;walk(n,m=>{if(!isG(m))k++});return isG(n)?k+1:k};
@@ -1309,7 +1325,7 @@ function nav(k){
  if(k==='ArrowLeft'||k==='ArrowRight'){const s=k==='ArrowRight'?1:-1;
   if(isR(n))t=near(n.children.filter(c=>c.side===s),n._oy);
   else if(n._s===s){if(n.collapsed&&n.children.length){setFold(n,false,true);n=index[n.id];t=near(n.children,n._y)}else t=near(n.children,n._y)}else t=n._p}
- else{if(isR(n)||!n._p.children.includes(n))return;const sib=isR(n._p)?n._p.children.filter(c=>c.side===n.side):n._p.children;t=sib[sib.indexOf(n)+(k==='ArrowDown'?1:-1)]}
+ else{if(isR(n)||!n._p.children.includes(n))return;const sib=isR(n._p)&&!cardMode()?n._p.children.filter(c=>c.side===n.side):cardMode()?olKids(n._p).filter(c=>!isG(c)):n._p.children;t=sib[sib.indexOf(n)+(k==='ArrowDown'?1:-1)]}
  if(t){sel=t.id;render();ensureVisible(t)}
 }
 function ensureVisible(n){
@@ -1601,30 +1617,47 @@ function insertBetween(){
 function outdentNode(n){
  if(!n||isR(n)||isG(n))return;const p=n._p,gp=p&&p._p;if(!gp||isG(p)){toast(isR(p)?'中心のすぐ外側なので、これ以上は上げられません':'これ以上は上げられません');return}
  if(editing)commit();push();p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));
- const arr=gp.children,at=arr.indexOf(p);arr.splice(at<0?arr.length:at+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}
+ delete n.st;const arr=gp.children,at=arr.indexOf(p);arr.splice(at<0?arr.length:at+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}
  sel=n.id;render();ensureVisible(n);queueSave();
 }
 function indentNode(n){
- if(!n||isR(n)||isG(n))return;const p=n._p,sib=isR(p)?p.children.filter(c=>c.side===n.side):p.children,prev=sib[sib.indexOf(n)-1];
+ if(!n||isR(n)||isG(n))return;const p=n._p,sib=isR(p)&&!cardMode()?p.children.filter(c=>c.side===n.side):p.children,prev=sib[sib.indexOf(n)-1];
  if(!prev){toast('上に同じ階層の枝がないので、下げられません');return}
  if(editing)commit();push();p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));
- if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();
+ delete n.st;if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();
 }
 function addSibBefore(n){
- if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');if(isR(p)){m.side=n.side;m.color=freeColor(p)}
+ if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');if(isR(p)){m.side=n.side;m.color=freeColor(p)}if(n.st)m.st=n.st;
  p.children.splice(p.children.indexOf(n),0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
 function delMany(){const ns=topSel();if(!ns.length)return;push();const p=ns[0]._p;ns.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1)});msel.clear();setMulti(false);sel=p.id;render();queueSave();toast(`${ns.length}本の枝を削除しました`)}
 function editEdge(n,k){
- if(!n)return;const t=k==='jl'?'分かれる前の線に書く説明':'この枝へ入る線に書く説明';
+ if(!n)return;
+ if(k==='st'){const run=n._run&&n._run.key===n.st?n._run.kids.slice():[n];
+  askText('この幹に書く説明(空にすると幹から外れます)',n.st||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.st||''))return;push();run.forEach(x=>{if(v)x.st=v;else delete x.st});sel=n.id;render();queueSave()},'例:4つの部分、場所');return}
+ const t=k==='jl'?'分かれる前の線に書く説明':'この枝へ入る線に書く説明';
  askText(t,n[k]||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n[k]||''))return;push();if(v)n[k]=v;else delete n[k];sel=n.id;render();queueSave()},k==='jl'?'例:部分、種類、原因':'例:頭部にある臓器、上のやつ');
 }
+// several brothers become one bundle with its own stem; or a new stem starts from a topic
+function bundleSel(){
+ const ns=topSel(),p=ns[0]&&ns[0]._p;
+ if(ns.length<2||!p||ns.some(x=>x._p!==p||isG(x)||!p.children.includes(x))){toast('同じ親から出ている枝を、Shift+クリックで2つ以上選んでください');return}
+ askText('まとめる幹に書く説明','',v=>{v=(v||'').trim().slice(0,40);if(!v){toast('幹の説明を入れてください');return}
+  push();const ord=p.children.filter(c=>ns.includes(c)),first=p.children.indexOf(ord[0]),rest=p.children.filter(c=>!ns.includes(c)),before=p.children.slice(0,first).filter(c=>!ns.includes(c)).length;
+  rest.splice(before,0,...ord);p.children=rest;ord.forEach(c=>c.st=v);msel.clear();setMulti(false);sel=ord[0].id;render();queueSave();toast(`「${v}」の幹にまとめました`)},'例:4つの部分、場所');
+}
+function addStem(p){
+ if(!p||isG(p))return;askText('新しい幹に書く説明','',v=>{v=(v||'').trim().slice(0,40);if(!v)return;
+  if(editing)commit();push();const m=N('');m.st=v;if(isR(p)){m.side=1;m.color=freeColor(p)}p.collapsed=false;p.children.push(m);sel=m.id;render();ensureVisible(m);startEdit(m,true)},'例:場所、働き、原因');
+}
+const M8=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl';
 function openMore(n,btn){
  const R0=isR(n),G=isG(n),hasClip=!!(CLIP&&CLIP.nodes&&CLIP.nodes.length),it=[];
  if(!R0&&!G)it.push(['before','＋ 前に枝を追加','Shift+Enter'],['move','↪ 別の枝へ移植…',''],['copy','コピー','Ctrl+C'],['cut','切り取り','Ctrl+X']);
  if(!G)it.push(['paste',hasClip?`貼り付け(${CLIP.nodes.length}本)`:'貼り付け','Ctrl+V']);
  if(!R0&&!G)it.push(['dup','複製','Ctrl+D'],['center','◎ この枝を中心にする',''],['detach','◎ 独立した中心にする','']);
- if(conMode()&&!G){if(!R0)it.push(['el','✎ 線に説明を書く','L']);if(n.children.length>1)it.push(['jl','✎ 分かれる前の線に説明','Shift+L'])}
+ if(conMode()&&!G){if(!R0)it.push(['el','✎ 線に説明を書く','L']);if(n.children.filter(c=>!c.st).length>1)it.push(['jl','✎ 分かれる前の線に説明','Shift+L']);
+  it.push(['addstem','⑂ 新しい幹を伸ばす…','別の説明の幹']);if(msel.size>1)it.push(['bundle','⑂ 選んだ枝を1本の幹にまとめる…',M8()+'+B']);if(n.st&&!R0)it.push(['stem','✎ 幹の説明を直す',''],['unst','幹から外す',''])}
  if(R0&&!G)it.push(['r2b','↪ この中心を枝にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  it.push(['root','＋ 中心トピックを追加','']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
@@ -1634,7 +1667,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
- if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='jl')editEdge(n,'jl');else if(k==='root')addRoot()});
+ if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='jl')editEdge(n,'jl');else if(k==='addstem')addStem(n);else if(k==='bundle')bundleSel();else if(k==='stem')editEdge(n,'st');else if(k==='unst'){push();delete n.st;render();queueSave()}else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
 $('#bAI').onclick=openAI;
@@ -1959,7 +1992,7 @@ function olPath(){
 }
 function olKids(n){
  // display order: for a centre the right side first, then the left; a group frame follows its last member
- let ks=isR(n)?[...n.children.filter(c=>c.side!==-1),...n.children.filter(c=>c.side===-1)]:[...n.children];
+ let ks=isR(n)&&!conMode()?[...n.children.filter(c=>c.side!==-1),...n.children.filter(c=>c.side===-1)]:[...n.children];
  (n.groups||[]).forEach(g=>{const ms=g.members.map(id=>index[id]).filter(Boolean);const at=Math.max(-1,...ms.map(m=>ks.indexOf(m)));ks.splice(at+1,0,g)});
  return ks;
 }
@@ -1969,7 +2002,7 @@ function olRender(force){
  if(OL.ed&&!force){olMark();return}
  const rows=olRows();
  box.innerHTML=rows.map(({n,d})=>{const kids=n.children.length>0,ph=n.img?'📷 ':'',c=isR(n)?(n.color||ROOTC):col(n);
-  return `<div class="olr${isR(n)?' root':''}${isG(n)?' grp':''}${d===1?' d1':''}${n.collapsed&&kids?' fold':''}" data-id="${n.id}" style="--d:${isR(n)?0:d};--c:${c}"><button class="olf" tabindex="-1" ${kids&&!isR(n)?'':'disabled'} aria-label="${n.collapsed?'展開':'折りたたむ'}">${kids&&!isR(n)?(n.collapsed?'▸':'▾'):''}</button><span class="old"></span><span class="olt">${n.el?`<small class="olel">${esc(n.el)} →</small> `:''}${isG(n)?'<i>枠</i> ':''}${ph}${esc(n.text||'')||'<em>(無題)</em>'}</span>${n.collapsed&&kids?`<span class="olc">${descCount(n)}</span>`:''}<button class="ola" tabindex="-1" title="子を追加" aria-label="子を追加">＋</button></div>`}).join('');
+  return `<div class="olr${isR(n)?' root':''}${isG(n)?' grp':''}${d===1?' d1':''}${n.collapsed&&kids?' fold':''}" data-id="${n.id}" style="--d:${isR(n)?0:d};--c:${c}"><button class="olf" tabindex="-1" ${kids&&!isR(n)?'':'disabled'} aria-label="${n.collapsed?'展開':'折りたたむ'}">${kids&&!isR(n)?(n.collapsed?'▸':'▾'):''}</button><span class="old"></span><span class="olt">${n.st?`<small class="olel">⑂${esc(n.st)}</small> `:''}${n.el?`<small class="olel">${esc(n.el)} →</small> `:''}${isG(n)?'<i>枠</i> ':''}${ph}${esc(n.text||'')||'<em>(無題)</em>'}</span>${n.collapsed&&kids?`<span class="olc">${descCount(n)}</span>`:''}<button class="ola" tabindex="-1" title="子を追加" aria-label="子を追加">＋</button></div>`}).join('');
  let cnt=0;walk(doc,x=>{if(!isR(x)&&!isG(x))cnt++});$('#olCnt').textContent=cnt+' 本';
  olMark();
 }
@@ -2376,7 +2409,7 @@ function openKeys(){
  const G=[['文字の編集',[['そのまま文字を打つ','選んだ枝を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して子トピックを追加'],['Esc(編集中)','編集をやめて元に戻す']]],
   ['枝を足す・消す',[['Tab','子トピックを追加'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の枝の子に)/ 1段上げる']]],
-  ['コンセプトマップ',[['L','この枝へ入る線に説明を書く'],['Shift+L','分かれる前の線に説明を書く'],['線の説明をダブルクリック','説明を直す']]],
+  ['コンセプトマップ',[['L','この枝へ入る線に説明を書く'],['Shift+L','分かれる前の線に説明を書く'],[M+'+B','選んだ枝を1本の幹にまとめる'],['線の説明をダブルクリック','説明を直す']]],
   ['選択・移動',[['矢印キー','となりの枝へ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべての枝を選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで先の枝まで)'],['H','蛍光ペン']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
@@ -2823,6 +2856,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
  if(mod&&e.key.toLowerCase()==='v'){clearTimeout(pasteT);pasteT=setTimeout(()=>pasteClip(),80);return}
  if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();makeGroup(msel.size?msel:[sel]);return}
+ if(mod&&e.key.toLowerCase()==='b'&&conMode()){e.preventDefault();bundleSel();return}
  if(mod&&e.key==='Enter'){e.preventDefault();if(n&&!isR(n)&&!isG(n)){if(!msel.size)msel.add(n.id);insertBetween()}return}
  if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();msel.clear();visible().forEach(x=>{if(!isR(x)&&!isG(x))msel.add(x.id)});if(msel.size){setMulti(true);render();toast(`${msel.size}本の枝を選びました`)}return}
  if(mod&&(e.key==='/'||e.key==='?'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n,e.shiftKey);return}
@@ -2991,7 +3025,7 @@ function mapJSON(m){const r=JSON.parse(m.data);return JSON.stringify({app:'mindm
 function renameCurrent(){const m=curMap();if(!m)return;askText('マップの名前',mapName(m),v=>{m.title=v||'';if(!v)delete m.title;touch(m);persistMaps();render()},'例:保育園選び')}
 const TPL=(()=>{
  // builder: [text, icon?, children?, extra?]  — extra: {hl:1, id:'key'}
- const K=(x,ids)=>{if(typeof x==='string')x=[x];const[t,ic,kids,ex]=x;const n=N(t,ic?{icon:ic}:{});if(ex&&ex.hl)n.hl=GPAL[0][0];if(ex&&ex.id)ids[ex.id]=n.id;if(ex&&ex.el)n.el=ex.el;if(ex&&ex.jl)n.jl=ex.jl;(kids||[]).forEach(k=>n.children.push(K(k,ids)));return n};
+ const K=(x,ids)=>{if(typeof x==='string')x=[x];const[t,ic,kids,ex]=x;const n=N(t,ic?{icon:ic}:{});if(ex&&ex.hl)n.hl=GPAL[0][0];if(ex&&ex.id)ids[ex.id]=n.id;if(ex&&ex.el)n.el=ex.el;if(ex&&ex.jl)n.jl=ex.jl;if(ex&&ex.st)n.st=ex.st;(kids||[]).forEach(k=>n.children.push(K(k,ids)));return n};
  const T=(center,o,arr)=>{const ids={};const r=N(center,{color:ROOTC});if(o.icon)r.icon=o.icon;r.children=arr.map(x=>K(x,ids));if(o.layout&&o.layout!=='lr')r.children.forEach(c=>c.side=1);balance(r);
   if(o.layout)r.layout=o.layout;if(o.theme)r.theme=o.theme;if(o.stroke)r.stroke=o.stroke;if(o.shape)r.shape=o.shape;
   if(o.groups)r.groups=o.groups.map(([t,keys,c])=>({id:uid(),kind:'g',text:t,members:keys.map(k=>ids[k]).filter(Boolean),children:[],color:c}));
@@ -3002,7 +3036,7 @@ const TPL=(()=>{
    ['定義','book',['ひとことで言うと…']],['特徴','star',['ポイント①','ポイント②']],['具体例','bulb',['例1','例2']],
    ['似ているものと比較','question',['似ているもの','違いは？']],['覚え方','pencil',['語呂合わせ','図にする']],['テストに出る','flag',[['よく出る問題',0,0,{hl:1}],'ひっかけ注意']]])},
  {n:'コンセプトマップ',d:'線の上に「つながり方」を書く',f:()=>T('メイン',{layout:'concept',theme:'grid',shape:'burst'},[
-   ['脳',0,[['間脳',0,0,{el:'上のやつ'}],'中脳','橋',['延髄',0,0,{el:'下のやつ'}]],{el:'頭部にある臓器',jl:'部分'}],
+   ['脳',0,[['間脳',0,0,{el:'上のやつ',st:'4つの部分'}],['中脳',0,0,{st:'4つの部分'}],['橋',0,0,{st:'4つの部分'}],['延髄',0,0,{el:'下のやつ',st:'4つの部分'}],['頭蓋骨の中',0,0,{st:'場所'}]],{el:'頭部にある臓器'}],
    ['脊髄',0,[['頸髄',0,0,{el:'上から'}],'胸髄','腰髄'],{el:'脳から続く',jl:'区分'}]])},
  {n:'ブレインストーミング',d:'思いつくままに広げる',f:()=>T('テーマ',{stroke:'marker',shape:'cloud',icon:'bulb'},[
    ['目的','target',['なぜ考える？','どうなれば成功？']],['アイデア','bulb',['案1','案2','案3',['ちょっと無茶な案',0,0,{hl:1}]]],['気になる点','warn',['お金','時間']],['次の一歩','flag',['今日やること','だれに相談？']]])},
@@ -3127,7 +3161,7 @@ function clean(x,d){
  const id=typeof x.id==='string'&&/^[\w-]{1,24}$/.test(x.id)&&!SEEN.has(x.id)?x.id:uid();SEEN.add(id);
  const n={id,text:String(x.text??'').slice(0,120)||'トピック',children:[]};
  if(x.group&&typeof x.group.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.group.c)){n.group={c:x.group.c};if(typeof x.group.t==='string'&&x.group.t.trim())n.group.t=x.group.t.slice(0,40);if(typeof x.group.w==='number'&&x.group.w!==1)n.group.w=clamp(x.group.w,.6,1.7)}
- if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;if(typeof x.el==='string'&&x.el.trim())n.el=x.el.trim().slice(0,40);if(typeof x.jl==='string'&&x.jl.trim())n.jl=x.jl.trim().slice(0,40);if(x.ms&&typeof x.ms==='object'&&+x.ms.c>0)n.ms={b:+x.ms.b||0,c:+x.ms.c||0,w:+x.ms.w||0,d:+x.ms.d||0,t:+x.ms.t||0,g:['o','m','x'].includes(x.ms.g)?x.ms.g:'m'};
+ if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;if(typeof x.el==='string'&&x.el.trim())n.el=x.el.trim().slice(0,40);if(typeof x.jl==='string'&&x.jl.trim())n.jl=x.jl.trim().slice(0,40);if(typeof x.st==='string'&&x.st.trim())n.st=x.st.trim().slice(0,40);if(x.ms&&typeof x.ms==='object'&&+x.ms.c>0)n.ms={b:+x.ms.b||0,c:+x.ms.c||0,w:+x.ms.w||0,d:+x.ms.d||0,t:+x.ms.t||0,g:['o','m','x'].includes(x.ms.g)?x.ms.g:'m'};
  if(typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color))n.color=x.color;
  if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down'].includes(x.layout))n.layout=x.layout;if(d===0&&typeof x.theme==='string'&&/^(note|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
@@ -3147,8 +3181,8 @@ function parseOutline(txt){
   items.push({ind:(hl?hl*1000+1:0)+m[1].length,text:t})}
  if(!items.length)return null;
  const mk=(t,o)=>{let c=null;const un=x=>{const q=x.match(/^==(.+)==$/);if(q){c=GPAL[0][0];return q[1]}return x};t=un(t);const md=t.match(/^\[(.+?)\]\((\S+?)\)$/),u=md&&normUrl(md[2]);if(md)t=un(md[1]);
-  let el=null,jl=null;const em=!md&&t.match(/^\[([^\]]{1,40})\]\s+(.+)$/);if(em){el=em[1].trim();t=em[2]}const jm=t.match(/^(.*?)\s*\{([^}]{1,40})\}\s*$/);if(jm&&jm[1]){t=jm[1];jl=jm[2].trim()}
-  t=t.replace(/^📷\s*/,'').slice(0,120);const n=N(t||'トピック',o||{});if(u)n.url=u;if(c)n.hl=c;if(el)n.el=el;if(jl)n.jl=jl;return n};
+  let el=null,jl=null,st=null;const sm=!md&&t.match(/^\{([^}]{1,40})\}\s+(.+)$/);if(sm){st=sm[1].trim();t=sm[2]}const em=!md&&t.match(/^\[([^\]]{1,40})\]\s+(.+)$/);if(em){el=em[1].trim();t=em[2]}const jm=t.match(/^(.*?)\s*\{([^}]{1,40})\}\s*$/);if(jm&&jm[1]){t=jm[1];jl=jm[2].trim()}
+  t=t.replace(/^📷\s*/,'').slice(0,120);const n=N(t||'トピック',o||{});if(u)n.url=u;if(c)n.hl=c;if(el)n.el=el;if(jl)n.jl=jl;if(st)n.st=st;return n};
  const root=mk(items[0].text,{color:ROOTC}),stack=[{ind:-1,n:root}];
  items.slice(1).forEach(it=>{while(stack.length>1&&stack[stack.length-1].ind>=it.ind)stack.pop();const n=mk(it.text);stack[stack.length-1].n.children.push(n);stack.push({ind:it.ind,n})});
  return balance(root);
