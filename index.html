@@ -146,6 +146,7 @@ header .brand{min-width:0}
 .coach[hidden]{display:none}.coach b{font-size:13px}.coach span{color:var(--mute);flex:1;min-width:200px}
 kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font:700 12px/1.5 ui-monospace,monospace;background:var(--bg)}
 .keys{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;font-size:14px}.keys kbd{justify-self:start}
+.tfig{width:100%;max-width:560px;display:block;margin:0 auto 10px;color:var(--ink)}.terms{grid-template-columns:max-content 1fr;max-height:46vh;overflow:auto}.terms b{font-size:13.5px;white-space:nowrap}
 .kgrid{columns:2 300px;column-gap:28px;max-height:min(68vh,640px);overflow:auto;padding-right:4px}.kgrid section{break-inside:avoid;padding-bottom:6px}.kgrid h4{margin:10px 0 8px;font-size:12.5px;color:var(--mute)}.kgrid .keys{font-size:13.5px;gap:6px 12px}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;min-height:104px;border-radius:14px;border:1.5px solid var(--line);background:var(--tb);cursor:pointer;text-align:left;overflow:hidden;font-family:var(--tf)}
@@ -441,7 +442,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <span class="hsp"></span>
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bPres" title="スライド形式で順番に見せる(矢印キーで進む・Escで終了)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10.5 8.2v5.6l4.6-2.8z" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span class="lbl">スライド</span></button>
-  <div hidden aria-hidden="true">  <button class="btn" id="bOutl" aria-pressed="false" title="アウトライン(箇条書き)で表示・編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1M9 6h11M7 12h1M12 12h8M7 18h1M12 18h8"/></svg><span class="lbl">アウトライン</span></button>  <button class="btn" id="bMem" aria-pressed="false" title="暗記モード: 枝の文字を隠してめくって覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6" stroke-width="3.2" opacity=".55"/></svg><span class="lbl">暗記</span></button>  <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button></div>
+  <div hidden aria-hidden="true">  <button class="btn" id="bOutl" aria-pressed="false" title="アウトライン(箇条書き)で表示・編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1M9 6h11M7 12h1M12 12h8M7 18h1M12 18h8"/></svg><span class="lbl">アウトライン</span></button>  <button class="btn" id="bMem" aria-pressed="false" title="暗記モード: トピックの文字を隠してめくって覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6" stroke-width="3.2" opacity=".55"/></svg><span class="lbl">暗記</span></button>  <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button></div>
   <button class="btn" id="bUndo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
@@ -455,7 +456,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <button class="navb" id="navBack" hidden><span></span></button>
   <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
-  <div class="memb" id="memBar" hidden><b>暗記モード</b><div class="seg"><button class="opt" data-lv="leaf">末端だけ隠す</button><button class="opt" data-lv="d2">2段目から隠す</button><button class="opt" data-lv="all">中心以外ぜんぶ</button><button class="opt" data-lv="pick">自分で選ぶ</button><button class="opt" data-lv="weak">苦手だけ</button><button class="opt" data-lv="due">今日の復習<span class="memdue" id="memDue"></span></button></div><span class="mpk" id="memPick" hidden><button class="btn sm pri" id="memPk">✎ 隠す所を選ぶ</button><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックした枝の先(子・孫…)もまとめて選びます。Ctrl/⌘/Shift+クリックでも同じ">下の枝もまとめて</button><button class="btn sm" id="memClr">選択をクリア</button></span><span class="srn" id="memN"></span><button class="btn sm pri" id="memGo" title="隠した枝を1つずつ出題します">▶ テスト</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><button class="ib2" id="memCfg" aria-label="暗記モードの設定と記録" title="設定・記録・書き出し">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
+  <div class="memb" id="memBar" hidden><b>暗記モード</b><div class="seg"><button class="opt" data-lv="leaf">末端だけ隠す</button><button class="opt" data-lv="d2">2段目から隠す</button><button class="opt" data-lv="all">中心以外ぜんぶ</button><button class="opt" data-lv="pick">自分で選ぶ</button><button class="opt" data-lv="weak">苦手だけ</button><button class="opt" data-lv="due">今日の復習<span class="memdue" id="memDue"></span></button></div><span class="mpk" id="memPick" hidden><button class="btn sm pri" id="memPk">✎ 隠す所を選ぶ</button><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックしたトピックの子孫(子・孫…)もまとめて選びます。Ctrl/⌘/Shift+クリックでも同じ">子孫もまとめて</button><button class="btn sm" id="memClr">選択をクリア</button></span><span class="srn" id="memN"></span><button class="btn sm pri" id="memGo" title="隠したトピックを1つずつ出題します">▶ テスト</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><button class="ib2" id="memCfg" aria-label="暗記モードの設定と記録" title="設定・記録・書き出し">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
   <div class="mqc" id="memQ" hidden></div>
   <div class="mgr" id="memGr" hidden><span>覚え具合は？</span><button data-g="o" title="覚えた">○</button><button data-g="m" title="あいまい">△</button><button data-g="x" title="まだ">×</button></div>
   <div class="zoom">
@@ -469,17 +470,17 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div id="bar" hidden>
     <button class="btn" data-m="子を追加" data-a="child" title="子トピックを追加 (Tab)">＋ 子トピック</button>
     <button class="btn" data-m="同じ階層" data-a="sib" title="同じ階層に追加 (Enter)">＋ 同じ階層</button>
-    <button class="btn ov" data-a="ins" title="この枝と親の間に枝を挿入">＋ 間に追加</button>
+    <button class="btn ov" data-a="ins" title="このトピックと親の間にトピックを挿入">＋ 間に追加</button>
     <button class="btn ov" data-m="編集" data-a="edit" title="文字を編集 (F2)">編集</button>
     <button class="btn" data-m="色" data-a="color"><span class="dotc" id="curDot"></span>色</button>
     <button class="btn" data-a="shape">形</button>
     <button class="btn" data-a="icon">アイコン</button>
     <button class="btn" data-a="hl" title="文字に蛍光ペンを引く (H)"><span class="dotc" id="hlDot"></span>蛍光ペン</button>
-    <button class="btn ov" data-a="group" title="複数の枝を選んで枠で囲む (Shift+クリックでも選択)">グループ化</button>
-    <button class="btn ov" data-a="ungroup" title="枠を外す(枠から出た枝は残す)">枠を外す</button>
-    <button class="btn ov" data-a="link" title="別の枝へ矢印を引く">→ 関連線</button>
+    <button class="btn ov" data-a="group" title="複数のトピックを選んで枠で囲む (Shift+クリックでも選択)">グループ化</button>
+    <button class="btn ov" data-a="ungroup" title="枠を外す(中のトピックは残す)">枠を外す</button>
+    <button class="btn ov" data-a="link" title="別のトピックへ関連線を引く">→ 関連線</button>
     <button class="btn ov" data-a="voice" hidden title="話した言葉を子トピックとして次々に追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>音声で追加</button>
-    <button class="btn" data-a="photo" title="写真を付ける・写真の枝を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M20.5 15.5l-5-4.5-8 7.5"/></svg>写真</button>
+    <button class="btn" data-a="photo" title="写真を付ける・写真のトピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M20.5 15.5l-5-4.5-8 7.5"/></svg>写真</button>
     <button class="btn" data-a="url" title="URLを貼る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/></svg><span id="urlLbl">リンク</span></button>
     <button class="btn ov" data-a="side" title="左右を入れ替え">左右入替</button>
     <button class="btn" data-a="fold">折りたたむ</button>
@@ -502,14 +503,14 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" data-l="bend">カーブを反転</button>
     <button class="btn danger" data-l="del">削除</button>
   </div>
-  <div class="banner" id="moveHint" hidden><span id="moveTxt">移植先の枝をクリック</span><button class="btn" id="moveCancel">やめる</button></div>
+  <div class="banner" id="moveHint" hidden><span id="moveTxt">移植先のトピックをクリック</span><button class="btn" id="moveCancel">やめる</button></div>
   <div class="pop menu" id="popMore" hidden><div id="moreBody"></div></div>
   <div class="pop menu" id="popView" hidden><div id="viewBody"></div></div>
   <div class="pop menu" id="popMemo" hidden><div id="memoBody"></div></div>
   <div class="banner" id="linkHint" hidden>つなげる先のトピックをクリック<button class="btn" id="linkCancel">やめる</button></div>
   <div class="pop" id="popPhoto" hidden><h4>写真</h4><div id="phBody"></div></div>
   <input type="file" id="imgIn" accept="image/*" hidden>
-  <div class="dropcue" id="dropCue" hidden>写真はトピックの上に落とすと写真の枝に。JSON・Markdownは新しいマップとして開きます</div>
+  <div class="dropcue" id="dropCue" hidden>写真はトピックの上に落とすと写真のトピックに。JSON・Markdownは新しいマップとして開きます</div>
   <div class="pop" id="popShape" hidden><h4>中心の形</h4><div class="shp" id="shps"></div></div>
   <div class="pop" id="popHl" hidden><h4>蛍光ペン</h4><p class="note" style="margin:0 0 10px">このトピックの文字に沿ってマーカーを引きます</p><div class="sws" id="hsws"></div><div class="prow"><button class="btn" id="hOff">消す</button></div></div>
 
@@ -870,13 +871,13 @@ function themeBackground(){
  else{stage.style.backgroundImage='';const g=24*k;stage.style.backgroundSize=`${g}px ${g}px`;stage.style.backgroundPosition=`${view.x}px ${view.y}px`}
 }
 function setTheme(k){if(!THEMES[k]||(doc.theme||'std')===k)return;push();if(k==='std')delete doc.theme;else doc.theme=k;thcCache.clear();applyTheme();render();applyView();queueSave();toast('テーマ: '+THEMES[k].n)}
-function setStroke(k){if(!STROKES[k]||strokeKind()===k)return;push();if(k===(TH().stroke||'pen'))delete doc.stroke;else doc.stroke=k;render();queueSave();toast('枝の描き方: '+STROKES[k])}
+function setStroke(k){if(!STROKES[k]||strokeKind()===k)return;push();if(k===(TH().stroke||'pen'))delete doc.stroke;else doc.stroke=k;render();queueSave();toast('線の描き方: '+STROKES[k])}
 function openLook(){
  closePops();if(editing)commit();
  const cur=doc.theme||'std',sk=strokeKind(),swatch=t=>(t.pal||PAL).slice(0,6).map(c=>`<i style="background:${c}"></i>`).join('');
- modal(`<h3>🎨 テーマと枝の描き方</h3><p class="note" style="margin-top:-4px">このマップの見た目を着せ替えます。色の設定は残るので、いつでも元に戻せます。</p>
+ modal(`<h3>🎨 テーマと線の描き方</h3><p class="note" style="margin-top:-4px">このマップの見た目を着せ替えます。色の設定は残るので、いつでも元に戻せます。</p>
  <div class="thg" id="thG">${Object.entries(THEMES).map(([k,t])=>`<button class="thc${k===cur?' on':''}" data-th="${k}" style="--tb:${t.bg||'var(--bg)'};--tf:${t.font?`'${t.font}',`:''}var(--ff0)"><span class="thp thp-${t.pat||'dots'}"></span><span class="ths">${swatch(t)}</span><b style="color:${t.dark?'#f4f1e6':t.bg?'#2b2a25':'var(--ink)'}">${t.n}</b><small style="color:${t.dark?'#cfd2c8':t.bg?'#6f6c62':'var(--mute)'}">${t.sub}</small></button>`).join('')}</div>
- <h4 style="margin:6px 0 0">枝の描き方</h4>
+ <h4 style="margin:6px 0 0">線の描き方</h4>
  <div class="skg" id="skG">${Object.entries(STROKES).map(([k,v])=>`<button class="skc${k===sk?' on':''}" data-sk="${k}"><svg viewBox="0 0 120 34"><path d="${skDemo(k)}" fill="currentColor" ${skFilter(k)?`filter="url(#${skFilter(k)})"`:''}/></svg><span>${v}</span></button>`).join('')}</div>
  <div class="row"><button class="btn pri" data-close>完了</button></div>`,c=>{
   c.classList.add('wide');
@@ -1294,13 +1295,13 @@ function addSib(n){
 }
 function makeGroup(ids){
  const ns=[...ids].map(id=>index[id]).filter(n=>n&&!isR(n)&&!isG(n));
- if(!ns.length){toast('まとめる枝を選んでください');return}
+ if(!ns.length){toast('まとめるトピックを選んでください');return}
  const p=ns[0]._p;
- if(ns.some(n=>n._p!==p)||(isR(p)&&ns.some(n=>n.side!==ns[0].side))){toast('同じトピックから出ている枝を選んでください');return}
+ if(ns.some(n=>n._p!==p)||(isR(p)&&ns.some(n=>n.side!==ns[0].side))){toast('同じ親から出ているトピックを選んでください');return}
  push();(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>!ns.some(n=>n.id===id)));
  const mem=p.children.filter(c=>ns.includes(c)),g={id:uid(),kind:'g',text:'',members:mem.map(c=>c.id),children:[],color:col(mem[0])};
  (p.groups=p.groups||[]).push(g);msel.clear();setMulti(false);sel=g.id;render();queueSave();ensureVisible(g);
- toast('グループにしました。「＋ 子トピック」で枠から枝を伸ばせます');
+ toast('グループにしました。「＋ 子トピック」で枠から子トピックを伸ばせます');
 }
 function ungroup(g,keepKids){
  const p=g._p;if(!p)return;push();p.groups=(p.groups||[]).filter(x=>x!==g);if(keepKids)p.children.push(...g.children);sel=g.members[0]||p.id;render();queueSave();
@@ -1429,7 +1430,7 @@ svg.addEventListener('pointermove',e=>{
   const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);let h='';
   if(T){const c=isR(T)?(T.color||ROOTC):col(T),tg=rdrag.mg?topRoot(T):T;
    if(isR(tg))h+=`<ellipse cx="${tg._ox}" cy="${tg._oy}" rx="${tg._rx+12}" ry="${tg._ry+12}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="4" stroke-dasharray="10 6"/>`;else{const b=tg._lb;h+=`<rect x="${b.x-6}" y="${b.y-6}" width="${b.w+12}" height="${b.h+12}" rx="14" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3.5"/>`}
-   const msg=rdrag.mg?`離すと「${(tg.text||'中心').slice(0,14)}」に結合`:`離すと「${(T.text||'写真').slice(0,14)}」の枝になります`,sub=rdrag.mg?'':'Shift を押しながらで中心ごと結合',fs=14/view.k,y0=w.y+34/view.k;
+   const msg=rdrag.mg?`離すと「${(tg.text||'中心').slice(0,14)}」に結合`:`離すと「${(T.text||'写真').slice(0,14)}」の子になります`,sub=rdrag.mg?'':'Shift を押しながらで中心ごと結合',fs=14/view.k,y0=w.y+34/view.k;
    h+=`<g pointer-events="none"><rect x="${w.x-8/view.k}" y="${y0-fs*1.3}" width="${(Math.max(msg.length,sub.length*.8)+2)*fs}" height="${fs*(sub?3.1:1.9)}" rx="${fs*.6}" fill="#1d1e22" opacity=".9"/><text x="${w.x+4/view.k}" y="${y0}" font-size="${fs}" font-weight="800" fill="#fff">${esc(msg)}</text>${sub?`<text x="${w.x+4/view.k}" y="${y0+fs*1.25}" font-size="${fs*.8}" fill="#cfd2d6">${esc(sub)}</text>`:''}</g>`}
   over.innerHTML=h;return}
  if(!down.moved)return;
@@ -1497,7 +1498,7 @@ function storePhoto(ph){const k='i'+uid();IMGS[k]=ph;return k}
 function addPhotoChild(p,ph){
  if(editing)commit();push();const n=N('',{img:storePhoto(ph)});
  if(isR(p)){n.side=balSide(p);n.color=freeColor(p)}
- p.collapsed=false;p.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();toast('写真の枝を追加しました');
+ p.collapsed=false;p.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();toast('写真のトピックを追加しました');
 }
 function setPhoto(n,ph){push();n.img=storePhoto(ph);render();ensureVisible(n);queueSave()}
 let phMode=null;
@@ -1513,7 +1514,7 @@ function addRoot(){
 }
 function makeCenter(x){
  if(!x||isR(x)||isG(x))return;const chain=[];let c=x;
- while(c&&!isR(c)){if(isG(c)||isG(c._p)){toast('グループ枠から伸びた枝は中心にできません');return}chain.push(c);c=c._p}
+ while(c&&!isR(c)){if(isG(c)||isG(c._p)){toast('グループ枠から伸びたトピックは中心にできません');return}chain.push(c);c=c._p}
  const r0=c;chain.push(r0);push();
  for(let i=0;i<chain.length-1;i++){const ch=chain[i],par=chain[i+1];par.children.splice(par.children.indexOf(ch),1)}
  for(let i=0;i<chain.length-1;i++)chain[i].children.push(chain[i+1]);
@@ -1544,8 +1545,8 @@ function promoteMain(nr){
 }
 function centreToBranch(r,t){
  if(!r||!isR(r)||!t||isG(t)&&false)return;
- if(t===r||topRoot(t)===r){toast('自分の中の枝にはつなげません');return}
- if(r===doc&&!(doc.roots||[]).length){toast('ほかに中心トピックがないので、枝にはできません');return}
+ if(t===r||topRoot(t)===r){toast('自分の子孫にはつなげません');return}
+ if(r===doc&&!(doc.roots||[]).length){toast('ほかに中心トピックがないので、子にはできません');return}
  push();
  if(r===doc)promoteMain(topRoot(t));else doc.roots=doc.roots.filter(x=>x!==r);
  if(doc.roots&&!doc.roots.length)delete doc.roots;
@@ -1553,7 +1554,7 @@ function centreToBranch(r,t){
  r.children.forEach(c=>{delete c.side;delete c.color});
  if(isR(t)){r.side=balSide(t);r.color=freeColor(t)}else{delete r.color;delete r.side}
  t.collapsed=false;t.children.push(r);
- sel=r.id;msel.clear();render();fit();queueSave();toast(`「${r.text||'中心'}」を「${t.text||'写真'}」の枝にしました(元に戻せます)`);
+ sel=r.id;msel.clear();render();fit();queueSave();toast(`「${r.text||'中心'}」を「${t.text||'写真'}」の子にしました(元に戻せます)`);
 }
 function mergeCentres(a,b){
  // everything that grows from a moves to b; a's own label goes away
@@ -1568,13 +1569,13 @@ function mergeCentres(a,b){
 }
 function startRootOp(kind){
  const r=index[sel];if(!r||!isR(r))return;closePops();if(editing)commit();
- if(centres().length<2){toast(kind==='merge'?'結合するには、中心トピックが2つ以上必要です':'ほかに中心トピックがないので、枝にはできません');return}
+ if(centres().length<2){toast(kind==='merge'?'結合するには、中心トピックが2つ以上必要です':'ほかに中心トピックがないので、子にはできません');return}
  rootOp={kind,id:r.id};moveFrom=[r.id];stage.classList.add('linking');$('#moveHint').hidden=false;
- $('#moveTxt').textContent=kind==='merge'?`「${r.text||'中心'}」を結合する先の中心(またはその枝)をクリック`:`「${r.text||'中心'}」をつなぐ先の枝をクリック`;updateBar();
+ $('#moveTxt').textContent=kind==='merge'?`「${r.text||'中心'}」を結合する先の中心(またはその中のトピック)をクリック`:`「${r.text||'中心'}」をつなぐ先のトピックをクリック`;updateBar();
 }
 function doRootOp(op,t){const r=index[op.id];if(!r||!t)return;
  if(op.kind==='merge'){const b=isR(t)?t:topRoot(t);if(b===r){toast('別の中心トピックを選んでください');render();return}mergeCentres(r,b)}else centreToBranch(r,t)}
-function startMove(){const ns=topSel();if(!ns.length){toast('移植する枝を選んでください');return}closePops();moveFrom=ns.map(n=>n.id);stage.classList.add('linking');$('#moveHint').hidden=false;$('#moveTxt').textContent=`${ns.length}本の枝の移植先をクリック`;updateBar()}
+function startMove(){const ns=topSel();if(!ns.length){toast('移植するトピックを選んでください');return}closePops();moveFrom=ns.map(n=>n.id);stage.classList.add('linking');$('#moveHint').hidden=false;$('#moveTxt').textContent=`${ns.length}本の枝の移植先をクリック`;updateBar()}
 function stopMove(){moveFrom=null;rootOp=null;stage.classList.remove('linking');$('#moveHint').hidden=true;over.innerHTML='';updateBar()}
 function moveTo(ids,t){
  if(!t||isG(t)&&false)return;const ns=ids.map(i=>index[i]).filter(n=>n&&!isR(n)&&!isG(n)&&n!==t&&!isDesc(n,t)&&n._p.children.includes(n)&&n._p!==t);
@@ -1586,7 +1587,7 @@ function clipOf(ns){const ims={};ns.forEach(n=>walk(n,m=>{if(m.img&&IMGS[m.img])
  const text=ns.map(n=>{const o=[],f=(m,d)=>{o.push('  '.repeat(d)+'- '+(m.text||'写真'));m.children.forEach(c=>f(c,d+1))};f(n,0);return o.join('\n')}).join('\n');
  return{nodes:ns.map(plain),imgs:ims,text}}
 function copySel(cut){
- const ns=topSel();if(!ns.length){toast('コピーする枝を選んでください');return}
+ const ns=topSel();if(!ns.length){toast('コピーするトピックを選んでください');return}
  CLIP=clipOf(ns);if(!LS.set('mm.clip',JSON.stringify(CLIP)))LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{}}));
  try{navigator.clipboard&&navigator.clipboard.writeText(CLIP.text).catch(()=>{})}catch(e){}
  if(cut){push();const p=ns[0]._p;ns.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1)});msel.clear();sel=p.id;render();queueSave();toast(`${ns.length}本の枝を切り取りました`)}
@@ -1606,8 +1607,8 @@ function pasteClip(t){pasteNodes(CLIP,t)}
 function dupSel(){const ns=topSel();if(!ns.length)return;pasteNodes(clipOf(ns),null,ns[ns.length-1])}
 function pasteText(txt,t){const r=parseOutline('貼り付け\n'+txt.split(/\r?\n/).map(l=>'  '+l).join('\n'));if(!r||!r.children.length)return false;r.children.forEach(c=>{delete c.side;delete c.color});pasteNodes({nodes:r.children.map(plain),imgs:{}},t);return true}
 function insertBetween(){
- const ns=topSel();if(!ns.length){toast('枝を選んでください');return}const p=ns[0]._p;
- if(ns.some(n=>n._p!==p||!p.children.includes(n))||(isR(p)&&ns.some(n=>n.side!==ns[0].side))){toast('同じトピックから出ている枝を選んでください');return}
+ const ns=topSel();if(!ns.length){toast('トピックを選んでください');return}const p=ns[0]._p;
+ if(ns.some(n=>n._p!==p||!p.children.includes(n))||(isR(p)&&ns.some(n=>n.side!==ns[0].side))){toast('同じ親から出ているトピックを選んでください');return}
  if(editing)commit();push();const ord=ns.slice().sort((a,b)=>p.children.indexOf(a)-p.children.indexOf(b)),idx=p.children.indexOf(ord[0]),m=N('');
  if(isR(p)){m.side=ord[0].side;m.color=ord[0].color||freeColor(p)}
  ord.forEach(n=>{p.children.splice(p.children.indexOf(n),1);if(isR(p))delete n.color;delete n.side});
@@ -1622,7 +1623,7 @@ function outdentNode(n){
 }
 function indentNode(n){
  if(!n||isR(n)||isG(n))return;const p=n._p,sib=isR(p)&&!cardMode()?p.children.filter(c=>c.side===n.side):p.children,prev=sib[sib.indexOf(n)-1];
- if(!prev){toast('上に同じ階層の枝がないので、下げられません');return}
+ if(!prev){toast('上に兄弟トピックがないので、下げられません');return}
  if(editing)commit();push();p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));
  delete n.st;if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();
 }
@@ -1635,13 +1636,13 @@ function editEdge(n,k){
  if(!n)return;
  if(k==='st'){const run=n._run&&n._run.key===n.st?n._run.kids.slice():[n];
   askText('この幹に書く説明(空にすると幹から外れます)',n.st||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.st||''))return;push();run.forEach(x=>{if(v)x.st=v;else delete x.st});sel=n.id;render();queueSave()},'例:4つの部分、場所');return}
- const t=k==='jl'?'分かれる前の線に書く説明':'この枝へ入る線に書く説明';
+ const t=k==='jl'?'分かれる前の線に書く説明':'このトピックへ入る線に書く説明';
  askText(t,n[k]||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n[k]||''))return;push();if(v)n[k]=v;else delete n[k];sel=n.id;render();queueSave()},k==='jl'?'例:部分、種類、原因':'例:頭部にある臓器、上のやつ');
 }
 // several brothers become one bundle with its own stem; or a new stem starts from a topic
 function bundleSel(){
  const ns=topSel(),p=ns[0]&&ns[0]._p;
- if(ns.length<2||!p||ns.some(x=>x._p!==p||isG(x)||!p.children.includes(x))){toast('同じ親から出ている枝を、Shift+クリックで2つ以上選んでください');return}
+ if(ns.length<2||!p||ns.some(x=>x._p!==p||isG(x)||!p.children.includes(x))){toast('同じ親から出ているトピックを、Shift+クリックで2つ以上選んでください');return}
  askText('まとめる幹に書く説明','',v=>{v=(v||'').trim().slice(0,40);if(!v){toast('幹の説明を入れてください');return}
   push();const ord=p.children.filter(c=>ns.includes(c)),first=p.children.indexOf(ord[0]),rest=p.children.filter(c=>!ns.includes(c)),before=p.children.slice(0,first).filter(c=>!ns.includes(c)).length;
   rest.splice(before,0,...ord);p.children=rest;ord.forEach(c=>c.st=v);msel.clear();setMulti(false);sel=ord[0].id;render();queueSave();toast(`「${v}」の幹にまとめました`)},'例:4つの部分、場所');
@@ -1653,16 +1654,16 @@ function addStem(p){
 const M8=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl';
 function openMore(n,btn){
  const R0=isR(n),G=isG(n),hasClip=!!(CLIP&&CLIP.nodes&&CLIP.nodes.length),it=[];
- if(!R0&&!G)it.push(['before','＋ 前に枝を追加','Shift+Enter'],['move','↪ 別の枝へ移植…',''],['copy','コピー','Ctrl+C'],['cut','切り取り','Ctrl+X']);
+ if(!R0&&!G)it.push(['before','＋ 前に兄弟トピックを追加','Shift+Enter'],['move','↪ 別の枝へ移植…',''],['copy','コピー','Ctrl+C'],['cut','切り取り','Ctrl+X']);
  if(!G)it.push(['paste',hasClip?`貼り付け(${CLIP.nodes.length}本)`:'貼り付け','Ctrl+V']);
  if(!R0&&!G)it.push(['dup','複製','Ctrl+D'],['center','◎ この枝を中心にする',''],['detach','◎ 独立した中心にする','']);
  if(conMode()&&!G){if(!R0)it.push(['el','✎ 線に説明を書く','L']);if(n.children.filter(c=>!c.st).length>1)it.push(['jl','✎ 分かれる前の線に説明','Shift+L']);
-  it.push(['addstem','⑂ 新しい幹を伸ばす…','別の説明の幹']);if(msel.size>1)it.push(['bundle','⑂ 選んだ枝を1本の幹にまとめる…',M8()+'+B']);if(n.st&&!R0)it.push(['stem','✎ 幹の説明を直す',''],['unst','幹から外す',''])}
- if(R0&&!G)it.push(['r2b','↪ この中心を枝にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
+  it.push(['addstem','⑂ 新しい幹を伸ばす…','別の説明の幹']);if(msel.size>1)it.push(['bundle','⑂ 選んだトピックを1本の幹にまとめる…',M8()+'+B']);if(n.st&&!R0)it.push(['stem','✎ 幹の説明を直す',''],['unst','幹から外す',''])}
+ if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  it.push(['root','＋ 中心トピックを追加','']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
  const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋'};
- const ovH=ovs.length?'<div class="mh">この枝</div><div class="ovg">'+ovs.map(b=>`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||'•'}</i>`}<span>${esc((b.textContent||'').trim()||b.getAttribute('aria-label')||b.title)}</span></button>`).join('')+'</div><div class="mh">枝の操作</div>':'';
+ const ovH=ovs.length?'<div class="mh">このトピック</div><div class="ovg">'+ovs.map(b=>`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||'•'}</i>`}<span>${esc((b.textContent||'').trim()||b.getAttribute('aria-label')||b.title)}</span></button>`).join('')+'</div><div class="mh">枝の操作</div>':'';
  $('#moreBody').innerHTML=ovH+it.map(([k,v,s])=>`<button class="mi" data-mo="${k}"${k==='paste'&&!hasClip?' disabled':''}>${v}<small>${s}</small></button>`).join('');
  openPop($('#popMore'),btn,true);
 }
@@ -1800,7 +1801,7 @@ const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}c
 const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
 const ICON_HELP=()=>Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`${k}=${v.n}`).join(', ');
 function aiPrompt(text,nImg,o){
- const size={low:'ざっくり: 主要な枝 3〜6本、全体で 12〜30 トピック、深さ 2〜3 段',mid:'ふつう: 主要な枝 4〜8本、全体で 25〜70 トピック、深さ 3〜4 段',high:'くわしく: 主要な枝 4〜10本、全体で 60〜160 トピック、深さ 4〜5 段。細かい事実や数値も残す'}[o.depth];
+ const size={low:'ざっくり: 1段目のトピック 3〜6本、全体で 12〜30 トピック、深さ 2〜3 段',mid:'ふつう: 1段目のトピック 4〜8本、全体で 25〜70 トピック、深さ 3〜4 段',high:'くわしく: 1段目のトピック 4〜10本、全体で 60〜160 トピック、深さ 4〜5 段。細かい事実や数値も残す'}[o.depth];
  const lang={src:'元の文章と同じ言語で書く(専門用語は原文のまま)',ja:'日本語で書く(専門用語は一般的な日本語訳を使い、必要なら英語を括弧で添える)',en:'Write every topic in English',both:'各トピックを「日本語 / English」の形で日英併記する(短く)'}[o.lang];
  return `あなたは情報を構造化するのが得意な編集者です。以下の${text?'文章':''}${text&&nImg?'と':''}${nImg?`画像${nImg}枚(スライドやノートなど。文字や図を読み取る)`:''}の内容を、手描き風マインドマップ用の木構造に整理してください。
 
@@ -1864,7 +1865,7 @@ function applyAI(res,mode){
   // slide the new centre right until its left-hand branches clear what was already on the page
   {let mx=r._ox-r._rx;walk(r,m=>{if(m._lb)mx=Math.min(mx,m._lb.x);if(m._pts)m._pts.forEach(q=>{if(q.x<mx)mx=q.x})});const dx=bb.x1+140-mx;if(dx>0){r.pos.x=Math.round(r.pos.x+dx);render()}}
   ensureVisible(r);queueSave()}
- else{const t=index[sel];if(!t){toast('追加先の枝を選んでください');return false}if(editing)commit();push();t.collapsed=false;
+ else{const t=index[sel];if(!t){toast('追加先のトピックを選んでください');return false}if(editing)commit();push();t.collapsed=false;
   const add=root.children.length<=10?root.children:[root];
   add.forEach(n=>{if(isR(t)){n.side=balSide(t);n.color=freeColor(t)}t.children.push(n)});doc.links=(doc.links||[]).concat(links);sel=add[0].id;msel.clear();render();ensureVisible(add[0]);queueSave()}
  toast(`AIが${count}個のトピックでマップにしました`);return true;
@@ -1879,7 +1880,7 @@ function openAI(){
  <div class="aiin"><textarea id="aiTx" placeholder="ここに文章を貼り付け(画像もここに貼り付けできます)"></textarea>
   <div class="aiimgs" id="aiImgs"></div>
   <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><button class="btn vmic" id="aiMic" type="button" hidden>🎤 声で入力</button><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
- <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだ枝の下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
+ <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだトピックの下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
  <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
  <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
  <div class="fld"><span>精度</span>${seg2('aiTier',{quick:'速さ重視',default:'標準',complex:'高精度'},AIO.tier)}</div>
@@ -1902,7 +1903,7 @@ function openAI(){
   c.querySelector('.aiin').addEventListener('drop',async e=>{e.preventDefault();const fs=[...e.dataTransfer.files];const im=fs.filter(isImgFile),tf=fs.filter(f=>/\.(txt|md|markdown)$/i.test(f.name)||/^text\//.test(f.type));if(im.length)addImgs(im);for(const f of tf){tx.value+=(tx.value?'\n\n':'')+await f.text()}upd()});
   c.querySelector('#aiImg').onchange=e=>{addImgs([...e.target.files]);e.target.value=''};
   c.querySelector('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){tx.value+=(tx.value?'\n\n':'')+await f.text();upd()}};
-  const pick=(id,key)=>c.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(id==='aiMode'&&b.dataset.v==='under'&&!index[sel]){toast('先にマップで追加先の枝を選んでください');return}AIO[key]=b.dataset.v;c.querySelectorAll('#'+id+' .opt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  const pick=(id,key)=>c.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(id==='aiMode'&&b.dataset.v==='under'&&!index[sel]){toast('先にマップで追加先のトピックを選んでください');return}AIO[key]=b.dataset.v;c.querySelectorAll('#'+id+' .opt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   pick('aiMode','mode');pick('aiDepth','depth');pick('aiLang','lang');pick('aiTier','tier');
   AI.bindKey&&AI.bindKey(c);
   setTimeout(()=>tx.focus(),50);
@@ -2049,7 +2050,7 @@ function olKey(e){
   if(e.shiftKey&&isR(p)){detach(n);olRender(true);olEdit(n.id);return}
   if(e.shiftKey){const gp=p._p;if(!gp||isR(p)||isG(p)){toast('これ以上左には出せません');olEdit(n.id);return}
    olAfter(()=>{push();p.children.splice(p.children.indexOf(n),1);const arr=gp.children;arr.splice(arr.indexOf(p)+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}else if(isR(p)){delete n.side}return n.id});return}
-  const sibs=olKids(p).filter(x=>!isG(x)),i=sibs.indexOf(n),prev=sibs[i-1];if(!prev){toast('上に同じ階層の枝がないので右に下げられません');olEdit(n.id);return}
+  const sibs=olKids(p).filter(x=>!isG(x)),i=sibs.indexOf(n),prev=sibs[i-1];if(!prev){toast('上に兄弟トピックがないので右に下げられません');olEdit(n.id);return}
   olAfter(()=>{push();p.children.splice(p.children.indexOf(n),1);if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);return n.id});return}
  if(k==='ArrowUp'&&e.altKey){e.preventDefault();olCommit();olAfter(()=>{moveSib(n,-1);return n.id});return}
  if(k==='ArrowDown'&&e.altKey){e.preventDefault();olCommit();olAfter(()=>{moveSib(n,1);return n.id});return}
@@ -2115,7 +2116,7 @@ const memHidden=n=>MEM.on&&!MEM.pick&&memElig(n)&&!MEM.rev.has(n.id)&&!(MQ&&MQ.s
 const memPicked=n=>MEM.on&&MEM.pick&&!!n&&n.mh===1;
 const allTopics=()=>{const a=[];walk(doc,n=>{if(!isR(n)&&!isG(n)&&(n.text||'').trim())a.push(n)});(doc.roots||[]).forEach(r=>walk(r,n=>{if(!isR(n)&&!isG(n)&&(n.text||'').trim())a.push(n)}));return a};
 function memMarked(){return allTopics().filter(n=>n.mh===1).length}
-function memPickSet(v){MEM.pick=v;MEM.rev.clear();document.body.classList.toggle('mempick',v);render();memPaint();if(v)toast('隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます')}
+function memPickSet(v){MEM.pick=v;MEM.rev.clear();document.body.classList.toggle('mempick',v);render();memPaint();if(v)toast('隠したいトピックをクリック(タップ)して選んでください。もう一度押すと外れます')}
 function memMark(n,deep){
  push();const v=n.mh!==1,set=x=>{if(isR(x)||isG(x)||!(x.text||'').trim())return;if(v)x.mh=1;else delete x.mh};
  if(deep)walk(n,set);else set(n);queueSave();render();memPaint();
@@ -2131,13 +2132,13 @@ function memStats(){const r={o:0,m:0,x:0,n:0,due:0,all:0};const t=memDay();allTo
 function memCount(){let a=0,b=0;visible().forEach(n=>{if(memElig(n)){a++;if(MEM.rev.has(n.id))b++}});return[b,a]}
 function memPaint(){if(!MEM.on)return;const pk=MEM.lv==='pick',st=memStats();$('#memDue').textContent=st.due||'';$('#memPick').hidden=!pk;$('#memPk').textContent=MEM.pick?'✓ 選び終わった(テスト開始)':'✎ 隠す所を選ぶ';$('#memPk').classList.toggle('pri',!!MEM.pick);$('#memClr').hidden=!MEM.pick;$('#memSub').hidden=!MEM.pick;$('#memSub').setAttribute('aria-pressed',!!MEM.sub);$('#memAll').hidden=$('#memNone').hidden=$('#memGo').hidden=!!MEM.pick;
  $('#memBar').querySelectorAll('[data-lv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.lv===MEM.lv));
- if(MEM.pick){$('#memN').textContent=`隠す枝 ${memMarked()} 個`;return}
- const[b,a]=memCount();$('#memN').textContent=!a?(pk?'まだ隠す枝が選ばれていません':MEM.lv==='weak'?'苦手な枝はありません':MEM.lv==='due'?'今日の復習はありません':'隠す枝がありません'):`めくった ${b} / ${a}`}
+ if(MEM.pick){$('#memN').textContent=`隠すトピック ${memMarked()} 個`;return}
+ const[b,a]=memCount();$('#memN').textContent=!a?(pk?'まだ隠すトピックが選ばれていません':MEM.lv==='weak'?'苦手なトピックはありません':MEM.lv==='due'?'今日の復習はありません':'隠すトピックがありません'):`めくった ${b} / ${a}`}
 function memToggle(v){
  MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.rev.clear();if(OL.only)olOnly(false)}else{if(MQ)mqEnd(true);memGrHide()}
  MEM.pick=MEM.on&&MEM.lv==='pick'&&!memMarked();document.body.classList.toggle('mempick',MEM.pick);
  $('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);render();memPaint();
- if(MEM.on)toast(MEM.pick?'隠したい枝をクリック(タップ)して選んでください。もう一度押すと外れます':'隠れた枝をクリックするとめくれます。▶ テストで1問ずつ出題');
+ if(MEM.on)toast(MEM.pick?'隠したいトピックをクリック(タップ)して選んでください。もう一度押すと外れます':'隠れたトピックをクリックするとめくれます。▶ テストで1問ずつ出題');
 }
 /* ---- flipping by hand: after a topic opens, a small chip asks how well it was known */
 function memFlip(n){const was=MEM.rev.has(n.id);was?MEM.rev.delete(n.id):MEM.rev.add(n.id);render();memPaint();if(!was)memGrShow(n);else memGrHide()}
@@ -2177,7 +2178,7 @@ function mqChoices(n){
  if(!uniq.length)return null;const c=[n.text,...uniq].map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return c;
 }
 function mqStart(list){
- if(MEM.pick)memPickSet(false);const L=list||memOrder();if(!L.length){toast(MEM.lv==='due'?'今日の復習はありません':MEM.lv==='weak'?'苦手な枝はありません':'出題できる枝がありません(隠し方を変えてみてください)');return}
+ if(MEM.pick)memPickSet(false);const L=list||memOrder();if(!L.length){toast(MEM.lv==='due'?'今日の復習はありません':MEM.lv==='weak'?'苦手なトピックはありません':'出題できるトピックがありません(隠し方を変えてみてください)');return}
  MEM.rev.clear();memGrHide();closePops();
  MQ={list:L.map(n=>n.id),i:0,phase:'q',res:{},shown:new Set(),t0:Date.now(),hint:0};document.body.classList.add('memq');
  clearInterval(mqTick.h);mqTick.h=setInterval(mqTick,1000);mqGo(0);
@@ -2215,7 +2216,7 @@ function mqPaint(){
   box.innerHTML=`<div class="mqtop"><span>結果</span><div class="mqbar"><i style="width:100%"></i></div><span>${mqTime(MQ.t1-MQ.t0)}</span><button class="ib2" data-q="end" aria-label="終わる">✕</button></div>
    <div class="mqans">${pct>=90?'すばらしい！':pct>=70?'よくできました':pct>=40?'あと少し！':'おつかれさま'} <small style="font-size:14px;color:var(--mute)">${tot}問 · 正答率 ${pct}%</small></div>
    <div class="mqsum"><span class="o">${c.o}<small>○ 覚えた</small></span><span class="m">${c.m}<small>△ あいまい</small></span><span class="x">${c.x}<small>× まだ</small></span></div>
-   ${miss.length?`<div class="mqctx">もう一度見ておきたい枝</div><div class="mqlist">${miss.map(id=>index[id]?`<span>${esc(index[id].text)}</span>`:'').join('')}</div>`:''}
+   ${miss.length?`<div class="mqctx">もう一度見ておきたいトピック</div><div class="mqlist">${miss.map(id=>index[id]?`<span>${esc(index[id].text)}</span>`:'').join('')}</div>`:''}
    <div class="mqact">${miss.length?`<button class="btn pri" data-q="again">△×だけもう一度 <kbd>Enter</kbd></button>`:''}<button class="btn${miss.length?'':' pri'}" data-q="all">もう一度ぜんぶ</button><span class="grow"></span><button class="btn" data-q="end">終わる</button></div>`;
   return}
  const n=index[MQ.list[MQ.i]];if(!n){mqGo(MQ.i+1);return}
@@ -2225,7 +2226,7 @@ function mqPaint(){
  let h=`<div class="mqtop"><span>${MQ.i+1} / ${N}</span><div class="mqbar"><i style="width:${Math.round(done/N*100)}%"></i></div><span id="mqTm">${mqTime(Date.now()-MQ.t0)}</span><button class="ib2" data-q="stop" aria-label="テストをやめる" title="やめて結果を見る (Esc)">✕</button></div>
   <div class="mqpath">${path.map(esc).join(' › ')} › ${MQ.phase==='a'?`<b>${esc(n.text)}</b>`:'<b>？</b>'}</div>`;
  if(MQ.phase==='q'){
-  const ctx=[kids.length?`この下の枝: <b>${esc(kids.slice(0,5).join('・'))}</b>`:'',sibs.length?`同じ階層: ${esc(sibs.slice(0,5).join('・'))}`:''].filter(Boolean).join('　');
+  const ctx=[kids.length?`子トピック: <b>${esc(kids.slice(0,5).join('・'))}</b>`:'',sibs.length?`同じ階層: ${esc(sibs.slice(0,5).join('・'))}`:''].filter(Boolean).join('　');
   if(ctx)h+=`<div class="mqctx">${ctx}</div>`;if(hintTx)h+=`<div class="mqhint">💡 ${esc(hintTx)}</div>`;
   const hb=`<button class="btn" data-q="hint" ${MQ.hint>T.length?'disabled':''}>💡 ヒント <kbd>H</kbd></button>`;
   if(MQ.mode==='type')h+=`<div class="mqact"><input class="mqin" id="mqIn" placeholder="答えを入力して Enter" autocomplete="off" enterkeyhint="done">${hb}<button class="btn" data-q="give">わからない</button><button class="btn pri" data-q="check">答え合わせ</button></div>`;
@@ -2276,14 +2277,14 @@ function openMemCfg(btn){
  $('#memoBody').innerHTML=`<div class="mcols"><div>
   <div class="mh">テストの答え方</div>${seg('ans',{self:'自分で採点',type:'入力して答える',choice:'4択'})}
   <div class="mh">出題の順番</div>${seg('ord',{map:'マップの順',shuffle:'シャッフル',weak:'苦手から'})}
-  <div class="mh">出題する範囲</div>${seg('scope',{all:'マップ全体',sel:'選んでいる枝の中'})}
-  <div class="mh">隠した枝のヒント</div>${seg('hint',{none:'なし',first:'頭文字',len:'文字数'})}
-  <button class="mi" data-mx="marks">${MEM.marks?'☑':'☐'} 覚え具合の印を枝に付ける<small>○緑 △黄 ×赤</small></button>
+  <div class="mh">出題する範囲</div>${seg('scope',{all:'マップ全体',sel:'選んでいるトピックの子孫'})}
+  <div class="mh">隠したトピックのヒント</div>${seg('hint',{none:'なし',first:'頭文字',len:'文字数'})}
+  <button class="mi" data-mx="marks">${MEM.marks?'☑':'☐'} 覚え具合の印をトピックに付ける<small>○緑 △黄 ×赤</small></button>
  </div><div>
   <div class="mh">このマップの記録</div>
   <div class="mst">${['o','m','x'].map(k=>`<i style="width:${pc(k)}%;background:${MSC[k]}"></i>`).join('')}</div>
   <div class="mstl"><span style="--c:${MSC.o}">覚えた ${st.o}</span><span style="--c:${MSC.m}">あいまい ${st.m}</span><span style="--c:${MSC.x}">まだ ${st.x}</span><span style="--c:color-mix(in srgb,var(--ink) 15%,transparent)">未学習 ${st.n}</span></div>
-  <div class="mstl" style="font-weight:600;color:var(--mute)">今日の復習: ${st.due} 個 · 覚えた枝は 1→3→7→16→35日後にまた出ます</div>
+  <div class="mstl" style="font-weight:600;color:var(--mute)">今日の復習: ${st.due} 個 · 覚えたトピックは 1→3→7→16→35日後にまた出ます</div>
   <button class="mi" data-mx="due">📅 今日の復習をテスト<small>${st.due}個</small></button>
   <button class="mi" data-mx="weak">🔁 苦手(△×)だけテスト<small>${st.m+st.x}個</small></button>
   <div class="mh">書き出し・リセット</div>
@@ -2295,16 +2296,16 @@ function openMemCfg(btn){
 $('#memoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mk){MEM[b.dataset.mk]=b.dataset.mv;memSaveOpt();b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.mk==='hint')render();return}
  const k=b.dataset.mx;if(!k)return;
- if(k==='marks'){MEM.marks=!MEM.marks;memSaveOpt();b.firstChild.textContent=(MEM.marks?'☑':'☐')+' 覚え具合の印を枝に付ける';render();return}
+ if(k==='marks'){MEM.marks=!MEM.marks;memSaveOpt();b.firstChild.textContent=(MEM.marks?'☑':'☐')+' 覚え具合の印をトピックに付ける';render();return}
  if(k==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.firstChild.textContent='本当に消す？ もう一度押す';b.style.color='#d03a6e';return}closePops();allTopics().forEach(n=>delete n.ms);queueSave();render();memPaint();toast('記録をリセットしました');return}
  closePops();
  if(k==='due'||k==='weak'){MEM.lv=k;memSaveOpt();render();memPaint();mqStart()}
- else if(k==='csv'){const t=memCards();if(!t){toast('カードにする枝がありません');return}deliver(safeName(doc.text)+'_一問一答.tsv',new Blob(['﻿'+t],{type:'text/tab-separated-values'}),()=>textModal('一問一答(タブ区切り)',t))}
+ else if(k==='csv'){const t=memCards();if(!t){toast('カードにするトピックがありません');return}deliver(safeName(doc.text)+'_一問一答.tsv',new Blob(['﻿'+t],{type:'text/tab-separated-values'}),()=>textModal('一問一答(タブ区切り)',t))}
 });
 $('#bMem').onclick=()=>memToggle();$('#memX').onclick=()=>memToggle(false);
 $('#memBar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.lv){MEM.lv=b.dataset.lv;memSaveOpt();MEM.rev.clear();memGrHide();memPickSet(MEM.lv==='pick'&&!memMarked())}
- else if(b.id==='memPk'){if(MEM.pick&&!memMarked()){toast('隠したい枝をまずクリックして選んでください');return}memPickSet(!MEM.pick);if(!MEM.pick)toast('隠れた枝をクリック(タップ)するとめくれます')}
+ else if(b.id==='memPk'){if(MEM.pick&&!memMarked()){toast('隠したいトピックをまずクリックして選んでください');return}memPickSet(!MEM.pick);if(!MEM.pick)toast('隠れたトピックをクリック(タップ)するとめくれます')}
  else if(b.id==='memSub'){MEM.sub=!MEM.sub;memPaint()}
  else if(b.id==='memClr'){if(!memMarked())return;push();walk(doc,n=>{delete n.mh});(doc.roots||[]).forEach(r=>walk(r,n=>{delete n.mh}));queueSave();render();memPaint()}
  else if(b.id==='memAll'){visible().forEach(n=>{if(memElig(n))MEM.rev.add(n.id)});memGrHide();render();memPaint()}
@@ -2335,12 +2336,12 @@ $('#moreBody').addEventListener('click',e=>{const b=e.target.closest('[data-lk]'
  if(k==='url')editUrl(n);else if(k==='map')pickMap(n);else if(k==='go')openMapById(n.ml);else if(k==='unmap'){push();delete n.ml;render();queueSave();toast('つながりを外しました')}});
 function pickMap(n){
  const list=()=>liveMaps().filter(m=>m.id!==curId).sort((a,b)=>(b.t||0)-(a.t||0));
- modal(`<h3>🗺 「${esc((n.text||'この枝').slice(0,20))}」からつなぐマップ</h3><input id="pmQ" type="search" placeholder="マップ名で絞り込み" autocomplete="off"><div class="pml" id="pmL"></div>
+ modal(`<h3>🗺 「${esc((n.text||'このトピック').slice(0,20))}」からつなぐマップ</h3><input id="pmQ" type="search" placeholder="マップ名で絞り込み" autocomplete="off"><div class="pml" id="pmL"></div>
   <div class="row"><button class="btn" data-close>やめる</button><button class="btn" id="pmNew">＋ 新しいマップを作ってつなぐ</button></div>`,c=>{
   const draw=()=>{const q=normQ(c.querySelector('#pmQ').value),L=list().filter(m=>!q||normQ(mapName(m)).includes(q));
    c.querySelector('#pmL').innerHTML=L.length?L.map(m=>`<button class="pmi${m.id===n.ml?' on':''}" data-id="${m.id}"><b>${esc(mapName(m))}</b><small>${m.count?m.count+' トピック · ':''}${m.t?new Date(m.t).toLocaleDateString():''}</small></button>`).join(''):'<p class="note">ほかのマップがありません。下のボタンで新しく作れます。</p>'};
   c.querySelector('#pmQ').addEventListener('input',draw);draw();setTimeout(()=>c.querySelector('#pmQ').focus(),40);
-  c.querySelector('#pmL').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;push();n.ml=b.dataset.id;$('#modal').hidden=true;c.innerHTML='';render();queueSave();toast('🗺 マップをつなぎました。枝の地図マークで移動できます')});
+  c.querySelector('#pmL').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;push();n.ml=b.dataset.id;$('#modal').hidden=true;c.innerHTML='';render();queueSave();toast('🗺 マップをつなぎました。トピックの地図マークで移動できます')});
   c.querySelector('#pmNew').onclick=()=>{
    // a new map whose centre is this topic; it opens right away, with a way back
    const id=uid(),r=N((n.text||'新しいマップ').slice(0,60),{color:ROOTC});push();n.ml=id;queueSave();saveNow();
@@ -2379,18 +2380,18 @@ function voiceStop(){if(!VOICE.on)return;VOICE.on=false;const hh=VOICE.h;VOICE.h
 // 2) talk to grow branches: every phrase becomes a new child of the chosen topic
 function voiceBranches(n){
  if(!n)return;if(VOICE.on){voiceStop();return}if(editing)commit();const pid=n.id;let k=0;
- $('#vchip').hidden=false;$('#vchipT').textContent=`「${(n.text||'中心').slice(0,12)}」に話した言葉を枝として足していきます`;$('#vchipP').textContent='';VOICE.mode='br';
+ $('#vchip').hidden=false;$('#vchipT').textContent=`「${(n.text||'中心').slice(0,12)}」に話した言葉を子トピックとして足していきます`;$('#vchipP').textContent='';VOICE.mode='br';
  voiceStart({partial:t=>{$('#vchipP').textContent=t},
   final:t=>{const p=index[pid];const v=String(t).replace(/[。、．,.\s]+$/,'').trim();$('#vchipP').textContent='';if(!p||!v)return;
    push();const m=N(v.slice(0,80));if(isR(p)){m.side=balSide(p);m.color=freeColor(p)}p.collapsed=false;p.children.push(m);k++;render();ensureVisible(m);queueSave()},
-  stop:()=>{$('#vchip').hidden=true;VOICE.mode=null;if(k)toast(`音声で${k}本の枝を足しました`)}});
+  stop:()=>{$('#vchip').hidden=true;VOICE.mode=null;if(k)toast(`音声で${k}個のトピックを足しました`)}});
 }
 $('#vchipX').onclick=()=>voiceStop();
 voiceUI();
 /* ---------- view menu, shortcuts, first-visit tips ---------- */
 function openView(btn){
  const lm=layMode(),T=TH();
- $('#viewBody').innerHTML=`<div class="mcols"><div><div class="mh">表示</div><button class="mi" data-v="look">🎨 テーマと枝の描き方<small>${esc(T.n)} · ${esc(STROKES[strokeKind()])}</small></button>
+ $('#viewBody').innerHTML=`<div class="mcols"><div><div class="mh">表示</div><button class="mi" data-v="look">🎨 テーマと線の描き方<small>${esc(T.n)} · ${esc(STROKES[strokeKind()])}</small></button>
   <button class="mi" data-v="outl">${OL.on?'☑':'☐'} アウトライン<small>箇条書きで編集</small></button>
   <button class="mi" data-v="olonly">${OL.on&&OL.only?'☑':'☐'} アウトラインだけ表示<small>マップを隠して箇条書きを大きく</small></button>
   <button class="mi" data-v="mem">${MEM.on?'☑':'☐'} 暗記モード<small>文字を隠してめくる</small></button>
@@ -2398,19 +2399,36 @@ function openView(btn){
   <button class="mi" data-v="pres">▶ スライドで見せる<small>→ で進む</small></button></div><div>
   <div class="mh">レイアウト</div>${layTiles(lm)}
   <div class="mh">表示する階層</div>${foldSeg()}
-  <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="root">＋ 中心トピックを追加<small>同じページに別のテーマ</small></button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button></div></div>`;
+  <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="root">＋ 中心トピックを追加<small>同じページに別のテーマ</small></button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">📖 用語の説明<small>トピック・枝・幹…</small></button></div></div>`;
  openPop($('#popView'),btn);
 }
 $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
- if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
+ if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='terms')openTerms();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
+function openTerms(){
+ // the words this app uses, one meaning each
+ const T=[['マップ','1枚の図全体。ファイルの単位です。'],['トピック','文字を書く1つ1つの項目。マップはトピックでできています。'],['中心トピック','マップの真ん中の大きい図形。1枚に複数置けます(「中心」とも)。'],
+  ['親 / 子','線でつながった2つのトピックのうち、中心に近い方が「親」、遠い方が「子」。'],['兄弟','同じ親から出ている子どうし。「同じ階層」とも。'],['子孫','子・孫・ひ孫…と、あるトピックの先にあるトピック全部。'],
+  ['枝','あるトピックと、その子孫と、それをつなぐ線をまとめたひとかたまり。移植・折りたたみ・コピーは枝ごと動きます。'],['段目(階層)','中心から数えた深さ。中心のすぐ外側が1段目。'],
+  ['線','親と子をつなぐ線。'],['線の説明','線の上に書く言葉。子へのつながり方を書きます(コンセプトマップ)。'],['幹','親から出て、途中で分かれる前の共通の線。1つの親から何本でも出せます(コンセプトマップ)。'],
+  ['分かれ目 / 幹の説明','幹が子へ分かれる点 / 幹の上に書く言葉。'],['関連線','親子とは関係なく、2つのトピックを結ぶ点線の矢印。'],['グループ(枠)','兄弟トピックを囲む枠。枠から子トピックを伸ばせます。']];
+ const fig=`<svg viewBox="0 0 560 230" class="tfig" role="img" aria-label="用語の図"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <ellipse cx="70" cy="115" rx="58" ry="40"/><path d="M128 115C150 115 160 115 196 115"/><rect x="196" y="96" width="70" height="38" rx="3"/>
+  <path d="M266 108L330 70"/><path d="M330 70C350 60 360 40 400 36M330 70C355 70 365 80 400 82"/><path d="M266 124C300 150 330 180 400 186"/>
+  <rect x="400" y="20" width="62" height="32" rx="3"/><rect x="400" y="66" width="62" height="32" rx="3"/><rect x="400" y="170" width="62" height="32" rx="3"/>
+  <circle cx="330" cy="70" r="4" fill="currentColor"/><path d="M478 24v70" stroke-dasharray="2 4"/></g>
+  <g font-size="13" font-weight="700" fill="currentColor"><text x="70" y="120" text-anchor="middle">中心トピック</text><text x="231" y="120" text-anchor="middle">親</text>
+  <text x="431" y="41" text-anchor="middle">子</text><text x="431" y="87" text-anchor="middle">子</text><text x="431" y="191" text-anchor="middle">子</text></g>
+  <g font-size="11.5" fill="#d0507a" font-weight="700"><text x="134" y="106">線(線の説明)</text><text x="262" y="78" transform="rotate(-30 280 84)">幹(幹の説明)</text><text x="300" y="98">分かれ目</text><text x="484" y="64">兄弟</text><text x="300" y="186" transform="rotate(20 320 180)">もう1本の幹</text></g></svg>`;
+ modal(`<h3>📖 用語の説明</h3>${fig}<div class="keys terms">${T.map(([a,b])=>`<b>${esc(a)}</b><span>${esc(b)}</span>`).join('')}</div><div class="row"><button class="btn pri" data-close>閉じる</button></div>`,c=>c.classList.add('wide'));
+}
 function openKeys(){
  const M=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl',A=M==='⌘'?'⌥':'Alt';
- const G=[['文字の編集',[['そのまま文字を打つ','選んだ枝を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して子トピックを追加'],['Esc(編集中)','編集をやめて元に戻す']]],
-  ['枝を足す・消す',[['Tab','子トピックを追加'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
-  ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の枝の子に)/ 1段上げる']]],
-  ['コンセプトマップ',[['L','この枝へ入る線に説明を書く'],['Shift+L','分かれる前の線に説明を書く'],[M+'+B','選んだ枝を1本の幹にまとめる'],['線の説明をダブルクリック','説明を直す']]],
-  ['選択・移動',[['矢印キー','となりの枝へ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべての枝を選択'],['Esc','選択を解除']]],
+ const G=[['文字の編集',[['そのまま文字を打つ','選んだトピックの文字を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して子トピックを追加'],['Esc(編集中)','編集をやめて元に戻す']]],
+  ['トピックを足す・消す',[['Tab','子トピックを追加'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
+  ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
+  ['コンセプトマップ',[['L','このトピックへ入る線に説明を書く'],['Shift+L','分かれる前の線に説明を書く'],[M+'+B','選んだトピックを1本の幹にまとめる'],['線の説明をダブルクリック','説明を直す']]],
+  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで先の枝まで)'],['H','蛍光ペン']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
   ['画面',[['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動']]],
@@ -2788,7 +2806,7 @@ async function openPhotoEditor(n){
 }
 function openPhoto(n,btn){
  const has=!!(n.img&&IMGS[n.img]),cur=n.imgS||'m',body=$('#phBody');
- body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真の枝を追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>':''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
+ body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真のトピックを追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>':''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
  const q=id=>body.querySelector(id);
  q('#phAdd')&&(q('#phAdd').onclick=()=>pickPhoto('add',n.id));
  q('#phSet').onclick=()=>pickPhoto('set',n.id);
@@ -2811,7 +2829,7 @@ document.addEventListener('paste',async e=>{if(editing||e.target.matches('input,
  if(!g){e.preventDefault();const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
  const p=index[sel]||doc,phs=await grabPhotos(g);if(!phs.length){toast(PASTE_FAIL);return}
  if(phs.length===1){addPhotoChild(p,phs[0]);return}
- push();p.collapsed=false;let last;for(const ph of phs){last=N('',{img:storePhoto(ph)});if(isR(p)){last.side=balSide(p);last.color=freeColor(p)}p.children.push(last)}sel=last.id;render();ensureVisible(last);queueSave();toast(`写真の枝を${phs.length}本追加しました`)});
+ push();p.collapsed=false;let last;for(const ph of phs){last=N('',{img:storePhoto(ph)});if(isR(p)){last.side=balSide(p);last.color=freeColor(p)}p.children.push(last)}sel=last.id;render();ensureVisible(last);queueSave();toast(`写真のトピックを${phs.length}本追加しました`)});
 // button version (works where Ctrl+V can't reach the page, e.g. phones): reads the clipboard directly
 async function pasteFromClipboard(n,asChild){
  try{if(!navigator.clipboard||!navigator.clipboard.read)throw new Error('api');const items=await navigator.clipboard.read();const files=[];
@@ -2858,7 +2876,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();makeGroup(msel.size?msel:[sel]);return}
  if(mod&&e.key.toLowerCase()==='b'&&conMode()){e.preventDefault();bundleSel();return}
  if(mod&&e.key==='Enter'){e.preventDefault();if(n&&!isR(n)&&!isG(n)){if(!msel.size)msel.add(n.id);insertBetween()}return}
- if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();msel.clear();visible().forEach(x=>{if(!isR(x)&&!isG(x))msel.add(x.id)});if(msel.size){setMulti(true);render();toast(`${msel.size}本の枝を選びました`)}return}
+ if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();msel.clear();visible().forEach(x=>{if(!isR(x)&&!isG(x))msel.add(x.id)});if(msel.size){setMulti(true);render();toast(`${msel.size}個のトピックを選びました`)}return}
  if(mod&&(e.key==='/'||e.key==='?'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n,e.shiftKey);return}
  if(e.key==='Escape'){closePops();if(moveFrom){stopMove();render();return}if(linkFrom){stopLink();render();return}if(msel.size||multi){msel.clear();setMulti(false);render();return}sel=null;selLink=null;render();return}
  if(selLink&&!sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delLink();return}
@@ -2909,7 +2927,7 @@ function foldAll(level,base){
 }
 function openFoldMenu(btn){
  const n=index[sel],it=[['all0','すべて展開','']],lm=layMode();[1,2,3].forEach(l=>it.push(['all'+l,`第${l}階層まで表示`,l===1?'中心のすぐ外側だけ':'']));
- if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','この枝の中をすべて展開',''],['sub1','この枝の子だけ表示','孫から先をたたむ'])}
+ if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','この枝の中をすべて展開',''],['sub1','このトピックの子だけ表示','孫から先をたたむ'])}
  it.push(['pack',(FOLDPACK?'☑':'☐')+' たたんだら枝を詰める',FOLDPACK?'たたむと周りの枝が寄ります':'オフ: たたんでも形はそのまま']);
  $('#moreBody').innerHTML='<div class="mcols"><div><div class="mh">レイアウト</div>'+layTiles(lm)+'</div><div><div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('')+'</div></div>';
  openPop($('#popMore'),btn,true);
@@ -2920,7 +2938,7 @@ $('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay
 /* ---------- bar & popovers ---------- */
 const bar=$('#bar');
 function updateBar(){
- const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}本の枝を選択中`:'まとめる枝をタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel'].forEach(i=>$('#'+i).disabled=!msel.size);
+ const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}個のトピックを選択中`:'まとめるトピックをタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel'].forEach(i=>$('#'+i).disabled=!msel.size);
  $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
@@ -2971,7 +2989,7 @@ bar.addEventListener('click',e=>{
  else if(a==='fold')toggleFold(n,e.ctrlKey||e.metaKey);
  else if(a==='color'){markColors();openPop($('#popColor'),b,true)}
  else if(a==='hl'){document.querySelectorAll('#hsws .sw').forEach(x=>x.classList.toggle('on',x.dataset.c===n.hl));$('#hOff').disabled=!n.hl;openPop($('#popHl'),b,true)}
- else if(a==='group'){setMulti(true);render();toast('まとめる枝をタップして「グループにする」')}
+ else if(a==='group'){setMulti(true);render();toast('まとめるトピックをタップして「グループにする」')}
  else if(a==='ungroup')ungroup(n,true);
  else if(a==='shape'){const rc=n.color||ROOTC;$('#shps').innerHTML=SHAPES.map(([k,nm])=>`<button data-k="${k}" class="${(n.shape||'blob')===k?'on':''}" aria-label="${nm}"><svg width="70" height="48" viewBox="-120 -82 240 164"><path d="${rootPath(k,100,66,'pv')}" fill="${mix(rc,'#ffffff',.9)}" stroke="${rc}" stroke-width="6"/></svg>${nm}</button>`).join('');openPop($('#popShape'),b,true)}
  else if(a==='link')startLink(n);
@@ -3267,7 +3285,7 @@ function openExport(){
   <div class="pv" id="xpv" aria-label="プレビュー"></div>
   <div>
    <div class="fld"><span>形式</span>${seg('xFmt',FMTS,XO.fmt)}<p class="note" id="xNote"></p></div>
-   <div class="fld"><span>範囲</span>${seg('xScope',sn?{all:{n:'マップ全体'},branch:{n:'選択中の枝「'+sn.text.slice(0,12)+'」'}}:{all:{n:'マップ全体'}},XO.scope)}</div>
+   <div class="fld"><span>範囲</span>${seg('xScope',sn?{all:{n:'マップ全体'},branch:{n:'選択中のトピック「'+sn.text.slice(0,12)+'」'}}:{all:{n:'マップ全体'}},XO.scope)}</div>
    <div class="fld" id="fFold"><span>折りたたんだ枝</span>${seg('xFold',{keep:{n:'画面のまま'},open:{n:'すべて展開して書き出す'}},XO.fold)}</div>
    <div class="fld" id="fBg"><span>背景</span>${seg('xBg',BGS,XO.bg,(k,v)=>`<i style="background:${v.c||'transparent'}"></i>${esc(v.n)}`)}</div>
    <div class="fld" id="fMargin"><label for="xMargin">余白 <b id="xMv"></b></label><input type="range" id="xMargin" min="0" max="200" step="8" value="${XO.margin}"></div>
