@@ -101,8 +101,8 @@ body[data-mtheme=note] #svg text,body[data-mtheme=chalk] #svg text{font-weight:v
 .zoom .btn{padding:0;width:44px;font-size:13px}
 @media(max-height:600px){.zoom{flex-direction:row;top:8px;right:8px}.zoom .btn{width:40px;height:40px}.hint,.chip{display:none}#bar .btn,#mbar .btn,#lbar .btn{height:40px}}
 @media(max-width:420px){header .btn{height:40px;min-width:40px;padding:0 8px}.brand svg{width:28px;height:28px}.dn{max-width:24vw;padding:0 4px}.sy{max-width:64px}.zoom{right:8px}}
-#bar,#lbar,#mbar{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgb(0 0 0/.12);max-width:calc(100% - 24px);overflow-x:auto;z-index:4;scrollbar-width:none}
-#bar[hidden],#lbar[hidden],#mbar[hidden]{display:none}
+#bar,#lbar,#mbar,#nbar{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px rgb(0 0 0/.12);max-width:calc(100% - 24px);overflow-x:auto;z-index:4;scrollbar-width:none}
+#bar[hidden],#lbar[hidden],#mbar[hidden],#nbar[hidden]{display:none}#nbar .lbt,#lbar .lbt{align-self:center}
 .lbt{align-self:center;font-weight:800;font-size:14px;padding:0 6px 0 8px;color:var(--mute);white-space:nowrap}
 #stage.linking,#stage.linking [data-id]{cursor:crosshair}
 #svg a[data-url]{cursor:pointer}
@@ -264,6 +264,7 @@ body.olonly .olr.d1{font-size:17px;margin-top:10px}body.olonly .olr.root{font-si
 body.olonly .olrz,body.olonly #olSide,body.olonly #olFade{display:none}
 #olFull[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 28%,transparent)}
 .olbk{display:none;margin-left:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}body.olonly .olbk{display:inline-flex;align-items:center;gap:4px}
+#svg .lnh{cursor:pointer}#svg .lnh:hover{stroke:rgb(111 221 255/.32)}body.memon #svg .lnh,body.presenting #svg .lnh{pointer-events:none}
 #svg .olm{pointer-events:none;fill:none}#svg .olm rect{stroke-linejoin:round}
 #svg .olm.ed rect.r1{stroke-dasharray:10 7;animation:olmd 1s linear infinite}@keyframes olmd{to{stroke-dashoffset:-34}}
 #svg .olm.ed rect.r0{animation:olmp 1.6s ease-in-out infinite}@keyframes olmp{0%,100%{opacity:.16}50%{opacity:.34}}
@@ -278,7 +279,7 @@ body.presenting #outl{display:none}
 .ib2{width:34px;height:34px;border:0;border-radius:50%;background:none;cursor:pointer;color:var(--ink);font-size:15px;flex:none}.ib2:hover{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 #svg .srm{fill:rgb(255 214 0/.18);stroke:#f5b700;stroke-width:2;pointer-events:none}#svg .srm.cur{fill:rgb(255 214 0/.32);stroke:#e08a00;stroke-width:3.5}
 #svg .srd{fill:#f5b700;stroke:var(--bg);stroke-width:2;pointer-events:none}
-body.presenting header,body.presenting #bar,body.presenting #mbar,body.presenting #lbar,body.presenting .zoom,body.presenting #hint,body.presenting .hint,body.presenting #sampleChip,body.presenting #toast,body.presenting .banner,body.presenting .barnav,body.presenting #pips{display:none!important}
+body.presenting header,body.presenting #bar,body.presenting #mbar,body.presenting #lbar,body.presenting #nbar,body.presenting .zoom,body.presenting #hint,body.presenting .hint,body.presenting #sampleChip,body.presenting #toast,body.presenting .banner,body.presenting .barnav,body.presenting #pips{display:none!important}
 body.presenting #svg .fdt,body.presenting #svg .fdb{display:none}
 body.presenting #stage{cursor:pointer}
 body.presenting #svg{background:var(--bg)!important}
@@ -496,6 +497,13 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn danger" id="mDel">削除</button>
     <button class="btn" id="mCancel">やめる</button>
   </div>
+  <div id="nbar" hidden>
+    <span class="lbt">枝(線)</span>
+    <button class="btn pri" data-nl="fork" title="この線から新しいトピックを分かれさせる (Tab)">⑂ ここから枝分かれ</button>
+    <button class="btn" data-nl="label" title="線に説明を書く (F2 / ダブルクリック)">✎ 説明</button>
+    <button class="btn" data-nl="move" title="線の先のトピックを、別の場所につなぎ替える">↪ つなぎ替え</button>
+    <button class="btn danger" data-nl="cut" title="線を切って、先のトピックを独立した中心にする">✂ 線を切る</button>
+  </div>
   <div id="lbar" hidden>
     <span class="lbt">関連線</span>
     <button class="btn" data-l="label">ラベル</button>
@@ -581,7 +589,7 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 /* ---------- state ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
 const N=(text,o={})=>({id:uid(),text,children:[],...o});
-let selLink=null,linkFrom=null,SEEN=new Set(),msel=new Set(),multi=false;
+let selLn=null,selLink=null,linkFrom=null,SEEN=new Set(),msel=new Set(),multi=false;
 let doc,sel=null,view={x:0,y:0,k:1},hist=[],fut=[],curId=null,index={},R={rx:150,ry:110},S=null,editing=null;
 function sample(){
  const r=N('保育園',{icon:'kid',color:ROOTC});
@@ -781,7 +789,7 @@ function conStart(p,n){
 function conConn(p,n,c,dark,withSel,it,lab,ext){
  const d=n._d,A=conStart(p,n),B={x:n._lb.x,y:n._y},R=B.x-A.x,w=d<=1?2.6:2;
  const c1={x:A.x+R*.36,y:A.y+(B.y-A.y)*.3},c2={x:B.x-R*.38,y:B.y};
- it.push({t:'ln',d:`M${A.x.toFixed(1)} ${A.y.toFixed(1)}C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`,c,w});
+ const dd=`M${A.x.toFixed(1)} ${A.y.toFixed(1)}C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${B.x.toFixed(1)} ${B.y.toFixed(1)}`;n._ld=dd;it.push({t:'ln',d:dd,c,w});
  if(isJ(n))return;
  const q=bez(A,c1,c2,B,.5),q2=bez(A,c1,c2,B,.52),ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI;
  if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&sel===n.id)conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
@@ -800,7 +808,7 @@ function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
 }
 function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  const s=n._st,b=n._lb,bgx=bgc||(dark?'#17181a':'#ffffff'),p=n._p,CON=conMode()&&!isG(n);
- if(p&&(p._P2)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else it.push({t:'ln',d:cardConn(isG(p)?p:p,n),c,w:n._d<=1?3.2:2.2})}
+ if(p&&(p._P2)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else{const dd=cardConn(isG(p)?p:p,n);n._ld=dd;it.push({t:'ln',d:dd,c,w:n._d<=1?3.2:2.2})}}
  if(isJ(n)){drawBranchPiece(n,c,dark,withSel,it,lab,ext);return}
  if(isG(n)){const f=n._fb;gr.push({t:'frm',x:f.x0,y:f.y0,w:f.x1-f.x0,h:f.y1-f.y0,c:mix(c,bgx,.25),f:mix(c,bgx,dark?.86:.94)});ext(f.x0-4,f.y0-4,f.x1+4,f.y1+4);
   lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:b.h/2,f:bgx,s:c,dash:1});lab.push({t:'tx',x:b.x+b.w/2,y:b.y+b.h/2+(s.fs-2)*.36,s:n.text||'グループ',fs:s.fs-2,wt:800,f:tcol(c,dark),mid:1});
@@ -1037,7 +1045,7 @@ function geom(n){
  for(let i=0;i<=MA;i++){const t=i/MA,q=bez(...A,t);q.w=skWidth(SK,t,'A',sw,r1);pts.push(q)}
  const lab=[];let acc=0;
  for(let i=0;i<=MB;i++){const t=i/MB,q=bez(...B,t);q.w=skWidth(SK,t,'B',sw,r2);if(lab.length){const z=lab[lab.length-1];acc+=Math.hypot(q.x-z.x,q.y-z.y)}q.s=acc;lab.push(q);if(i)pts.push(q)}
- n._P2=P2;n._ed=de;n._pts=pts;n._lab=lab;
+ n._P2=P2;n._ed=de;n._pts=pts;n._lab=lab;n._ld=`M${A[0].x.toFixed(1)} ${A[0].y.toFixed(1)}C${A[1].x.toFixed(1)} ${A[1].y.toFixed(1)} ${A[2].x.toFixed(1)} ${A[2].y.toFixed(1)} ${A[3].x.toFixed(1)} ${A[3].y.toFixed(1)}`;
 }
 function along(lab,s){
  s=clamp(s,0,lab[lab.length-1].s);let i=0;while(i<lab.length-2&&lab[i+1].s<s)i++;
@@ -1250,6 +1258,8 @@ function render(){
  applyTheme();
  if(sel)selLink=null;layout();S=build(mapDark(),true,mapBg());
  let h=toSVG(S.it);
+ if(sel)selLn=null;
+ visible().forEach(n=>{if(isR(n)||isG(n)||!n._p||!n._ld||!index[n.id])return;if(selLn===n.id)h+=`<path d="${n._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".55" stroke-width="12" stroke-linecap="round" pointer-events="none"/>`;h+=`<path class="lnh" data-line="${n.id}" d="${n._ld}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/>`});
  visible().forEach(n=>{if(isG(n)&&n._hb){const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" rx="22" fill="transparent"/>`}});
  visible().forEach(n=>{if(isG(n))return;if(isR(n))h+=`<ellipse data-id="${n.id}" cx="${n._ox}" cy="${n._oy}" rx="${n._rx}" ry="${n._ry}" fill="transparent"/>`;else{const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="transparent"/>`}});
  visible().forEach(n=>{if(n._mb&&n.ml){const nm=mapName(mapById(n.ml));h+=`<g data-ml="${n.id}"><title>マップ「${esc(nm)}」を開く</title><circle cx="${n._mb.x.toFixed(1)}" cy="${n._mb.y.toFixed(1)}" r="${Math.max(16,n._lk*.75).toFixed(1)}" fill="transparent"/></g>`}});
@@ -1433,7 +1443,7 @@ svg.addEventListener('pointerdown',e=>{
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
- const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+ const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
 });
 function hoverFold(e){if(hovRaf)return;const cx=e.clientX,cy=e.clientY;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const w=toWorld(cx,cy),n=hitNode(w);let id=n&&!isR(n)&&n.children.length&&!n.collapsed?n.id:null;
  const r=20/Math.min(1,view.k);visible().forEach(m=>{if(isR(m)||m.collapsed||!m.children.length||!m._P2||!m._ed)return;const x=m._P2.x+m._ed.x*18,y=m._P2.y+(isG(m)?0:m._ed.y*18);if(Math.hypot(w.x-x,w.y-y)<r)id=m.id});if(id===hovF)return;
@@ -1472,8 +1482,13 @@ function endPtr(e){
    // a "＋ 説明" placeholder opens at once; written words open on a second tap
    if(!(d.ew.k==='j'?n.text:n[d.ew.k])||(lastTap.id===key&&now-lastTap.t<380)){lastTap={id:null,t:0};sel=n.id;render();editEdge(n,d.ew.k);return}
    lastTap={id:key,t:now};sel=n.id;msel.clear();render();return}}
+  if(d.line&&!d.id&&!MEM.on&&!MQ&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
+   // a branch piece is its line: clicking it selects the piece; any other line is selected as a line of its own
+   if(isJ(c)){if(lastTap.id===c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=c.id;render();editEdge(c,'j');return}lastTap={id:c.id,t:now};sel=c.id;render();return}
+   if(lastTap.id==='L'+c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=null;selLn=c.id;render();lineLabel(c);return}
+   lastTap={id:'L'+c.id,t:now};sel=null;selLn=c.id;render();return}}
   if(d.link){const now=Date.now();sel=null;selLink=d.link;if(lastTap.id===d.link&&now-lastTap.t<380){lastTap={id:null,t:0};render();linkLabel();return}lastTap={id:d.link,t:now};render();return}
-  selLink=null;
+  selLink=null;selLn=null;
   if(MEM.on&&MEM.pick&&d.id){const t=index[d.id];if(!t||isR(t)||isG(t)){toast('中心やグループ枠は隠せません');return}sel=null;memMark(t,!!(d.mod||MEM.sub));return}
   if(d.id&&(d.mod||multi)){const t=index[d.id];if(isR(t)||isG(t)){toast('中心やグループ枠は選べません');return}
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
@@ -1670,6 +1685,21 @@ function bundleSel(){
   ord.forEach(c=>{p.children.splice(p.children.indexOf(c),1);if(isR(p)){delete c.side;delete c.color}j.children.push(c)});p.children.splice(Math.min(at,p.children.length),0,j);
   (p.groups||[]).forEach(g=>g.members=g.members.filter(id=>!ord.some(c=>c.id===id)));msel.clear();setMulti(false);sel=j.id;render();queueSave();toast(v?`「${v}」の枝にまとめました`:'1本の枝にまとめました')},'例:4つの部分、場所');
 }
+function forkLine(c){
+ // fork a line: a branch piece takes the line's place, the topic hangs on its end, and a new topic joins it there
+ if(!c||!c._p||isR(c)||isG(c))return;if(isJ(c)){selLn=null;sel=c.id;addChild(c);return}
+ const p=c._p;push();const at=p.children.indexOf(c),j=newBranch(p,'');if(isR(p)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
+ p.children.splice(at,1,j);j.children.push(c);const m=N('');j.children.push(m);selLn=null;sel=m.id;render();ensureVisible(m);startEdit(m,true);
+}
+function lineLabel(c){
+ if(!c||isR(c))return;if(isJ(c)){editEdge(c,'j');return}
+ if(conMode()){editEdge(c,'el');return}
+ // in the other layouts words live on branch pieces: the line becomes one
+ askText('この線(枝)に書く説明','',v=>{v=(v||'').trim().slice(0,40);if(!v)return;const p=c._p;push();const at=p.children.indexOf(c),j=newBranch(p,v);if(isR(p)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
+  p.children.splice(at,1,j);j.children.push(c);selLn=null;sel=j.id;render();queueSave()},'例:4つの部分、原因');
+}
+$('#nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nl]');const c=index[selLn];if(!b||!c)return;const k=b.dataset.nl;
+ if(k==='fork')forkLine(c);else if(k==='label')lineLabel(c);else if(k==='move'){selLn=null;sel=c.id;msel.clear();render();startMove()}else if(k==='cut'){selLn=null;sel=c.id;render();detach(c)}});
 function removeBranch(j){
  // taking a branch piece out: what hung on it hangs on the piece's parent again
  const p=j._p;if(!p)return;push();const at=p.children.indexOf(j);p.children.splice(at,1,...j.children);
@@ -2892,6 +2922,10 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingCli
 document.addEventListener('keydown',e=>{
  if(editing||!$('#modal').hidden||e.target.matches('input,textarea'))return;
  const n=index[sel];const mod=e.ctrlKey||e.metaKey;
+ if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
+  if(e.key==='Tab'){e.preventDefault();forkLine(c);return}
+  if(e.key==='F2'||e.key==='Enter'){e.preventDefault();lineLabel(c);return}
+  if(e.key==='Escape'){selLn=null;render();return}}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();refreshThumb();toast('保存しました');return}
@@ -2967,7 +3001,7 @@ $('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay
 const bar=$('#bar');
 function updateBar(){
  const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}個のトピックを選択中`:'まとめるトピックをタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel'].forEach(i=>$('#'+i).disabled=!msel.size);
- $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
+ $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;$('#nbar').hidden=!selLn||!index[selLn]||!!n||mm||!!linkFrom||!!moveFrom;bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
  q('voice').hidden=!voiceOK();if(VOICE.on&&VOICE.mode==='br')q('voice').classList.add('on');else q('voice').classList.remove('on');
