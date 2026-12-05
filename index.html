@@ -623,6 +623,8 @@ function unitsOf(p,kids){
  const gs=LCo(p)?[]:(p.groups||[]),mem={};gs.forEach(g=>g.members.forEach(id=>mem[id]=g));
  const U=[];kids.forEach(c=>{const g=mem[c.id];if(g){const l=U[U.length-1];if(l&&l.g===g)l.m.push(c);else U.push({g,m:[c]})}else U.push({c})});return U;
 }
+// a parent whose branches spread far up and down gets them a little further out, so the fan of lines has room to open
+const fanX=(tot,d)=>d<2?0:clamp((tot-150)*.16,0,84);
 function layUnits(p,kids,d,side){
  const U=unitsOf(p,kids),gy=sp(d).gy;let tot=0,sw=0;
  U.forEach((u,i)=>{
@@ -635,7 +637,7 @@ function layUnits(p,kids,d,side){
    sw=Math.max(sw,sp(d).gx+msw+FPX+gsw)}
   tot+=u.h+(i?gy+exOf(u):0);
  });
- return{U,tot,sw};
+ return{U,tot,sw:sw+(U.length>1?fanX(tot,d):0)};
 }
 function sbox(n,B){
  const s=n._st;B.x0=Math.min(B.x0,n._x,n._ex);B.x1=Math.max(B.x1,n._x,n._ex);if(n._ph){B.y0=Math.min(B.y0,n._y-n._ih/2-16);B.y1=Math.max(B.y1,n._y+n._ih/2+10+n._cap)}else{B.y0=Math.min(B.y0,n._y-s.fs*1.45-10);B.y1=Math.max(B.y1,n._y+16)}
@@ -643,7 +645,7 @@ function sbox(n,B){
  (n.groups||[]).forEach(g=>{if(g._fb){B.x0=Math.min(B.x0,g._fb.x0);B.x1=Math.max(B.x1,g._fb.x1);B.y0=Math.min(B.y0,g._fb.y0-14);B.y1=Math.max(B.y1,g._fb.y1)}if(!LCo(g))g.children.forEach(c=>sbox(c,B))});
 }
 function placeUnits(p,U,tot,ex,cy,d,side){
- const gx=sp(d).gx,gy=sp(d).gy;let y=cy-tot/2;
+ const gx=sp(d).gx+(U.length>1?fanX(tot,d):0),gy=sp(d).gy;let y=cy-tot/2;
  U.forEach((u,i)=>{if(i)y+=exOf(u);
   if(u.c)place(u.c,ex+side*gx,y+u.h/2);
   else{const g=u.g,inner=u.h-u.top;let yy=y+u.top+(inner-g._mh)/2;
@@ -956,8 +958,11 @@ function geom(n){
  const ds=nrm(sd,clamp((c.y*.6+v.y*.4)/Math.abs(c.x*.6+v.x*.4||1),-.45,.45));
  const chord=(P2.y-P1.y)/Math.abs(P2.x-P1.x||1);
  const de=nrm(sd,kids?chord*.9+(r3-.5)*.15:clamp(chord-(.22+.3*r2),-.75,.4));
- const dA=Math.hypot(P1.x-P0.x,P1.y-P0.y),L=Math.hypot(P2.x-P1.x,P2.y-P1.y),ka=.38+.14*r3,kb=.3+.12*r2;
- const A=[P0,{x:P0.x+pd.x*dA*ka,y:P0.y+pd.y*dA*ka},{x:P1.x-ds.x*dA*.45,y:P1.y-ds.y*dA*.45},P1];
+ const L=Math.hypot(P2.x-P1.x,P2.y-P1.y),kb=.3+.12*r2;
+ // branches from one parent fan out like rays and never cross: brothers share the same horizontal shape (one random value per parent),
+ // the vertical part scales with how far each child sits, so the order from top to bottom holds at every point
+ const dx=Math.max(24,Math.abs(P1.x-P0.x)),dy=P1.y-P0.y,rs=rnd(p.id,'fan'),k1=.40+.12*rs,k2=.36+.1*rs,lead=isR(p)?0:clamp(pd.y/Math.abs(pd.x||1),-.6,.6)*dx*k1*.3;
+ const A=[P0,{x:P0.x+sd*dx*k1,y:P0.y+dy*(.30+.06*rs)+lead},{x:P1.x-ds.x*dx*k2,y:P1.y-ds.y*dx*k2*.6},P1];
  const bow=(r1-.5)*L*(isR(p)?.16:.12);
  const B=[P1,{x:P1.x+ds.x*L*kb,y:P1.y+ds.y*L*kb+bow},{x:P2.x-de.x*L*kb,y:P2.y-de.y*L*kb-bow*.6},P2];
  const pts=[];const MA=36,MB=48;
