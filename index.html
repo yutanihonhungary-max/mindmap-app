@@ -500,6 +500,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div id="nbar" hidden>
     <span class="lbt">枝(線)</span>
     <button class="btn pri" data-nl="fork" title="この線から新しいトピックを分かれさせる (Tab)">⑂ ここから枝分かれ</button>
+    <button class="btn" data-nl="forkA" title="線の説明の前(根元側)で分かれる">⑂ 説明の前で分かれる</button>
+    <button class="btn" data-nl="forkB" title="線の説明の後ろ(先側)で分かれる">⑂ 説明の後で分かれる</button>
     <button class="btn" data-nl="label" title="線に説明を書く (F2 / ダブルクリック)">✎ 説明</button>
     <button class="btn" data-nl="move" title="線の先のトピックを、別の場所につなぎ替える">↪ つなぎ替え</button>
     <button class="btn danger" data-nl="cut" title="線を切って、先のトピックを独立した中心にする">✂ 線を切る</button>
@@ -589,7 +591,7 @@ const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='d
 /* ---------- state ---------- */
 const uid=()=>Math.random().toString(36).slice(2,10);
 const N=(text,o={})=>({id:uid(),text,children:[],...o});
-let selLn=null,selLink=null,linkFrom=null,SEEN=new Set(),msel=new Set(),multi=false;
+let selLnT=.5,selLn=null,selLink=null,linkFrom=null,SEEN=new Set(),msel=new Set(),multi=false;
 let doc,sel=null,view={x:0,y:0,k:1},hist=[],fut=[],curId=null,index={},R={rx:150,ry:110},S=null,editing=null;
 function sample(){
  const r=N('保育園',{icon:'kid',color:ROOTC});
@@ -1452,7 +1454,7 @@ svg.addEventListener('pointerdown',e=>{
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
- const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+ const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,lt:lnE?lineT(lnE,e.clientX,e.clientY):null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
 });
 function hoverFold(e){if(hovRaf)return;const cx=e.clientX,cy=e.clientY;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const w=toWorld(cx,cy),n=hitNode(w);let id=n&&!isR(n)&&n.children.length&&!n.collapsed?n.id:null;
  const r=20/Math.min(1,view.k);visible().forEach(m=>{if(isR(m)||m.collapsed||!m.children.length||!m._P2||!m._ed)return;const x=m._P2.x+m._ed.x*18,y=m._P2.y+(isG(m)?0:m._ed.y*18);if(Math.hypot(w.x-x,w.y-y)<r)id=m.id});if(id===hovF)return;
@@ -1461,11 +1463,11 @@ svg.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
+ if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom&&!MEM.on&&!MQ){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
   const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);rdrag.l=!T&&rdrag.n!==doc?lineAt(e.clientX,e.clientY,x=>topRoot(x)===rdrag.n):null;let h='';
-  if(rdrag.l&&rdrag.l._ld)h+=`<path d="${rdrag.l._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/><text x="${w.x}" y="${w.y+34/view.k}" font-size="${14/view.k}" font-weight="800" fill="#0a8fb8">離すとこの線につなぎます</text>`;
+  if(rdrag.l&&rdrag.l._ld)h+=linePreview(rdrag.l,w);
   if(T){const c=isR(T)?(T.color||ROOTC):col(T),tg=rdrag.mg?topRoot(T):T;
    if(isR(tg))h+=`<ellipse cx="${tg._ox}" cy="${tg._oy}" rx="${tg._rx+12}" ry="${tg._ry+12}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="4" stroke-dasharray="10 6"/>`;else{const b=tg._lb;h+=`<rect x="${b.x-6}" y="${b.y-6}" width="${b.w+12}" height="${b.h+12}" rx="14" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3.5"/>`}
    const msg=rdrag.mg?`離すと「${(tg.text||'中心').slice(0,14)}」に結合`:`離すと「${(T.text||'写真').slice(0,14)}」の子になります`,sub=rdrag.mg?'':'Shift を押しながらで中心ごと結合',fs=14/view.k,y0=w.y+34/view.k;
@@ -1474,7 +1476,7 @@ svg.addEventListener('pointermove',e=>{
  if(!down.moved)return;
  if(dragN){const w=toWorld(e.clientX,e.clientY);dropT=hitNode(w,dragN);dragN._dl=dropT?null:lineAt(e.clientX,e.clientY,x=>x===dragN||isDesc(dragN,x));const c=col(dragN),s=dragN._st;
   let h='';if(dropT){if(isR(dropT))h+=`<ellipse cx="${dropT._ox}" cy="${dropT._oy}" rx="${dropT._rx+10}" ry="${dropT._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=dropT._lb;h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="3"/>`}}
-  if(dragN._dl&&dragN._dl._ld)h+=`<path d="${dragN._dl._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/><text x="${w.x}" y="${w.y+34/view.k}" font-size="${14/view.k}" font-weight="800" fill="#0a8fb8">離すとこの線につなぎます</text>`;
+  if(dragN._dl&&dragN._dl._ld)h+=linePreview(dragN._dl,w);
   h+=`<g opacity=".75" pointer-events="none"><rect x="${w.x-8}" y="${w.y-s.fs*1.1}" width="${dragN._tw+16}" height="${s.fs*1.4}" rx="10" fill="${isDark()?'#222326':'#fff'}" stroke="${c}" stroke-width="2"/><text x="${w.x}" y="${w.y}" font-size="${s.fs}" font-weight="${s.wt}" fill="${tcol(c,isDark())}">${esc(dragN.text)}</text></g>`;
   over.innerHTML=h}
  else{view.x=down.vx+dx;view.y=down.vy+dy;applyView()}
@@ -1483,7 +1485,7 @@ function endPtr(e){
  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;down=null;return}
  if(!down)return;const d=down;down=null;stage.classList.remove('panning');
  if(rdrag){const R=rdrag;rdrag=null;over.innerHTML='';
-  if(R.l&&!R.t&&d.moved){if(R.p0)R.n.pos=R.p0;attachToLine(R.n,R.l);return}
+  if(R.l&&!R.t&&d.moved){if(R.p0)R.n.pos=R.p0;attachToLine(R.n,R.l,R.l._lt,true);return}
   if(R.t&&d.moved){const r=R.n,t=R.t;if(R.p0)r.pos=R.p0;else delete r.pos;if(R.mg)mergeCentres(r,topRoot(t));else centreToBranch(r,t);return}
   queueSave();return}
  if(!d.moved){
@@ -1498,7 +1500,7 @@ function endPtr(e){
    // a branch piece is its line: clicking it selects the piece; any other line is selected as a line of its own
    if(isJ(c)){if(lastTap.id===c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=c.id;render();editEdge(c,'j');return}lastTap={id:c.id,t:now};sel=c.id;render();return}
    if(lastTap.id==='L'+c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=null;selLn=c.id;render();lineLabel(c);return}
-   lastTap={id:'L'+c.id,t:now};sel=null;selLn=c.id;render();return}}
+   lastTap={id:'L'+c.id,t:now};sel=null;selLn=c.id;selLnT=d.lt!=null?d.lt:.5;render();return}}
   if(d.link){const now=Date.now();sel=null;selLink=d.link;if(lastTap.id===d.link&&now-lastTap.t<380){lastTap={id:null,t:0};render();linkLabel();return}lastTap={id:d.link,t:now};render();return}
   selLink=null;selLn=null;
   if(MEM.on&&MEM.pick&&d.id){const t=index[d.id];if(!t||isR(t)||isG(t)){toast('中心やグループ枠は隠せません');return}sel=null;memMark(t,!!(d.mod||MEM.sub));return}
@@ -1510,7 +1512,7 @@ function endPtr(e){
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
   render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY});return}
- if(dragN){const w=toWorld(e.clientX,e.clientY),L=dragN._dl;dragN._dl=null;if(L&&!dropT)attachToLine(dragN,L);else dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
+ if(dragN){const w=toWorld(e.clientX,e.clientY),L=dragN._dl;dragN._dl=null;if(L&&!dropT)attachToLine(dragN,L,L._lt,true);else dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
 svg.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fold]'))e.preventDefault()});
@@ -1697,11 +1699,10 @@ function bundleSel(){
   ord.forEach(c=>{p.children.splice(p.children.indexOf(c),1);if(isR(p)){delete c.side;delete c.color}j.children.push(c)});p.children.splice(Math.min(at,p.children.length),0,j);
   (p.groups||[]).forEach(g=>g.members=g.members.filter(id=>!ord.some(c=>c.id===id)));msel.clear();setMulti(false);sel=j.id;render();queueSave();toast(v?`「${v}」の枝にまとめました`:'1本の枝にまとめました')},'例:4つの部分、場所');
 }
-function forkLine(c){
+function forkLine(c,before){
  // fork a line: a branch piece takes the line's place, the topic hangs on its end, and a new topic joins it there
- if(!c||!c._p||isR(c)||isG(c))return;if(isJ(c)){selLn=null;sel=c.id;addChild(c);return}
- const p=c._p;push();const at=p.children.indexOf(c),j=newBranch(p,'');if(isR(p)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
- p.children.splice(at,1,j);j.children.push(c);const m=N('');j.children.push(m);selLn=null;sel=m.id;render();ensureVisible(m);startEdit(m,true);
+ if(!c||!c._p||isR(c)||isG(c))return;if(isJ(c)&&!before){selLn=null;sel=c.id;addChild(c);return}
+ push();const j=forkSpot(c,!!before),m=N('');j.children.push(m);selLn=null;sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
 function lineLabel(c){
  if(!c||isR(c))return;if(isJ(c)){editEdge(c,'j');return}
@@ -1711,7 +1712,7 @@ function lineLabel(c){
   p.children.splice(at,1,j);j.children.push(c);selLn=null;sel=j.id;render();queueSave()},'例:4つの部分、原因');
 }
 $('#nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nl]');const c=index[selLn];if(!b||!c)return;const k=b.dataset.nl;
- if(k==='fork')forkLine(c);else if(k==='label')lineLabel(c);else if(k==='move'){selLn=null;sel=c.id;msel.clear();render();startMove()}else if(k==='cut')cutLine(c)});
+ if(k==='fork')forkLine(c,false);else if(k==='forkA')forkLine(c,true);else if(k==='forkB')forkLine(c,false);else if(k==='label')lineLabel(c);else if(k==='move'){selLn=null;sel=c.id;msel.clear();render();startMove()}else if(k==='cut')cutLine(c)});
 // a topic set loose keeps its look and its own branches, sitting where it was, with no line coming in
 function floatOut(n,at){
  if(!n||isG(n))return[];
@@ -1736,16 +1737,32 @@ function cutLine(c){
  const fo=floatOut(c,{x:c._x||0,y:c._y||0});selLn=null;sel=c.id;render();nudgeFloats(fo);queueSave();toast('線を切りました。トピックは離れたまま残っています(ドラッグで別の枝やトピックにつなげます)');
 }
 // the line under the pointer (a wide invisible stroke on each line), skipping lines that belong to what is being dragged
-function lineAt(cx,cy,skip){for(const el of document.elementsFromPoint(cx,cy)){const id=el.dataset&&el.dataset.line;if(!id)continue;const c=index[id];if(c&&!(skip&&skip(c)))return c}return null}
-function attachToLine(n,c){
+function lineAt(cx,cy,skip){for(const el of document.elementsFromPoint(cx,cy)){const id=el.dataset&&el.dataset.line;if(!id)continue;const c=index[id];if(c&&!(skip&&skip(c))){c._lt=lineT(el,cx,cy);return c}}return null}
+function lineT(el,cx,cy){try{const m=el.getScreenCTM().inverse(),pt=new DOMPoint(cx,cy).matrixTransform(m),L=el.getTotalLength();let best=0,bd=1e9;for(let i=0;i<=40;i++){const q=el.getPointAtLength(L*i/40),d=(q.x-pt.x)**2+(q.y-pt.y)**2;if(d<bd){bd=d;best=i/40}}return best}catch(e){return .5}}
+// does this line carry words, and where would a new fork go relative to them
+const lineWords=c=>isJ(c)?(c.text||''):(conMode()?(c.el||''):'');
+function linePreview(c,w){
+ const words=lineWords(c),fs=14/view.k,before=isJ(c)?true:c._lt<.5;
+ const msg=!words?'離すとこの線につなぎます':before?`離すと「${words.slice(0,10)}」の前で分かれます`:`離すと「${words.slice(0,10)}」の後で分かれます`;
+ const sub=words?(isJ(c)?'枝の後ろにつなぐときは、枝の説明の上に落とします':'線の根元側に落とすと説明の前、先の側に落とすと説明の後'):'';
+ return`<path d="${c._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/><g pointer-events="none"><rect x="${w.x-8/view.k}" y="${w.y+34/view.k-fs*1.3}" width="${(Math.max(msg.length,sub.length*.8)+2)*fs}" height="${fs*(sub?3.1:1.9)}" rx="${fs*.6}" fill="#0a6f90" opacity=".92"/><text x="${w.x+4/view.k}" y="${w.y+34/view.k}" font-size="${fs}" font-weight="800" fill="#fff">${esc(msg)}</text>${sub?`<text x="${w.x+4/view.k}" y="${w.y+34/view.k+fs*1.25}" font-size="${fs*.8}" fill="#d8f3fb">${esc(sub)}</text>`:''}</g>`;
+}
+function forkSpot(c,before){
+ // before = the fork goes between the parent and the words; otherwise after the words (the words stay on the stem)
+ const q=c._p,at=q.children.indexOf(c),j=newBranch(q,'');if(isR(q)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
+ if(!isJ(c)&&!before&&c.el){j.text=c.el;delete c.el}
+ q.children.splice(at,1,j);j.children.push(c);return j;
+}
+function attachToLine(n,c,t,onLine){
  // hang a topic or a branch on a line: the line becomes a branch piece (if it is not one already) and the newcomer joins its end
  if(!n||!c||n===c)return;const fromRoot=isR(n);
  if(fromRoot&&n===doc){toast('メインの中心は、ここにはつなげません');return}
  push();
  if(fromRoot){doc.roots=doc.roots.filter(x=>x!==n);if(!doc.roots.length)delete doc.roots;['kind','pos','shape','fl'].forEach(k=>delete n[k]);n.children.forEach(ch=>{delete ch.side;delete ch.color})}
  else{const p=n._p;p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));if(isR(p)){delete n.side}}
- let j=c;if(!isJ(c)){const q=c._p,at=q.children.indexOf(c);j=newBranch(q,'');if(isR(q)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}q.children.splice(at,1,j);j.children.push(c)}
- delete n.color;j.collapsed=false;j.children.push(n);sel=n.id;selLn=null;render();ensureVisible(n);queueSave();toast('線につなぎました');
+ // a branch piece: on its incoming line = in front of its words (a new fork there); on the piece itself = at its end
+ const words=lineWords(c),before=t!=null&&t<.5;let j=c;if(!isJ(c))j=forkSpot(c,before);else if(onLine)j=forkSpot(c,true);
+ delete n.color;j.collapsed=false;j.children.push(n);sel=n.id;selLn=null;render();ensureVisible(n);queueSave();toast(words?((isJ(c)?!onLine:!before)?'説明の後で分かれるようにつなぎました':'説明の前で分かれるようにつなぎました'):'線につなぎました');
 }
 function removeBranch(j){
  // taking a branch away: what hung on it is set loose, nothing else goes
@@ -2978,7 +2995,7 @@ document.addEventListener('keydown',e=>{
  if(editing||!$('#modal').hidden||e.target.matches('input,textarea'))return;
  const n=index[sel];const mod=e.ctrlKey||e.metaKey;
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
-  if(e.key==='Tab'){e.preventDefault();forkLine(c);return}
+  if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
   if(e.key==='F2'||e.key==='Enter'){e.preventDefault();lineLabel(c);return}
   if(e.key==='Escape'){selLn=null;render();return}}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
@@ -3056,7 +3073,7 @@ $('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay
 const bar=$('#bar');
 function updateBar(){
  const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}個のトピックを選択中`:'まとめるトピックをタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel'].forEach(i=>$('#'+i).disabled=!msel.size);
- $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;$('#nbar').hidden=!selLn||!index[selLn]||!!n||mm||!!linkFrom||!!moveFrom;bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
+ $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;$('#nbar').hidden=!selLn||!index[selLn]||!!n||mm||!!linkFrom||!!moveFrom;{const c=index[selLn],w=c&&lineWords(c);$('#nbar [data-nl=fork]').hidden=!!w;$('#nbar [data-nl=forkA]').hidden=$('#nbar [data-nl=forkB]').hidden=!w}bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
  q('voice').hidden=!voiceOK();if(VOICE.on&&VOICE.mode==='br')q('voice').classList.add('on');else q('voice').classList.remove('on');
