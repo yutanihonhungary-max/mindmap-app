@@ -146,6 +146,7 @@ header .brand{min-width:0}
 .coach[hidden]{display:none}.coach b{font-size:13px}.coach span{color:var(--mute);flex:1;min-width:200px}
 kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;font:700 12px/1.5 ui-monospace,monospace;background:var(--bg)}
 .keys{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;align-items:center;font-size:14px}.keys kbd{justify-self:start}
+.kgrid{columns:2 300px;column-gap:28px;max-height:min(68vh,640px);overflow:auto;padding-right:4px}.kgrid section{break-inside:avoid;padding-bottom:6px}.kgrid h4{margin:10px 0 8px;font-size:12.5px;color:var(--mute)}.kgrid .keys{font-size:13.5px;gap:6px 12px}
 .thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .thc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px;min-height:104px;border-radius:14px;border:1.5px solid var(--line);background:var(--tb);cursor:pointer;text-align:left;overflow:hidden;font-family:var(--tf)}
 .thc.on{border-color:#6FDDFF;box-shadow:0 0 0 3px color-mix(in srgb,#6FDDFF 45%,transparent)}
@@ -1549,6 +1550,19 @@ function insertBetween(){
  ord.forEach(n=>{p.children.splice(p.children.indexOf(n),1);if(isR(p))delete n.color;delete n.side});
  m.children=ord;p.children.splice(idx,0,m);msel.clear();setMulti(false);sel=m.id;render();ensureVisible(m);startEdit(m,'ins');
 }
+// move a branch one level out (next to its parent) or one level in (under the branch above it)
+function outdentNode(n){
+ if(!n||isR(n)||isG(n))return;const p=n._p,gp=p&&p._p;if(!gp||isG(p)){toast(isR(p)?'中心のすぐ外側なので、これ以上は上げられません':'これ以上は上げられません');return}
+ if(editing)commit();push();p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));
+ const arr=gp.children,at=arr.indexOf(p);arr.splice(at<0?arr.length:at+1,0,n);if(isR(gp)){n.side=p.side;n.color=freeColor(gp)}
+ sel=n.id;render();ensureVisible(n);queueSave();
+}
+function indentNode(n){
+ if(!n||isR(n)||isG(n))return;const p=n._p,sib=isR(p)?p.children.filter(c=>c.side===n.side):p.children,prev=sib[sib.indexOf(n)-1];
+ if(!prev){toast('上に同じ階層の枝がないので、下げられません');return}
+ if(editing)commit();push();p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));
+ if(isR(p)){delete n.side;delete n.color}prev.collapsed=false;prev.children.push(n);sel=n.id;render();ensureVisible(n);queueSave();
+}
 function addSibBefore(n){
  if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');if(isR(p)){m.side=n.side;m.color=freeColor(p)}
  p.children.splice(p.children.indexOf(n),0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
@@ -2306,8 +2320,16 @@ $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay
  if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openKeys(){
- const K=[['ダブルクリック / F2','文字を編集'],['Tab','子トピックを追加'],['Enter','同じ階層に追加'],['Shift+Enter','前に枝を追加'],['Delete','削除'],['矢印キー','枝の移動'],['Shift+クリック','複数選択'],['Ctrl+G','グループにする'],['Ctrl+/','折りたたみ(Ctrl+クリックで先の枝まで)'],['Ctrl+F','マップ内を検索'],['Ctrl+C / X / V','コピー・切り取り・貼り付け'],['Ctrl+D','複製'],['Ctrl+Z / Ctrl+Shift+Z','元に戻す / やり直す'],['H','蛍光ペン'],['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動'],['スライド中 → ← Esc','進む・戻る・終わる']];
- modal(`<h3>⌨ ショートカット一覧</h3><div class="keys">${K.map(([a,b])=>`<kbd>${esc(a)}</kbd><span>${esc(b)}</span>`).join('')}</div><div class="row"><button class="btn pri" data-close>閉じる</button></div>`);
+ const M=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl',A=M==='⌘'?'⌥':'Alt';
+ const G=[['文字の編集',[['そのまま文字を打つ','選んだ枝を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して子トピックを追加'],['Esc(編集中)','編集をやめて元に戻す']]],
+  ['枝を足す・消す',[['Tab','子トピックを追加'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
+  ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の枝の子に)/ 1段上げる']]],
+  ['選択・移動',[['矢印キー','となりの枝へ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべての枝を選択'],['Esc','選択を解除']]],
+  ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで先の枝まで)'],['H','蛍光ペン']]],
+  ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
+  ['画面',[['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動']]],
+  ['スライド・暗記テスト',[['→ ← / Esc','スライドを進む・戻る・終わる'],['Space / 1 2 3','答えを見る / ○△×で採点'],['H','ヒント(テスト中)']]]];
+ modal(`<h3>⌨ ショートカット一覧</h3><div class="kgrid">${G.map(([t,K])=>`<section><h4>${esc(t)}</h4><div class="keys">${K.map(([a,b])=>`<kbd>${esc(a)}</kbd><span>${esc(b)}</span>`).join('')}</div></section>`).join('')}</div><div class="row"><button class="btn pri" data-close>閉じる</button></div>`,c=>c.classList.add('wide'));
 }
 {let seen=0;try{seen=+localStorage.getItem('mm.coach')||0}catch(e){}
  if(seen<3){setTimeout(()=>{if(!$('#modal').hidden)return;$('#coach').hidden=false},900);try{localStorage.setItem('mm.coach',String(seen+1))}catch(e){}}
@@ -2748,6 +2770,8 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
  if(mod&&e.key.toLowerCase()==='v'){clearTimeout(pasteT);pasteT=setTimeout(()=>pasteClip(),80);return}
  if(mod&&e.key.toLowerCase()==='g'){e.preventDefault();makeGroup(msel.size?msel:[sel]);return}
+ if(mod&&e.key==='Enter'){e.preventDefault();if(n&&!isR(n)&&!isG(n)){if(!msel.size)msel.add(n.id);insertBetween()}return}
+ if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();msel.clear();visible().forEach(x=>{if(!isR(x)&&!isG(x))msel.add(x.id)});if(msel.size){setMulti(true);render();toast(`${msel.size}本の枝を選びました`)}return}
  if(mod&&(e.key==='/'||e.key==='?'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n,e.shiftKey);return}
  if(e.key==='Escape'){closePops();if(moveFrom){stopMove();render();return}if(linkFrom){stopLink();render();return}if(msel.size||multi){msel.clear();setMulti(false);render();return}sel=null;selLink=null;render();return}
  if(selLink&&!sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delLink();return}
@@ -2759,7 +2783,13 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(n)}
  else if(e.key==='h'||e.key==='H'){e.preventDefault();setHl(n,n.hl?null:GPAL[0][0])}
  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(n)}
- else if(e.key.startsWith('Arrow')){e.preventDefault();if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown'))moveSib(n,e.key==='ArrowUp'?-1:1);else nav(e.key)}
+ else if(e.key.startsWith('Arrow')){e.preventDefault();
+  if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown'))moveSib(n,e.key==='ArrowUp'?-1:1);
+  else if(e.altKey){const out=(e.key==='ArrowRight'?1:-1)===(n._s||1);out?indentNode(n):outdentNode(n)}
+  else nav(e.key)}
+ else if(e.key==='Home'){e.preventDefault();const r=topRoot(n)||doc;sel=r.id;msel.clear();render();ensureVisible(r)}
+ // typing on a selected topic starts writing over it (with a Japanese IME too)
+ else if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){startEdit(n)}
 });
 /* ---------- folding ---------- */
 const kidsOf=n=>[...n.children,...(n.groups||[])];
