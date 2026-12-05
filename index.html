@@ -131,6 +131,12 @@ body[data-mtheme=note] #svg text,body[data-mtheme=chalk] #svg text{font-weight:v
 .tpm{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tpm i{font-style:normal;font-size:10.5px;font-weight:700;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mute)}
 .str{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.strm{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;color:var(--ink);font-weight:700;font-size:12.5px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hsp{flex:1}
+/* the header gives way step by step instead of letting its parts run into each other */
+.brand{overflow:hidden}.brand>*{flex:none}.brand .dn{flex:0 1 auto;min-width:3.5em}
+header.hc1 .ss{display:none}header.hc1 .sy{font-size:0;width:34px;padding:0;display:inline-grid;place-items:center}header.hc1 .sy::before{content:'☁';font-size:15px}
+header.hc2 .brand b{display:none}
+header.hc3 .btn:not(.pri) .lbl{display:none}header.hc3 .btn:not(.pri){padding:0 11px}
+header.hc4 .btn .lbl{display:none}header.hc4 .btn{padding:0 11px}header.hc4 .dn{max-width:22vw}header.hc4{gap:5px}
 header .brand{min-width:0}
 #bar .ov{display:none}
 #bar .ic1{width:40px;padding:0;justify-content:center}#bar .ic1 svg{width:18px;height:18px}
@@ -428,8 +434,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 17C11 14 8 7 3 6" stroke="#86C5CE" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c6-3 8-10 14-11" stroke="#7DBF73" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c-5 3-8 10-14 11" stroke="#CFA9C9" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c6 3 8 10 14 11" stroke="#9C8FCB" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="17" rx="7" ry="5.5" fill="#FDFDF0" stroke="#A8A400" stroke-width="2"/></svg>
     <b>マインドマップ</b><button id="docname" class="dn" title="マップの名前を変更"></button><span id="saveState" class="ss" aria-live="polite"></span><button id="syncState" class="sy" data-s="local" title="複数デバイスでの同期">☁ この端末だけに保存</button>
   </div>
-  <button class="btn" id="bFile" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
-  <button class="btn" id="bApp" hidden data-st=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
+  <button class="btn" id="bFile" aria-haspopup="true" title="ファイル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
+  <button class="btn" id="bApp" hidden data-st="" title="アプリとして使う"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
   <button class="btn" id="bView" aria-haspopup="true" title="表示: テーマ・アウトライン・暗記・レイアウトなど"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="lbl">表示</span></button>
   <span class="hsp"></span>
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
@@ -1279,7 +1285,7 @@ function startEdit(n,isNew){
  render();ed.style.display='block';posEditor();ed.focus();ed.select();
 }
 function posEditor(){
- if(!editing){$('#edMic').style.display='none';return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';m.style.left=(ed.offsetLeft+ed.offsetWidth+6)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
+ if(!editing){$('#edMic').style.display='none';return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';const nav=document.querySelector('.zoom'),lim=nav?nav.offsetLeft-6:stage.clientWidth-8,rx=ed.offsetLeft+ed.offsetWidth+6;m.style.left=(rx+40>lim?Math.max(4,ed.offsetLeft-46):rx)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
  if(isR(n)){const fs=RS.fs*k,w=Math.max(n._tw*k+50,200);Object.assign(ed.style,{left:view.x+n._ox*k-w/2+'px',top:view.y+(n._oy+n._ty-RS.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
  if(!n._st||!n._lb)return;const s=n._st,fs=s.fs*k,b=n._lb,w=Math.max(b.w*k+30,150),cx=view.x+(b.x+b.w/2)*k,cy=view.y+(b.y+b.h/2)*k;
  Object.assign(ed.style,{left:cx-w/2+'px',top:cy-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:s.wt,textAlign:'center',color:tcol(col(n),isDark())});
@@ -2859,6 +2865,12 @@ bar.addEventListener('click',e=>{
  else if(a==='icon'){document.querySelectorAll('.ic').forEach(x=>x.classList.toggle('on',(x.dataset.k||'')===(n.icon||'')));openPop($('#popIcon'),b,true)}
 });
 /* ---------- file & export ---------- */
+(()=>{const h=document.querySelector('header');if(!h)return;let q=0;
+ const br=h.querySelector('.brand'),dn=h.querySelector('.dn'),over=()=>h.scrollWidth>h.clientWidth+1||br.scrollWidth>br.clientWidth+1||(dn.textContent&&dn.scrollWidth>dn.clientWidth+1);
+ const fit=()=>{q=0;const L=['hc1','hc2','hc3','hc4'];h.classList.remove(...L);for(const c of L){if(!over())break;h.classList.add(c)}};
+ const later=()=>{if(!q)q=requestAnimationFrame(fit)};
+ new ResizeObserver(later).observe(h);new MutationObserver(later).observe(h,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+ if(document.fonts)document.fonts.ready.then(later);later()})();
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
 function fmtDate(t){const d=new Date(t);return`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
 /* ---------- file manager ---------- */
