@@ -708,11 +708,17 @@ function normGroups(){
   n.children.forEach(rec);(n.groups||[]).forEach(g=>g.children.forEach(rec));
  };rec(doc);(doc.roots||[]).forEach(r=>{r.kind='r';rec(r)});
 }
+const FLS=()=>({...sp(1),fs:Math.round(sp(1).fs*.92)});
+function rootDims(r){
+ r._d=0;r._p=null;r._ox=r.pos&&+r.pos.x||0;r._oy=r.pos&&+r.pos.y||0;
+ if(r.fl){const s=FLS();r._st=s;r._tw=tw(r.text||'トピック',s);r._iw=0;r._ih=0;r._ry=s.fs*.72+12;r._rx=Math.max(r._tw/2+24,r._ry*1.6);return}
+ r._st=RS;r._tw=tw(r.text,RS);
+ const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
+ r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
+}
 function placeAll(){
  [doc,...(doc.roots||[])].forEach(r=>{
-  r._d=0;r._p=null;r._st=RS;r._tw=tw(r.text,RS);r._ox=r.pos&&+r.pos.x||0;r._oy=r.pos&&+r.pos.y||0;
-  const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
-  r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
+  rootDims(r);
   r.children.forEach(c=>{if(c.side!==-1)c.side=1});r._US={};
   const RO1=layMode()==='right';[1,-1].forEach(side=>{const L=RO1?(side===1?r.children:[]):r.children.filter(c=>c.side===side),u=layUnits(r,L,1,side);r._US[side]=u.U;placeUnits(r,u.U,u.tot,r._ox+side*(r._rx+92),r._oy,1,side)});
  });
@@ -755,9 +761,7 @@ function cardLayout(){
   else{n._P2={x:x+n._bw/2,y};n._ed={x:1,y:0};let cy=y-n._kh/2;const cx=x+n._bw/2+gapOf(n);ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY})}
  };
  [doc,...(doc.roots||[])].forEach(r=>{
-  r._d=0;r._p=null;r._st=RS;r._tw=tw(r.text,RS);r._ox=r.pos&&+r.pos.x||0;r._oy=r.pos&&+r.pos.y||0;
-  const sk=r.shape||'blob',gr=sk==='cloud'?1.1:sk==='burst'?1.12:sk==='blob'?1.05:1,rp=r.img&&IMGS[r.img];r._iw=rp?130:0;r._ih=rp?Math.min(120,130*rp.h/rp.w):0;
-  r._rx=Math.max(150,r._tw/2+74)*gr;r._ry=(rp?Math.max(118,r._ih/2+RS.fs*.5+62):r.icon?118:86)*gr;if(rp)r._rx=Math.max(r._rx,90*gr+r._iw/2);
+  rootDims(r);
   r._US={};const ks=cKids(r);ks.forEach(k=>{k._p=r;ext(k,1)});
   if(mode==='down'){const sw=ks.reduce((a,k)=>a+k._sw,0)+GX*Math.max(0,ks.length-1);let cx=r._ox-sw/2;const cy=r._oy+r._ry+GY;r._P2={x:r._ox,y:r._oy+r._ry};ks.forEach(k=>{put(k,cx+k._sw/2,cy+k._bh/2);cx+=k._sw+GX})}
   else{const sh=ks.reduce((a,k)=>a+k._sh,0)+GY*Math.max(0,ks.length-1)+runGap(r);let cy=r._oy-sh/2;r._P2={x:r._ox+r._rx,y:r._oy};const cx=r._ox+r._rx+(CON?gapOf(r):GX+10);ks.forEach(k=>{put(k,cx+k._bw/2,cy+k._sh/2);cy+=k._sh+GY})}
@@ -1165,6 +1169,13 @@ function build(dark,withSel,bgc){
   if(PRES&&!PRES.show.has(r.id))return;const r0=[it.length,lab.length,hls.length];drawRoot(r);if(PRES&&!PRES.hot.has(r.id))[it,lab,hls].forEach((A,k)=>{for(let q=r0[k];q<A.length;q++)A[q].po=PRES.dim});
  });
  function drawRoot(r){
+  if(r.fl){const rc0=thc(r.color||ROOTC),rc=dark?mix(rc0,'#ffffff',.2):rc0,o=RO(r),s=r._st,bgr=bgc||(dark?'#17181a':'#ffffff');
+   ext(o.x-o.rx-8,o.y-o.ry-8,o.x+o.rx+8,o.y+o.ry+8);
+   it.push({t:'box',x:o.x-o.rx,y:o.y-o.ry,w:o.rx*2,h:o.ry*2,rx:o.ry,f:mix(rc,bgr,dark?.86:.93),s:mix(rc,bgr,.25),dash:1});
+   if(withSel&&sel===r.id)it.push({t:'fsel',x:o.x-o.rx-6,y:o.y-o.ry-6,w:o.rx*2+12,h:o.ry*2+12,c:rc});
+   r._ty=s.fs*.36;if(editing!==r)it.push({t:'tx',x:o.x,y:o.y+r._ty,s:r.text||'トピック',fs:s.fs,wt:s.wt,f:tcol(rc,dark),mid:1});
+   if(r.hl){const hy=o.y;hls.push({t:'hl',d:`M${(o.x-r._tw/2-4).toFixed(1)} ${hy.toFixed(1)}L${(o.x+r._tw/2+4).toFixed(1)} ${hy.toFixed(1)}`,w:s.fs*1.16,c:r.hl,op:dark?.42:.62})}
+   r._ub=null;return}
   const rc0=thc(r.color||ROOTC),rc=dark?mix(rc0,'#ffffff',.25):rc0,o=RO(r),sk=r.shape||'blob',rd=rootPath(sk,o.rx,o.ry,r.id),bgr=bgc||(dark?'#17181a':'#ffffff'),fb=dark?mix(rc0,bgr,.8):mix(rc,bgr,.94);
   ext(o.x-o.rx-14,o.y-o.ry-14,o.x+o.rx+14,o.y+o.ry+14);
   it.push({t:'root',d:rd,d2:sk==='blob'?rd:null,f:fb,s:rc,ox:o.x,oy:o.y});
@@ -1335,9 +1346,7 @@ function ungroup(g,keepKids){
 }
 function setMulti(v){multi=v;if(v){const n=index[sel];if(n&&!isR(n)&&!isG(n))msel.add(n.id)}else if(msel.size<2)msel.clear();updateBar()}
 function del(n){
- if(!n||n===doc)return;if(isG(n))return ungroup(n,false);if(isJ(n))return removeBranch(n);if(n.kind==='r'){push();doc.roots=doc.roots.filter(x=>x!==n);sel=doc.id;render();queueSave();toast('中心トピックを削除しました(元に戻せます)');return}push();const p=n._p,arr=p.children,i=arr.indexOf(n);arr.splice(i,1);
- const sib=isR(p)?arr.filter(c=>c.side===n.side):arr;const nx=sib.find(c=>arr.indexOf(c)>=i)||sib[sib.length-1];
- sel=(nx||p).id;render();queueSave();
+ if(!n||n===doc)return;if(isG(n))return ungroup(n,false);if(isJ(n))return removeBranch(n);if(n.kind==='r'){push();doc.roots=doc.roots.filter(x=>x!==n);const out=[];n.children.slice().forEach(c=>out.push(...floatOut(c,{x:n._ox,y:n._oy})));sel=(out[0]||doc).id;render();nudgeFloats(out);queueSave();toast(out.length?`消しました。つながっていた${out.length}個のトピックは離れたまま残っています`:'消しました(元に戻せます)');return}push();const j=topicToBranch(n);sel=j.id;render();queueSave();toast('トピックを消しました(枝は残しています。枝も消すときは枝を選んで Delete)');
 }
 function moveSib(n,dir){
  if(!n||isR(n)||isG(n))return;const p=n._p,arr=p.children;let i=arr.indexOf(n),j=i+dir;
@@ -1374,7 +1383,7 @@ function startEdit(n,isNew){
 }
 function posEditor(){
  if(!editing){$('#edMic').style.display='none';return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';const nav=document.querySelector('.zoom'),lim=nav?nav.offsetLeft-6:stage.clientWidth-8,rx=ed.offsetLeft+ed.offsetWidth+6;m.style.left=(rx+40>lim?Math.max(4,ed.offsetLeft-46):rx)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
- if(isR(n)){const fs=RS.fs*k,w=Math.max(n._tw*k+50,200);Object.assign(ed.style,{left:view.x+n._ox*k-w/2+'px',top:view.y+(n._oy+n._ty-RS.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
+ if(isR(n)){const S0=n.fl?n._st:RS,fs=S0.fs*k,w=Math.max(n._tw*k+50,n.fl?120:200);Object.assign(ed.style,{left:view.x+n._ox*k-w/2+'px',top:view.y+(n._oy+n._ty-S0.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:S0.wt||800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
  if(!n._st||!n._lb)return;const s=n._st,fs=s.fs*k,b=n._lb,w=Math.max(b.w*k+30,150),cx=view.x+(b.x+b.w/2)*k,cy=view.y+(b.y+b.h/2)*k;
  Object.assign(ed.style,{left:cx-w/2+'px',top:cy-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:s.wt,textAlign:'center',color:tcol(col(n),isDark())});
 }
@@ -1455,15 +1464,17 @@ svg.addEventListener('pointermove',e=>{
  if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
-  const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);let h='';
+  const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);rdrag.l=!T&&rdrag.n!==doc?lineAt(e.clientX,e.clientY,x=>topRoot(x)===rdrag.n):null;let h='';
+  if(rdrag.l&&rdrag.l._ld)h+=`<path d="${rdrag.l._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/><text x="${w.x}" y="${w.y+34/view.k}" font-size="${14/view.k}" font-weight="800" fill="#0a8fb8">離すとこの線につなぎます</text>`;
   if(T){const c=isR(T)?(T.color||ROOTC):col(T),tg=rdrag.mg?topRoot(T):T;
    if(isR(tg))h+=`<ellipse cx="${tg._ox}" cy="${tg._oy}" rx="${tg._rx+12}" ry="${tg._ry+12}" fill="${c}" fill-opacity=".12" stroke="${c}" stroke-width="4" stroke-dasharray="10 6"/>`;else{const b=tg._lb;h+=`<rect x="${b.x-6}" y="${b.y-6}" width="${b.w+12}" height="${b.h+12}" rx="14" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3.5"/>`}
    const msg=rdrag.mg?`離すと「${(tg.text||'中心').slice(0,14)}」に結合`:`離すと「${(T.text||'写真').slice(0,14)}」の子になります`,sub=rdrag.mg?'':'Shift を押しながらで中心ごと結合',fs=14/view.k,y0=w.y+34/view.k;
    h+=`<g pointer-events="none"><rect x="${w.x-8/view.k}" y="${y0-fs*1.3}" width="${(Math.max(msg.length,sub.length*.8)+2)*fs}" height="${fs*(sub?3.1:1.9)}" rx="${fs*.6}" fill="#1d1e22" opacity=".9"/><text x="${w.x+4/view.k}" y="${y0}" font-size="${fs}" font-weight="800" fill="#fff">${esc(msg)}</text>${sub?`<text x="${w.x+4/view.k}" y="${y0+fs*1.25}" font-size="${fs*.8}" fill="#cfd2d6">${esc(sub)}</text>`:''}</g>`}
   over.innerHTML=h;return}
  if(!down.moved)return;
- if(dragN){const w=toWorld(e.clientX,e.clientY);dropT=hitNode(w,dragN);const c=col(dragN),s=dragN._st;
+ if(dragN){const w=toWorld(e.clientX,e.clientY);dropT=hitNode(w,dragN);dragN._dl=dropT?null:lineAt(e.clientX,e.clientY,x=>x===dragN||isDesc(dragN,x));const c=col(dragN),s=dragN._st;
   let h='';if(dropT){if(isR(dropT))h+=`<ellipse cx="${dropT._ox}" cy="${dropT._oy}" rx="${dropT._rx+10}" ry="${dropT._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=dropT._lb;h+=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="3"/>`}}
+  if(dragN._dl&&dragN._dl._ld)h+=`<path d="${dragN._dl._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".7" stroke-width="12" stroke-linecap="round"/><text x="${w.x}" y="${w.y+34/view.k}" font-size="${14/view.k}" font-weight="800" fill="#0a8fb8">離すとこの線につなぎます</text>`;
   h+=`<g opacity=".75" pointer-events="none"><rect x="${w.x-8}" y="${w.y-s.fs*1.1}" width="${dragN._tw+16}" height="${s.fs*1.4}" rx="10" fill="${isDark()?'#222326':'#fff'}" stroke="${c}" stroke-width="2"/><text x="${w.x}" y="${w.y}" font-size="${s.fs}" font-weight="${s.wt}" fill="${tcol(c,isDark())}">${esc(dragN.text)}</text></g>`;
   over.innerHTML=h}
  else{view.x=down.vx+dx;view.y=down.vy+dy;applyView()}
@@ -1472,6 +1483,7 @@ function endPtr(e){
  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;down=null;return}
  if(!down)return;const d=down;down=null;stage.classList.remove('panning');
  if(rdrag){const R=rdrag;rdrag=null;over.innerHTML='';
+  if(R.l&&!R.t&&d.moved){if(R.p0)R.n.pos=R.p0;attachToLine(R.n,R.l);return}
   if(R.t&&d.moved){const r=R.n,t=R.t;if(R.p0)r.pos=R.p0;else delete r.pos;if(R.mg)mergeCentres(r,topRoot(t));else centreToBranch(r,t);return}
   queueSave();return}
  if(!d.moved){
@@ -1498,7 +1510,7 @@ function endPtr(e){
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
   render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY});return}
- if(dragN){const w=toWorld(e.clientX,e.clientY);dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
+ if(dragN){const w=toWorld(e.clientX,e.clientY),L=dragN._dl;dragN._dl=null;if(L&&!dropT)attachToLine(dragN,L);else dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
 svg.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fold]'))e.preventDefault()});
@@ -1577,17 +1589,17 @@ function promoteMain(nr){
  if(rs.length)nr.roots=rs;else delete nr.roots;delete nr.kind;if(!nr.pos)nr.pos={x:0,y:0};doc=nr;
 }
 function centreToBranch(r,t){
- if(!r||!isR(r)||!t||isG(t)&&false)return;
+ if(!r||!isR(r)||!t)return;
  if(t===r||topRoot(t)===r){toast('自分の子孫にはつなげません');return}
  if(r===doc&&!(doc.roots||[]).length){toast('ほかに中心トピックがないので、子にはできません');return}
  push();
  if(r===doc)promoteMain(topRoot(t));else doc.roots=doc.roots.filter(x=>x!==r);
  if(doc.roots&&!doc.roots.length)delete doc.roots;
- ['kind','pos','shape'].forEach(k=>delete r[k]);
+ ['kind','pos','shape','fl'].forEach(k=>delete r[k]);
  r.children.forEach(c=>{delete c.side;delete c.color});
  if(isR(t)){r.side=balSide(t);r.color=freeColor(t)}else{delete r.color;delete r.side}
  t.collapsed=false;t.children.push(r);
- sel=r.id;msel.clear();render();fit();queueSave();toast(`「${r.text||'中心'}」を「${t.text||'写真'}」の子にしました(元に戻せます)`);
+ sel=r.id;msel.clear();render();fit();queueSave();if(!r.fl)toast(`「${r.text||'中心'}」を「${t.text||'写真'}」の子にしました(元に戻せます)`);
 }
 function mergeCentres(a,b){
  // everything that grows from a moves to b; a's own label goes away
@@ -1664,7 +1676,7 @@ function addSibBefore(n){
  if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');if(isR(p)){m.side=n.side;m.color=freeColor(p)}if(n.st)m.st=n.st;
  p.children.splice(p.children.indexOf(n),0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
-function delMany(){const ns=topSel();if(!ns.length)return;push();const p=ns[0]._p;ns.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1)});msel.clear();setMulti(false);sel=p.id;render();queueSave();toast(`${ns.length}個のトピックを削除しました`)}
+function delMany(){const ns=topSel();if(!ns.length)return;push();const p=ns[0]._p;ns.forEach(n=>{if(isJ(n)){const q=n._p;q.children.splice(q.children.indexOf(n),1);floatOut(n,{x:n._x||0,y:n._y||0})}else topicToBranch(n)});msel.clear();setMulti(false);sel=p.id;render();queueSave();toast(`${ns.length}個を消しました(枝と、その先のものは残しています)`)}
 function editEdge(n,k){
  if(!n)return;
  if(k==='j'||isJ(n)){askText('枝に書く説明(空でもOK)',n.text||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.text||''))return;push();n.text=v;sel=n.id;render();queueSave()},'例:4つの部分、場所、原因');return}
@@ -1699,11 +1711,53 @@ function lineLabel(c){
   p.children.splice(at,1,j);j.children.push(c);selLn=null;sel=j.id;render();queueSave()},'例:4つの部分、原因');
 }
 $('#nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nl]');const c=index[selLn];if(!b||!c)return;const k=b.dataset.nl;
- if(k==='fork')forkLine(c);else if(k==='label')lineLabel(c);else if(k==='move'){selLn=null;sel=c.id;msel.clear();render();startMove()}else if(k==='cut'){selLn=null;sel=c.id;render();detach(c)}});
+ if(k==='fork')forkLine(c);else if(k==='label')lineLabel(c);else if(k==='move'){selLn=null;sel=c.id;msel.clear();render();startMove()}else if(k==='cut')cutLine(c)});
+// a topic set loose keeps its look and its own branches, sitting where it was, with no line coming in
+function floatOut(n,at){
+ if(!n||isG(n))return[];
+ if(isJ(n)){const out=[];n.children.slice().forEach((c,i)=>out.push(...floatOut(c,{x:at.x+40,y:at.y+i*64})));return out}
+ const b=presBox([n.id]),c=isR(n)?(n.color||ROOTC):col(n);
+ const x=b?(b.x0+b.x1)/2:at.x,y=b?(b.y0+b.y1)/2:at.y;
+ n.kind='r';n.fl=1;n.pos={x:Math.round(x),y:Math.round(y)};n.color=c;delete n.side;delete n.el;n.children.forEach(ch=>{delete ch.side});
+ (doc.roots=doc.roots||[]).push(n);return[n];
+}
+// loose topics are moved aside until they no longer sit on top of anything
+function nudgeFloats(list){
+ if(!list||!list.length)return;let moved=false;
+ list.forEach(r=>{if(!r.fl||!r.pos)return;const mine=new Set();walk(r,x=>mine.add(x.id));
+  for(let k=0;k<12;k++){layout();const b=presBox([r.id]);if(!b)break;let hit=null;
+   visible().forEach(x=>{if(hit||mine.has(x.id))return;const o=presBox([x.id]);if(o&&o.x0<b.x1+10&&o.x1>b.x0-10&&o.y0<b.y1+8&&o.y1>b.y0-8)hit=o});
+   if(!hit)break;r.pos.y+=hit.y1+14-(b.y0)+ (b.y1-b.y0)*0;moved=true}});
+ if(moved)render();
+}
+function cutLine(c){
+ // cutting the line into a topic sets the topic loose (with its own branches)
+ if(!c||isR(c)||isG(c)||!c._p)return;const p=c._p;push();p.children.splice(p.children.indexOf(c),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==c.id));
+ const fo=floatOut(c,{x:c._x||0,y:c._y||0});selLn=null;sel=c.id;render();nudgeFloats(fo);queueSave();toast('線を切りました。トピックは離れたまま残っています(ドラッグで別の枝やトピックにつなげます)');
+}
+// the line under the pointer (a wide invisible stroke on each line), skipping lines that belong to what is being dragged
+function lineAt(cx,cy,skip){for(const el of document.elementsFromPoint(cx,cy)){const id=el.dataset&&el.dataset.line;if(!id)continue;const c=index[id];if(c&&!(skip&&skip(c)))return c}return null}
+function attachToLine(n,c){
+ // hang a topic or a branch on a line: the line becomes a branch piece (if it is not one already) and the newcomer joins its end
+ if(!n||!c||n===c)return;const fromRoot=isR(n);
+ if(fromRoot&&n===doc){toast('メインの中心は、ここにはつなげません');return}
+ push();
+ if(fromRoot){doc.roots=doc.roots.filter(x=>x!==n);if(!doc.roots.length)delete doc.roots;['kind','pos','shape','fl'].forEach(k=>delete n[k]);n.children.forEach(ch=>{delete ch.side;delete ch.color})}
+ else{const p=n._p;p.children.splice(p.children.indexOf(n),1);(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));if(isR(p)){delete n.side}}
+ let j=c;if(!isJ(c)){const q=c._p,at=q.children.indexOf(c);j=newBranch(q,'');if(isR(q)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}q.children.splice(at,1,j);j.children.push(c)}
+ delete n.color;j.collapsed=false;j.children.push(n);sel=n.id;selLn=null;render();ensureVisible(n);queueSave();toast('線につなぎました');
+}
 function removeBranch(j){
- // taking a branch piece out: what hung on it hangs on the piece's parent again
- const p=j._p;if(!p)return;push();const at=p.children.indexOf(j);p.children.splice(at,1,...j.children);
- if(isR(p))j.children.forEach(c=>{c.side=j.side===-1?-1:1;c.color=c.color||j.color||freeColor(p)});sel=(j.children[0]||p).id;render();queueSave();toast('枝を外しました(先のトピックは親につなぎ直しました)');
+ // taking a branch away: what hung on it is set loose, nothing else goes
+ const p=j._p;if(!p)return;push();p.children.splice(p.children.indexOf(j),1);
+ const out=floatOut(j,{x:j._x||0,y:j._y||0});sel=(out[0]||p).id;selLn=null;render();nudgeFloats(out);queueSave();
+ toast(out.length?`枝を消しました。先の${out.length}個のトピックは離れたまま残っています`:'枝を消しました');
+}
+function topicToBranch(n){
+ // taking a topic away: its line and its branches stay; they now meet in a bare branch (the fork)
+ const p=n._p,at=p.children.indexOf(n),j={id:uid(),kind:'j',text:'',children:n.children};
+ if(isR(p)){j.side=n.side===-1?-1:1;j.color=n.color||freeColor(p)}else if(n.color&&!isJ(p))j.color=n.color;
+ j.children.forEach(c=>{if(isR(p)){delete c.side}});(p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));p.children.splice(at,1,j);return j;
 }
 const M8=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl';
 function openMore(n,btn){
@@ -1716,7 +1770,8 @@ function openMore(n,btn){
  if(J)it.unshift(['jtxt','✎ 枝の説明を書く','F2'],['unbranch','枝を外す','先のトピックは親へ']);
  if(!R0&&!G)it.push(['bundle',msel.size>1?'⑂ 選んだものを1本の枝にまとめる…':'⑂ 枝を間に入れる…',M8()+'+B']);
  if(conMode()&&!G&&!R0&&!J)it.push(['el','✎ 線に説明を書く','L']);
- if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
+ if(R0&&!G&&n.fl)it.push(['r2b','↪ 別のトピックや枝につなぐ…','つなぐ先をクリック(ドラッグでもOK)'],['unfl','◎ 中心トピックにする','大きな図形に']);
+ else if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  it.push(['root','＋ 中心トピックを追加','']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
  const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋'};
@@ -1725,7 +1780,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
- if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
+ if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='unfl'){push();delete n.fl;render();queueSave()}else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
 $('#bAI').onclick=openAI;
@@ -3247,7 +3302,7 @@ function clean(x,d){
  if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down','concept'].includes(x.layout))n.layout=x.layout;if(d===0&&['round','sketch'].includes(x.cbox))n.cbox=x.cbox;if(d===0&&typeof x.theme==='string'&&/^(note|grid|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
  if(d===0&&x.pos&&isFinite(x.pos.x)&&isFinite(x.pos.y))n.pos={x:+x.pos.x,y:+x.pos.y};
- if(d===0&&Array.isArray(x.roots))n.roots=x.roots.map(r=>{const c=clean(r,1);if(!c)return null;c.kind='r';c.pos={x:+(r.pos&&r.pos.x)||0,y:+(r.pos&&r.pos.y)||0};if(SHAPES.some(z=>z[0]===r.shape))c.shape=r.shape;return c}).filter(Boolean);
+ if(d===0&&Array.isArray(x.roots))n.roots=x.roots.map(r=>{const c=clean(r,1);if(!c)return null;c.kind='r';if(r.fl)c.fl=1;c.pos={x:+(r.pos&&r.pos.x)||0,y:+(r.pos&&r.pos.y)||0};if(SHAPES.some(z=>z[0]===r.shape))c.shape=r.shape;return c}).filter(Boolean);
  if(Array.isArray(x.groups))n.groups=x.groups.filter(g=>g&&typeof g==='object').map(g=>{const gid=typeof g.id==='string'&&/^[\w-]{1,24}$/.test(g.id)&&!SEEN.has(g.id)?g.id:uid();SEEN.add(gid);
   const o={id:gid,kind:'g',text:String(g.text||'').slice(0,40),members:Array.isArray(g.members)?g.members.filter(m=>typeof m==='string'):[],children:Array.isArray(g.children)?g.children.map(c=>clean(c,d+2)).filter(Boolean):[]};
   if(typeof g.color==='string'&&/^#[0-9a-f]{6}$/i.test(g.color))o.color=g.color;return o});
@@ -3555,7 +3610,7 @@ const curSaved=LS.get('mm.cur');const start=live().find(m=>m.id===curSaved)||liv
 let ok=false;if(start){try{doc=JSON.parse(start.data);curId=start.id;sel=doc.id;IMGS=loadImgs(curId);ok=true}catch(e){}}
 if(!ok){openDoc(sample(),null,true);let w=0;try{w=localStorage.getItem('mm.welcomed')}catch(e){}if(!w){try{localStorage.setItem('mm.welcomed','1')}catch(e){}setTimeout(()=>openStart(true),400)}}else{$('#sampleChip').hidden=!start.sample;render();fit()}
 initCloud();initPWA();
-if(document.fonts){let first=true;document.fonts.addEventListener('loadingdone',()=>{render();if(first){first=false;fit()}});
+if(document.fonts){let first=true;const T0=Date.now();document.fonts.addEventListener('loadingdone',()=>{render();if(first){first=false;if(Date.now()-T0<2500)fit()}});
  const txt=[];walk(doc,n=>txt.push(n.text));document.fonts.load(`800 34px "M PLUS Rounded 1c"`,txt.join('')+'あいうえおトピック').then(()=>{render();fit()}).catch(()=>{})}
 }
 </script>
