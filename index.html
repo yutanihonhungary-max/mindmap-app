@@ -808,10 +808,11 @@ function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)})}return}
  const strong=n._d===1&&!CON,fill=strong?c:CON?mix(c,bgx,dark?.9:.95):mix(c,bgx,dark?.82:.9),lum=(()=>{const[r,g,b2]=hx(fill);return(r*.299+g*.587+b2*.114)/255})(),tc=strong?(lum>.62?mix(c,'#000000',.72):'#ffffff'):(dark&&n.hl?'#1d1e22':tcol(c,dark));
  if(CON){
-  // a box drawn by hand: four strokes that run a little past the corners
-  const j=k=>(rnd(n.id,k)-.5)*3.2,o=5,x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;
-  lab.push({t:'box',x:x0,y:y0,w:b.w,h:b.h,rx:2,f:fill,s:'transparent'});
-  lab.push({t:'ln',d:`M${(x0-o).toFixed(1)} ${(y0+j('a')).toFixed(1)}L${(x1+o+2).toFixed(1)} ${(y0+j('b')).toFixed(1)}M${(x1+j('c')).toFixed(1)} ${(y0-o).toFixed(1)}L${(x1+j('d')).toFixed(1)} ${(y1+o+2).toFixed(1)}M${(x1+o).toFixed(1)} ${(y1+j('e')).toFixed(1)}L${(x0-o-2).toFixed(1)} ${(y1+j('f')).toFixed(1)}M${(x0+j('g')).toFixed(1)} ${(y1+o).toFixed(1)}L${(x0+j('h')).toFixed(1)} ${(y0-o-2).toFixed(1)}`,c,w:n._d<=1?2.4:2});
+  // the box: plain (default), rounded, or drawn by hand with straight strokes that run past the corners like a notebook sketch
+  const x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h,bw=n._d<=1?2.4:2,st=doc.cbox||'square';
+  if(st==='sketch'){const o=7,f=v=>v.toFixed(1);lab.push({t:'box',x:x0,y:y0,w:b.w,h:b.h,rx:0,f:fill,s:'transparent'});
+   lab.push({t:'ln',d:`M${f(x0-o)} ${f(y0)}L${f(x1+o)} ${f(y0)}M${f(x0-o)} ${f(y1)}L${f(x1+o)} ${f(y1)}M${f(x0)} ${f(y0-o)}L${f(x0)} ${f(y1+o)}M${f(x1)} ${f(y0-o)}L${f(x1)} ${f(y1+o)}`,c,w:bw})}
+  else lab.push({t:'box',x:x0,y:y0,w:b.w,h:b.h,rx:st==='round'?Math.min(12,b.h/2):3,f:fill,s:c,sw:bw});
   ext(b.x-8,b.y-8,b.x+b.w+8,b.y+b.h+8)}
  else{lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:Math.min(14,b.h/2),f:fill,s:c});ext(b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4)}
  const ty=n._mk[1].y,tx=b.x+b.w/2;let lx=b.x+b.w/2-((n._tw||0)+(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0))/2;
@@ -826,7 +827,7 @@ function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  n._ub=n.url?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.url){lab.push({t:'url',x:lx+s.icon/2,y:ty,a:0,z:s.icon,c:strong?'#ffffff':c,bg:fill,href:n.url});lx+=s.icon+6}
  n._mb=n.ml?{x:lx+s.icon/2,y:ty,a:0}:null;if(n.ml)lab.push({t:'ic',k:'mapk',x:lx+s.icon/2,y:ty,a:0,z:s.icon*.8,c:strong?'#ffffff':c,bg:fill,ring:1});
  n._lk=s.icon;
- if(withSel&&(sel===n.id||msel.has(n.id)))lab.push({t:'fsel',x:b.x-6,y:b.y-6,w:b.w+12,h:b.h+12,c});
+ if(withSel&&(sel===n.id||msel.has(n.id)))lab.push({t:'fsel',x:b.x-6,y:b.y-6,w:b.w+12,h:b.h+12,c,rx:CON?(doc.cbox==='round'?16:6):Math.min(20,(b.h+12)/2)});
  if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
 }
 function setLayout(m){if(!LAYOUTS[m]||layMode()===m)return;push();if(m==='lr')delete doc.layout;else doc.layout=m;LAYK=null;render();setTimeout(fit,30);queueSave();toast('レイアウト: '+LAYOUTS[m])}
@@ -1190,10 +1191,10 @@ function toSVG(it){
 function svgOne(o){{
   if(o.t==='p')return`<path d="${o.d}" fill="${o.f}"${o.fx?` filter="url(#${o.fx})"`:''}/>`;
   if(o.t==='frm')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="22" fill="${o.f}" stroke="${o.c}" stroke-width="2.4"/>`;
-  if(o.t==='fsel')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="28" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="7 6"/>`;
+  if(o.t==='fsel')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="${(o.rx!=null?o.rx:Math.min(28,o.h/2)).toFixed(1)}" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="7 6"/>`;
   if(o.t==='grp')return`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${o.c}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${(q.w+5).toFixed(1)}"/>`).join('')+`</g><g stroke="${o.f}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${q.w.toFixed(1)}"/>`).join('')+'</g></g>';
   if(o.t==='ln')return`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  if(o.t==='box')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="${o.rx.toFixed(1)}" fill="${o.f}" stroke="${o.s}" stroke-width="2"${o.dash?' stroke-dasharray="6 4"':''}/>`;
+  if(o.t==='box')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="${o.rx.toFixed(1)}" fill="${o.f}" stroke="${o.s}" stroke-width="${o.sw||2}"${o.dash?' stroke-dasharray="6 4"':''}/>`;
   if(o.t==='msk')return`<g class="msk${o.pk?' pk':''}"><path d="${o.d}" fill="none" stroke="${o.e}" stroke-width="${(o.w+3).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/><path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   if(o.t==='hl')return`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${o.op}" filter="url(#mmhl)"${o.scr?' style="mix-blend-mode:screen"':''}/>`;
   if(o.t==='gtag')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="24" rx="12" fill="${o.c}"/><text x="${(o.x+o.w/2).toFixed(1)}" y="${(o.y+17.5).toFixed(1)}" font-size="15" font-weight="800" fill="${o.tc||'#2b2a25'}" text-anchor="middle">${esc(o.s)}</text>`;
@@ -1226,7 +1227,7 @@ function drawCanvas(ctx,it){
   else if(o.t==='lt'){const r=new Path2D();r.roundRect?r.roundRect(o.x-o.w/2,o.y-13,o.w,26,13):r.rect(o.x-o.w/2,o.y-13,o.w,26);ctx.fillStyle=o.bg;ctx.fill(r);ctx.lineWidth=1.5;ctx.strokeStyle=o.c;ctx.stroke(r);ctx.font=`700 15px ${FONT}`;ctx.fillStyle=o.c;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(o.s,o.x,o.y+5.5)}
   else if(o.t==='root'){ctx.save();ctx.translate(o.ox||0,o.oy||0);ctx.lineJoin='round';const P=new Path2D(o.d);ctx.fillStyle=o.f;ctx.fill(P);ctx.lineWidth=3.2;ctx.strokeStyle=o.s;ctx.stroke(P);if(o.d2){ctx.globalAlpha=.55;ctx.lineWidth=1.3;ctx.rotate(1.6*Math.PI/180);ctx.scale(1.018,1.03);ctx.stroke(new Path2D(o.d2))}ctx.restore()}
   else if(o.t==='ln'){ctx.save();ctx.strokeStyle=o.c;ctx.lineWidth=o.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(o.d));ctx.restore()}
-  else if(o.t==='box'){ctx.save();ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,o.rx);ctx.fillStyle=o.f;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=o.s;if(o.dash)ctx.setLineDash([6,4]);ctx.stroke();ctx.restore()}
+  else if(o.t==='box'){ctx.save();ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,o.rx);ctx.fillStyle=o.f;ctx.fill();ctx.lineWidth=o.sw||2;ctx.strokeStyle=o.s;if(o.dash)ctx.setLineDash([6,4]);ctx.stroke();ctx.restore()}
   else if(o.t==='tx'){ctx.font=`${o.wt} ${o.fs}px ${FONT}`;ctx.fillStyle=o.f;ctx.textAlign=o.mid?'center':'left';ctx.textBaseline='alphabetic';
    if(o.a){ctx.save();ctx.translate(o.x,o.cy);ctx.rotate(o.a*Math.PI/180);ctx.fillText(o.s,0,o.fs*.35);ctx.restore()}else ctx.fillText(o.s,o.x,o.y)}
   else if(o.t==='elh'){}
@@ -2424,11 +2425,12 @@ function openView(btn){
   <button class="mi" data-v="find">🔍 マップ内を検索<small>Ctrl+F</small></button>
   <button class="mi" data-v="pres">▶ スライドで見せる<small>→ で進む</small></button></div><div>
   <div class="mh">レイアウト</div>${layTiles(lm)}
+  ${lm==='concept'?`<div class="mh">枠の形(コンセプトマップ)</div><div class="fseg">${[['square','四角'],['round','角丸'],['sketch','はみ出し線']].map(([k,v])=>`<button data-cbox="${k}" aria-pressed="${(doc.cbox||'square')===k}" style="${(doc.cbox||'square')===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
   <div class="mh">表示する階層</div>${foldSeg()}
   <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="root">＋ 中心トピックを追加<small>同じページに別のテーマ</small></button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">📖 用語の説明<small>中心トピック・トピック・枝</small></button></div></div>`;
  openPop($('#popView'),btn);
 }
-$('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
+$('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
  if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='terms')openTerms();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openTerms(){
@@ -3208,7 +3210,7 @@ function clean(x,d){
  if(x.group&&typeof x.group.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.group.c)){n.group={c:x.group.c};if(typeof x.group.t==='string'&&x.group.t.trim())n.group.t=x.group.t.slice(0,40);if(typeof x.group.w==='number'&&x.group.w!==1)n.group.w=clamp(x.group.w,.6,1.7)}
  if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;if(typeof x.el==='string'&&x.el.trim())n.el=x.el.trim().slice(0,40);if(typeof x.jl==='string'&&x.jl.trim())n.jl=x.jl.trim().slice(0,40);if(typeof x.st==='string'&&x.st.trim())n.st=x.st.trim().slice(0,40);if(x.ms&&typeof x.ms==='object'&&+x.ms.c>0)n.ms={b:+x.ms.b||0,c:+x.ms.c||0,w:+x.ms.w||0,d:+x.ms.d||0,t:+x.ms.t||0,g:['o','m','x'].includes(x.ms.g)?x.ms.g:'m'};
  if(typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color))n.color=x.color;
- if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down','concept'].includes(x.layout))n.layout=x.layout;if(d===0&&typeof x.theme==='string'&&/^(note|grid|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
+ if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down','concept'].includes(x.layout))n.layout=x.layout;if(d===0&&['round','sketch'].includes(x.cbox))n.cbox=x.cbox;if(d===0&&typeof x.theme==='string'&&/^(note|grid|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
  if(d===0&&x.pos&&isFinite(x.pos.x)&&isFinite(x.pos.y))n.pos={x:+x.pos.x,y:+x.pos.y};
  if(d===0&&Array.isArray(x.roots))n.roots=x.roots.map(r=>{const c=clean(r,1);if(!c)return null;c.kind='r';c.pos={x:+(r.pos&&r.pos.x)||0,y:+(r.pos&&r.pos.y)||0};if(SHAPES.some(z=>z[0]===r.shape))c.shape=r.shape;return c}).filter(Boolean);
