@@ -809,7 +809,7 @@ function conConn(p,n,c,dark,withSel,it,lab,ext){
  const f=v=>v.toFixed(1),dd=`M${f(A.x)} ${f(A.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(K.x)} ${f(K.y)}`+(T?`L${f(B.x)} ${f(B.y)}`:'');n._ld=dd;it.push({t:'ln',d:dd,c,w});
  if(isJ(n))return;
  let q,ang;if(T){q={x:(K.x+B.x)/2-4,y:B.y};ang=0}else{q=bez(A,c1,c2,B,.5);const q2=bez(A,c1,c2,B,.52);ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI}
- if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&sel===n.id)conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
+ if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&(sel===n.id||selLn===n.id))conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
 }
 function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
  // a stretch of line with its words above it, and a dot where it forks
@@ -1400,14 +1400,14 @@ function navTarget(n,k){
  sib=sib.filter(c=>navPos(c).y!=null).sort((a,b)=>dn?navPos(a).x-navPos(b).x:navPos(a).y-navPos(b).y);
  return sib[sib.indexOf(n)+(d==='next'?1:-1)]||null;
 }
-// lego order: every step goes topic → branch → topic. A topic's own line counts as its branch, unless a branch piece already stands before it
+// every piece gets a stop: a topic, the line into it (where its words go, even after a branch piece), and each branch piece
 const lineOK=m=>!!(m&&m._ld&&!isR(m)&&!isG(m));
 function selectLine(m){sel=null;selLn=m.id;selLnT=.5;render();ensureVisible(m)}
 function nav(k){
  const n=index[sel]||doc,d=navDir(n,k),t=navTarget(n,k);
- if(d==='in'&&!isR(n)&&!isJ(n)&&!isG(n)&&n._p&&!isJ(n._p)&&!isG(n._p)&&lineOK(n)){selectLine(n);return}
+ if(d==='in'&&!isR(n)&&!isJ(n)&&!isG(n)&&n._p&&!isG(n._p)&&lineOK(n)){selectLine(n);return}
  if(!t)return;
- if(d&&d.startsWith('out')&&!isJ(n)&&!isG(n)&&!isJ(t)&&lineOK(t)){selectLine(t);return}
+ if(d&&d.startsWith('out')&&!isG(n)&&!isJ(t)&&lineOK(t)){selectLine(t);return}
  sel=t.id;selLn=null;render();ensureVisible(t);
 }
 // with a line selected: along it to its topic, back to where it starts, or to the line beside it
@@ -3671,6 +3671,19 @@ function initPWA(){
  addEventListener('appinstalled',()=>{instEvt=null;showAppBtn()});
  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
  showAppBtn();
+ // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
+ if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
+}
+const APPV='mindmap-v44';
+function checkUpdate(){
+ if(document.hidden||$('#updBar'))return;
+ fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
+}
+function showUpdate(){
+ const b=document.createElement('button');b.id='updBar';b.textContent='新しい版があります。タップで更新';
+ b.style.cssText='position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:#2b2c30;color:#fff;border:0;border-radius:999px;padding:10px 18px;font:700 14px/1.2 inherit;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer';
+ b.onclick=()=>{try{if(editing)commit()}catch(e){}try{saveNow()}catch(e){}if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).finally(()=>location.reload());else location.reload()};
+ document.body.append(b);
 }
 $('#bApp').addEventListener('click',appAction);
 {const bars=['#bar','#mbar','#lbar'].map(q=>$(q)),cur=()=>bars.find(b=>!b.hidden&&b.scrollWidth>b.clientWidth+2);
