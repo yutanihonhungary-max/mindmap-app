@@ -625,7 +625,7 @@ const laidOut=()=>{const out=[];const f=n=>{out.push(n);if(!LCo(n)){n.children.f
 function lay(n,d,side,par){
  const s0=sp(d),s=isJ(n)?{...s0,fs:Math.round(s0.fs*.8),wt:700,icon:0}:s0;n._d=d;n._s=side;n._p=par;n._st=s;
  const TH=n._th;n._tw=TH?0:n.text||!n.img?textW(n.text,s):0;n._lk=Math.round(s.icon*.9);n._c0=TH?0:n._tw+(n.icon?8+s.icon:0)+(n.url?8+n._lk:0)+(n.ml?8+n._lk:0);
- const ph=!TH&&n.img&&IMGS[n.img];if(ph){const w=[0,180,150,124,108][Math.min(d,4)]*({s:.7,l:1.45}[n.imgS]||1);n._iw=w;n._ih=Math.min(w*1.35,w*ph.h/ph.w)}else n._iw=n._ih=0;
+ const pd=!TH&&photoDims(n,[0,180,150,124,108][Math.min(d,4)]*({s:.7,l:1.45}[n.imgS]||1));if(pd){n._iw=pd.w;n._ih=pd.h;n._phs=pd.parts}else{n._iw=n._ih=0;n._phs=null}
  n._cw=Math.max(n._c0,n._iw);n._off=(n._cw-n._c0)/2;
  n._ph=!!n._ih;if(n._ph){n._cap=n.text?s.fs*1.35:0;n._capW=n.text?n._tw+(n.icon?8+s.icon:0):0}
  n._w=n._ph?Math.max(n._iw+10,n._capW||0)+(d===1?14:8):n._cw+12+(d===1?30:18);if(isJ(n))n._w=Math.max(46,n._w);
@@ -740,8 +740,8 @@ function cardSize(n,d){
  if(isJ(n)){const lw=elW(n.text,d);n._tw=lw;if(layMode()==='down'){n._bw=Math.max(24,lw*2+28);n._bh=40}else{n._bw=Math.max(44,lw+28);n._bh=26}n._cim=null;return}
  mc.font=`${s.wt} ${s.fs}px ${FONT}`;const tw0=n.text?mc.measureText(n.text).width:0;n._tw=tw0;
  const extra=(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0);let w=Math.max(s.h*1.6,tw0+extra+s.pad*2),h=s.h;
- const ph=n.img&&IMGS[n.img];n._cim=null;
- if(ph){const iw=Math.min(180,Math.max(110,w-16)),ih=Math.min(150,iw*ph.h/ph.w);n._cim={w:iw,h:ih};w=Math.max(w,iw+16);h=ih+(n.text?s.h:12)+8}
+ n._cim=null;const pd=photoDims(n,Math.min(180,Math.max(110,w-16)),Math.min(300,Math.max(200,w-16)));
+ if(pd){const ih=Math.min(150,pd.h),f=ih/pd.h;n._cim={w:pd.w*f,h:ih,parts:pd.parts&&pd.parts.map(q=>({...q,w:q.w*f,dx:q.dx*f}))};w=Math.max(w,pd.w*f+16);h=ih+(n.text?s.h:12)+8}
  n._bw=w;n._bh=h;
 }
 const cKids=n=>LCo(n)?[]:olKids(n);
@@ -843,7 +843,7 @@ function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
   ext(b.x-8,b.y-8,b.x+b.w+8,b.y+b.h+8)}
  else{lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:Math.min(14,b.h/2),f:fill,s:c});ext(b.x-4,b.y-4,b.x+b.w+4,b.y+b.h+4)}
  const ty=n._mk[1].y,tx=b.x+b.w/2;let lx=b.x+b.w/2-((n._tw||0)+(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0))/2;
- if(n._cim){const im=n._cim;lab.push({t:'img',id:n.id,k:n.img,x:tx,y:b.y+8+im.h/2,a:0,w:im.w,h:im.h,c,bg:bgx})}
+ if(n._cim){const im=n._cim;pushPhotos(lab,n,{x:tx,y:b.y+8+im.h/2,a:0,w:im.w,h:im.h},im.parts,c,bgx,false)}
  if(n.icon&&ICONS[n.icon]){lab.push({t:'ic',k:n.icon,x:lx+s.icon/2,y:ty,a:0,z:s.icon,c:strong?tc:c,bg:fill});lx+=s.icon+8}
  const tcx=lx+(n._tw||0)/2;
  if(n.hl)lab.push({t:'hl',d:`M${(lx-4).toFixed(1)} ${ty.toFixed(1)}L${(lx+(n._tw||0)+4).toFixed(1)} ${ty.toFixed(1)}`,w:s.fs*1.2,c:n.hl,op:dark?.5:.75});
@@ -1019,8 +1019,20 @@ const rnd=(id,k)=>{let h=2166136261;const s=id+k;for(let i=0;i<s.length;i++){h^=
 const bez=(a,b,c,d,t)=>{const u=1-t;return{x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y}};
 const gw={};const adv=(ch,s)=>{const k=s.wt+'|'+s.fs+'|'+ch;if(gw.__f!==FONT){for(const q in gw)delete gw[q];gw.__f=FONT}if(gw[k]==null){mc.font=`${s.wt} ${s.fs}px ${FONT}`;gw[k]=mc.measureText(ch).width}return gw[k]};
 const textW=(t,s)=>[...(t||'　')].reduce((a,c)=>a+adv(c,s),0);
+const imgKeys=n=>[n.img,n.img2].filter(Boolean);
+function photoDims(n,base,maxW2){
+ const ks=imgKeys(n).filter(k=>IMGS[k]);if(!ks.length)return null;
+ if(ks.length===1){const ph=IMGS[ks[0]],w=base,h=Math.min(w*1.35,w*ph.h/ph.w);return{w,h,parts:null,cut:!!ph.cut}}
+ const gap=14,a=ks.map(k=>IMGS[k].w/IMGS[k].h),W=maxW2||base*1.6,h=Math.min(base*1.15,(W-gap)/(a[0]+a[1])),ws=a.map(x=>x*h),tot=ws[0]+ws[1]+gap;
+ return{w:tot,h,cut:ks.every(k=>IMGS[k].cut),parts:[{k:ks[0],w:ws[0],dx:-tot/2+ws[0]/2},{k:ks[1],w:ws[1],dx:tot/2-ws[1]/2}]};
+}
+// one picture item per photo; two photos share the block, side by side, turned with it
+function pushPhotos(lab,n,o,parts,c,bg,sel){
+ if(!parts){lab.push({t:'img',id:n.id,k:imgKeys(n).find(k=>IMGS[k]),...o,c,bg,sel});return}
+ const a=(o.a||0)*Math.PI/180;parts.forEach(q=>lab.push({t:'img',id:n.id,k:q.k,x:o.x+q.dx*Math.cos(a),y:o.y+q.dx*Math.sin(a),a:o.a||0,w:q.w,h:o.h,c,bg,sel}));
+}
 function geomPhoto(n){
- const s=n._st,sd=n._s,p=n._p,cut=IMGS[n.img]&&IMGS[n.img].cut,W=n._iw+(cut?0:10),H=n._ih+(cut?0:10);
+ const s=n._st,sd=n._s,p=n._p,cut=imgKeys(n).every(k=>IMGS[k]&&IMGS[k].cut),W=n._iw+(cut?0:10),H=n._ih+(cut?0:10);
  const a=(rnd(n.id,'r')-.5)*7*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),cx=n._x+sd*(Math.max(W,n._capW||0)/2+3),cy=n._y;
  const rot=(x,y)=>({x:cx+x*ca-y*sa,y:cy+x*sa+y*ca}),Pi=rot(-sd*W/2,0),Po=rot(sd*W/2,0),dv={x:sd*ca,y:sd*sa};
  let P0,pd,w0;if(isR(p)){const o=RO(p);P0={x:o.x+sd*o.rx*.42,y:o.y+clamp((cy-o.y)*.3,-o.ry*.45,o.ry*.45)};pd=nrm(sd,clamp((Pi.y-P0.y)/Math.max(80,Math.abs(Pi.x-P0.x)),-1.4,1.4));w0=s.w0}else{P0=p._P2;pd=p._ed;w0=Math.min(s.w0,p._st.w2)}
@@ -1176,7 +1188,7 @@ function build(dark,withSel,bgc){HALOC=bgc||(dark?'#17181a':'#ffffff');
   if(withSel&&memPicked(n)&&n._mk&&n._mk.length)lab.push({t:'msk',pk:1,d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
   if(withSel&&MEM.on&&n._mk&&n._mk.length){const M=n._mk,a=M[0],z=M[M.length-1],q=M[M.length>>1];memDeco(n,lab,{x0:Math.min(a.x,z.x),x1:Math.max(a.x,z.x),cx:q.x,cy:q.y},s.fs,c,c,dark)}
   if(L.ic&&!n._th)lab.push({t:'ic',k:n.icon,x:L.ic.x,y:L.ic.y,a:L.ic.a,z:s.icon,c,bg:bgc||(dark?'#17181a':'#ffffff')});
-  if(n._im&&!n._th)lab.push({t:'img',id:n.id,k:n.img,...n._im,c,bg:bgc||(dark?'#222326':'#ffffff'),sel:withSel&&(sel===n.id||msel.has(n.id))});
+  if(n._im&&!n._th)pushPhotos(lab,n,n._im,n._phs,c,bgc||(dark?'#222326':'#ffffff'),withSel&&(sel===n.id||msel.has(n.id)));
   if(n._ub&&!n._th)lab.push({t:'url',x:n._ub.x,y:n._ub.y,a:n._ub.a,z:n._lk,c,bg:bgc||(dark?'#17181a':'#ffffff'),href:n.url});
   if(n._mb&&!n._th)lab.push({t:'ic',k:'mapk',x:n._mb.x,y:n._mb.y,a:n._mb.a,z:n._lk*.8,c,bg:bgc||(dark?'#17181a':'#ffffff'),ring:1});
   if(isJ(n)&&!n.collapsed&&n.children.length>1){const P=n._P2,r=Math.max(3,s.w2*1.2);lab.push({t:'p',d:`M${(P.x-r).toFixed(1)} ${P.y.toFixed(1)}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`,f:c})}
@@ -1325,7 +1337,7 @@ function redo(){if(!fut.length)return;hist.push(ser());restore(fut.pop())}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let IMGS={};const IMC={};let warnedFull=false;
 const loadImgs=id=>{try{const o=JSON.parse(LS.get('mm.img.'+id)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}};
-function usedImgs(r){const u={};walk(r,n=>{if(n.img&&IMGS[n.img])u[n.img]=IMGS[n.img]});return u}
+function usedImgs(r){const u={};walk(r,n=>imgKeys(n).forEach(k=>{if(IMGS[k])u[k]=IMGS[k]}));return u}
 function getIM(key){const d=IMGS[key];if(!d)return null;let im=IMC[key];if(!im||im._s!==d.s){im=new Image();im._s=d.s;im.onload=()=>render();im.src=d.s;IMC[key]=im}return im}
 const imgsReady=()=>Promise.all(Object.keys(usedImgs(doc)).map(k=>{const im=getIM(k);return im&&im.decode?im.decode().catch(()=>{}):0}));
 let maps=[];try{maps=JSON.parse(LS.get('mm.maps')||'[]');if(!Array.isArray(maps))maps=[]}catch(e){maps=[]}
@@ -1511,7 +1523,7 @@ ed.addEventListener('paste',async e=>{
  e.preventDefault();const n=editing,isNew=edNew;pastingImg=true;
  try{const phs=await grabPhotos(g);if(!index[n.id])return;
   if(!phs.length){if(g.text&&editing===n)ed.setRangeText(g.text,ed.selectionStart,ed.selectionEnd,'end');toast(PASTE_FAIL);return}
-  if(!isNew)push();n.img=storePhoto(phs[0]);
+  if(!isNew)push();if(n.img&&IMGS[n.img]&&!n.img2&&!isR(n))n.img2=storePhoto(phs[0]);else n.img=storePhoto(phs[0]);
   for(const ph of phs.slice(1))n.children.push(N('',{img:storePhoto(ph)}));
   render();queueSave();toast(phs.length>1?`写真を${phs.length}枚貼り付けました`:'写真を貼り付けました(文字はそのまま入力できます)');
  }finally{pastingImg=false;if(editing===n){ed.focus();posEditor()}}
@@ -1583,7 +1595,7 @@ function endPtr(e){
   if(MEM.on&&d.id&&memElig(index[d.id])){sel=d.id;lastTap={id:null,t:0};memFlip(index[d.id]);return}
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
-  render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY});return}
+  render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY},ph._hitF);return}
  if(dragN){const w=toWorld(e.clientX,e.clientY),L=dragN._dl;dragN._dl=null;if(L&&!dropT)attachToLine(dragN,L,L._lt,true);else dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
@@ -1623,7 +1635,7 @@ function setPhoto(n,ph){push();n.img=storePhoto(ph);render();ensureVisible(n);qu
 let phMode=null;
 function pickPhoto(mode,id){phMode={mode,id};closePops();$('#imgIn').click()}
 $('#imgIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!phMode)return;const m=phMode;phMode=null;
- try{const ph=await loadPhoto(f),n=index[m.id];if(!n)return;if(m.mode==='add')addPhotoChild(n,ph);else setPhoto(n,ph)}catch(err){toast('この画像は読み込めませんでした')}});
+ try{const ph=await loadPhoto(f),n=index[m.id];if(!n)return;if(m.mode==='add')addPhotoChild(n,ph);else if(m.mode==='set2'){push();n.img2=storePhoto(ph);render();ensureVisible(n);queueSave();toast('2枚目の写真を付けました')}else setPhoto(n,ph)}catch(err){toast('この画像は読み込めませんでした')}});
 /* ---------- more branch operations: insert between, transplant, copy/paste, re-centre, extra centres ---------- */
 const ROOTPAL=['#E07A5F','#3D9BD9','#8E6CC9','#3FA68C','#D9A13D'];
 function addRoot(){
@@ -1702,7 +1714,7 @@ function moveTo(ids,t){
 }
 let CLIP=null;try{CLIP=JSON.parse(LS.get('mm.clip')||'null')}catch(e){}
 const plain=n=>JSON.parse(JSON.stringify(n,(k,v)=>k[0]==='_'?undefined:v));
-function clipOf(ns){const ims={};ns.forEach(n=>walk(n,m=>{if(m.img&&IMGS[m.img])ims[m.img]=IMGS[m.img]}));
+function clipOf(ns){const ims={};ns.forEach(n=>walk(n,m=>imgKeys(m).forEach(k=>{if(IMGS[k])ims[k]=IMGS[k]})));
  const text=ns.map(n=>{const o=[],f=(m,d)=>{o.push('  '.repeat(d)+'- '+(isJ(m)?'⑂ '+(m.text||''):(m.el?`[${m.el}] `:'')+(m.text||'写真')));m.children.forEach(c=>f(c,d+1))};f(n,0);return o.join('\n')}).join('\n');
  return{nodes:ns.map(plain),imgs:ims,text}}
 function copySel(cut){
@@ -2807,12 +2819,12 @@ function hitPhoto(w){
  // topmost photo under a world point → node
  const its=S&&S.it?S.it.filter(o=>o.t==='img'&&o.id):[];
  for(let i=its.length-1;i>=0;i--){const o=its[i],a=-(o.a||0)*Math.PI/180,dx=w.x-o.x,dy=w.y-o.y,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);
-  if(Math.abs(x)<=o.w/2+4&&Math.abs(y)<=o.h/2+4)return index[o.id]||null}
+  if(Math.abs(x)<=o.w/2+4&&Math.abs(y)<=o.h/2+4){const m=index[o.id];if(m)m._hitF=o.k===m.img2?'img2':'img';return m||null}}
  return null;
 }
-function openPip(n,at){
- const d=n&&n.img&&IMGS[n.img];if(!d)return;
- let ex=PIPS.get(n.id);if(ex&&ex.dead){if(ex.os&&ex.os.win&&!ex.os.win.closed){try{ex.os.win.focus()}catch(e){}return}PIPS.delete(n.id);ex=null}
+function openPip(n,at,F){
+ F=F==='img2'?'img2':'img';const d=n&&n[F]&&IMGS[n[F]];if(!d)return;const pk=F==='img'?n.id:n.id+'~2';
+ let ex=PIPS.get(pk);if(ex&&ex.dead){if(ex.os&&ex.os.win&&!ex.os.win.closed){try{ex.os.win.focus()}catch(e){}return}PIPS.delete(pk);ex=null}
  if(ex){ex.el.style.zIndex=++pipZ;ex.el.classList.remove('flash');void ex.el.offsetWidth;ex.el.classList.add('flash');return}
  if(PIPS.size>=8){const first=PIPS.values().next().value;closePip(first)}
  const R=stage.getBoundingClientRect(),mob=R.width<560,ar=d.w/d.h;
@@ -2822,7 +2834,7 @@ function openPip(n,at){
  const el=document.createElement('div');el.className='pip';el.setAttribute('role','dialog');el.style.zIndex=++pipZ;
  el.innerHTML=`<div class="piph"><span class="pipt"></span><button class="pipb" data-p="zoom" title="等倍・全体表示を切り替え(ダブルクリックでも)" aria-label="拡大表示の切り替え">⤢</button>${'documentPictureInPicture' in window?'<button class="pipb" data-p="os" title="ほかのアプリより手前に出す小窓で開く" aria-label="最前面の小窓で開く">⧉</button>':''}<button class="pipb" data-p="edit" title="写真を編集" aria-label="写真を編集">✎</button><button class="pipb" data-p="x" title="閉じる" aria-label="閉じる">✕</button></div><div class="pipv"><img alt="" draggable="false"></div><div class="pipr" aria-hidden="true"></div>`;
  pipLayer().appendChild(el);
- const P={id:n.id,key:n.img,el,img:el.querySelector('img'),v:el.querySelector('.pipv'),z:1,px:0,py:0};PIPS.set(n.id,P);
+ const P={id:n.id,F,pk,key:n[F],el,img:el.querySelector('img'),v:el.querySelector('.pipv'),z:1,px:0,py:0};PIPS.set(pk,P);
  const place=(nx,ny,nw,nh)=>{const r=stage.getBoundingClientRect();nw=clamp(nw,160,r.width-8);nh=clamp(nh,120,r.height-8);nx=clamp(nx,4-nw+80,r.width-80);ny=clamp(ny,4,r.height-40);Object.assign(el.style,{left:nx+'px',top:ny+'px',width:nw+'px',height:nh+'px'});P.x=nx;P.y=ny;P.w=nw;P.h=nh};
  place(x,y,W,H);pipSync(P);
  const front=()=>{el.style.zIndex=++pipZ};
@@ -2860,13 +2872,13 @@ function pipZoom(P,z,cx,cy){
  P.v.style.cursor=z>1?'grab':'zoom-in';
 }
 function pipSync(P){
- const n=index[P.id],d=n&&n.img&&IMGS[n.img];if(!d){closePip(P);return}
- P.el.querySelector('.pipt').textContent=(n.text||'').trim()||'写真';
- if(P.img.dataset.k!==n.img){P.key=n.img;P.img.dataset.k=n.img;P.img.src=d.s;P.el.classList.toggle('cut',!!d.cut);P.z=1;P.px=P.py=0}
+ const n=index[P.id],K=n&&n[P.F||'img'],d=K&&IMGS[K];if(!d){closePip(P);return}
+ P.el.querySelector('.pipt').textContent=((n.text||'').trim()||'写真')+(P.F==='img2'?' (2枚目)':'');
+ if(P.img.dataset.k!==K){P.key=K;P.img.dataset.k=K;P.img.src=d.s;P.el.classList.toggle('cut',!!d.cut);P.z=1;P.px=P.py=0}
  requestAnimationFrame(()=>pipZoom(P,P.z));
- if(P.os&&P.os.img&&P.os.img.dataset.k!==n.img){P.os.img.src=d.s;P.os.img.dataset.k=n.img}
+ if(P.os&&P.os.img&&P.os.img.dataset.k!==K){P.os.img.src=d.s;P.os.img.dataset.k=K}
 }
-function closePip(P){if(!P)return;P.el.remove();PIPS.delete(P.id);if(P.os&&P.os.win&&!P.os.win.closed)P.os.win.close()}
+function closePip(P){if(!P)return;P.el.remove();PIPS.delete(P.pk||P.id);if(P.os&&P.os.win&&!P.os.win.closed)P.os.win.close()}
 async function pipToOS(P){
  // real always-on-top window (Chrome / Edge on computers)
  const d=IMGS[P.key];if(!d)return;
@@ -2874,11 +2886,11 @@ async function pipToOS(P){
   win.document.title=P.el.querySelector('.pipt').textContent;
   win.document.body.style.cssText='margin:0;background:'+(isDark()?'#17181a':'#fff')+';display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden';
   const im=win.document.createElement('img');im.src=d.s;im.dataset.k=P.key;im.style.cssText='max-width:100%;max-height:100%;object-fit:contain';win.document.body.appendChild(im);
-  P.os={win,img:im};win.addEventListener('pagehide',()=>{P.os=null});P.el.remove();PIPS.delete(P.id);PIPS.set(P.id,{...P,el:document.createElement('div'),dead:true});
+  P.os={win,img:im};win.addEventListener('pagehide',()=>{P.os=null});P.el.remove();PIPS.delete(P.pk||P.id);PIPS.set(P.pk||P.id,{...P,el:document.createElement('div'),dead:true});
   toast('最前面の小窓で開きました');
  }catch(e){toast('このブラウザでは最前面の小窓を開けませんでした')}
 }
-function syncPips(){PIPS.forEach(P=>{if(P.dead){if(!P.os||P.os.win.closed){PIPS.delete(P.id);return}const n=index[P.id];if(!n||!n.img||!IMGS[n.img]){P.os.win.close();PIPS.delete(P.id);return}if(P.os.img.dataset.k!==n.img){P.os.img.src=IMGS[n.img].s;P.os.img.dataset.k=n.img}return}pipSync(P)})}
+function syncPips(){PIPS.forEach(P=>{const pk=P.pk||P.id,F=P.F||'img';if(P.dead){if(!P.os||P.os.win.closed){PIPS.delete(pk);return}const n=index[P.id],K=n&&n[F];if(!K||!IMGS[K]){P.os.win.close();PIPS.delete(pk);return}if(P.os.img.dataset.k!==K){P.os.img.src=IMGS[K].s;P.os.img.dataset.k=K}return}pipSync(P)})}
 addEventListener('resize',()=>PIPS.forEach(P=>{if(!P.dead)pipZoom(P,P.z)}));
 /* ---------- photo editor ---------- */
 const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c};
@@ -2895,8 +2907,8 @@ function stickerCv(src){
  ring(r+1.6,'rgba(0,0,0,.2)');ring(r,'#ffffff');o.drawImage(src,r+2,r+2);return out;
 }
 function fitCv(c,M){const k=Math.min(1,M/Math.max(c.width,c.height));if(k===1)return c;const o=mkCv(c.width*k,c.height*k);o.getContext('2d').drawImage(c,0,0,o.width,o.height);return o}
-async function openPhotoEditor(n){
- const d=n.img&&IMGS[n.img];if(!d)return;closePops();
+async function openPhotoEditor(n,F){
+ F=F||'img';const d=n[F]&&IMGS[n[F]];if(!d)return;closePops();
  const orig=d.o||{s:d.s,w:d.w,h:d.h};let work,ink,cut=!!d.cut,tool='lasso',adj={b:100,c:100,s:100};const hs=[];
  // drawing options (kept between edits)
  const PO=window.__peOpt||(window.__peOpt={col:'#e0457b',pw:1,mw:1,ts:1,rim:true});
@@ -3000,22 +3012,25 @@ async function openPhotoEditor(n){
    // keep the photo and the drawing apart so they stay editable next time
    if(cut||hasInk){const P=fitCv(photo,720);ph.e=cut?P.toDataURL('image/png'):P.toDataURL('image/jpeg',.85)}
    if(hasInk)ph.k=fitCv(ink,720).toDataURL('image/png');
-   $('#modal').hidden=true;c.innerHTML='';push();n.img=storePhoto(ph);render();queueSave();toast('写真を更新しました');
+   $('#modal').hidden=true;c.innerHTML='';push();n[F]=storePhoto(ph);render();queueSave();toast('写真を更新しました');
   };
   const inkUsed=()=>{const d=ink.getContext('2d').getImageData(0,0,ink.width,ink.height).data;for(let i=3;i<d.length;i+=16)if(d[i])return true;return false};
   new ResizeObserver(()=>show()).observe(box);optUI();show();
  });
 }
 function openPhoto(n,btn){
- const has=!!(n.img&&IMGS[n.img]),cur=n.imgS||'m',body=$('#phBody');
- body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真のトピックを追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>':''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
+ const has=!!(n.img&&IMGS[n.img]),has2=!!(n.img2&&IMGS[n.img2]),cur=n.imgS||'m',body=$('#phBody');
+ body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真のトピックを追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>'+(isR(n)?'':has2?'<button class="btn" id="phEdit2">✂ 2枚目を編集</button><button class="btn" id="phSet2">2枚目を変える</button><button class="btn" id="phOff2">2枚目を外す</button>':'<button class="btn pri" id="phSet2">＋ 2枚目の写真を付ける</button>'):''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 コピーした画像を貼り付け</button><p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
  const q=id=>body.querySelector(id);
  q('#phAdd')&&(q('#phAdd').onclick=()=>pickPhoto('add',n.id));
  q('#phSet').onclick=()=>pickPhoto('set',n.id);
  q('#phClip').onclick=()=>{closePops();pasteFromClipboard(n,false)};
  q('#phEdit')&&(q('#phEdit').onclick=()=>openPhotoEditor(n));
- q('#phPip')&&(q('#phPip').onclick=()=>{closePops();openPip(n)});
- q('#phOff')&&(q('#phOff').onclick=()=>{push();delete n.img;delete n.imgS;if(!n.text&&!isR(n))n.text='写真';render();queueSave();closePops()});
+ q('#phPip')&&(q('#phPip').onclick=()=>{closePops();openPip(n);if(n.img2&&IMGS[n.img2])openPip(n,null,'img2')});
+ q('#phSet2')&&(q('#phSet2').onclick=()=>pickPhoto('set2',n.id));
+ q('#phEdit2')&&(q('#phEdit2').onclick=()=>openPhotoEditor(n,'img2'));
+ q('#phOff2')&&(q('#phOff2').onclick=()=>{push();delete n.img2;render();queueSave();closePops();toast('2枚目の写真を外しました')});
+ q('#phOff')&&(q('#phOff').onclick=()=>{push();if(n.img2){n.img=n.img2;delete n.img2}else{delete n.img;delete n.imgS;if(!n.text&&!isR(n))n.text='写真'}render();queueSave();closePops()});
  body.querySelectorAll('[data-sz]').forEach(b=>b.onclick=()=>{const k=b.dataset.sz;if((n.imgS||'m')===k)return;push();if(k==='m')delete n.imgS;else n.imgS=k;render();queueSave();body.querySelectorAll('[data-sz]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
  openPop($('#popPhoto'),btn,true);
 }
@@ -3237,7 +3252,7 @@ const mapName=m=>m&&(m.title||m.name)||'無題';
 const curMap=()=>maps.find(x=>x.id===curId);
 function persistMaps(){return LS.set('mm.maps',JSON.stringify(maps))}
 function countNodes(r){let k=0;walk(r,n=>{if(!isG(n))k++});return k}
-function imgsOfMap(m){let r;try{r=JSON.parse(m.data)}catch(e){return{}}const all=m.id===curId?IMGS:loadImgs(m.id),u={};walk(r,n=>{if(n.img&&all[n.img])u[n.img]=all[n.img]});return u}
+function imgsOfMap(m){let r;try{r=JSON.parse(m.data)}catch(e){return{}}const all=m.id===curId?IMGS:loadImgs(m.id),u={};walk(r,n=>{if(n.img2&&all[n.img2])u[n.img2]=all[n.img2];if(n.img&&all[n.img])u[n.img]=all[n.img]});return u}
 function thumbOf(root,imgs,opt){
  // a picture of a map in its own theme: background, pattern, lettering
  const W=opt&&opt.w||320,H=opt&&opt.h||200,kd=doc,ki=IMGS,ks=sel,ke=editing,kf=FONT;let url='';
@@ -3372,7 +3387,7 @@ function sanImgs(o){const ims={};if(o&&typeof o==='object')for(const[k,v]of Obje
 function cleanMap(j){
  SEEN=new Set();const src=j.root||j,r=clean(src,0);if(!r)return null;
  if(Array.isArray(src.links))r.links=src.links.filter(l=>l&&SEEN.has(l.a)&&SEEN.has(l.b)&&l.a!==l.b).map(l=>{const o={id:uid(),a:String(l.a),b:String(l.b)};if(typeof l.t==='string'&&l.t.trim())o.t=l.t.slice(0,40);if(l.s===-1)o.s=-1;return o});
- const ims=sanImgs(j.images);walk(r,n=>{if(n.img&&!ims[n.img]){delete n.img;delete n.imgS;if(!n.text)n.text='写真'}});
+ const ims=sanImgs(j.images);walk(r,n=>{if(n.img2&&!ims[n.img2])delete n.img2;if(n.img&&!ims[n.img]){delete n.img;if(n.img2){n.img=n.img2;delete n.img2}else{delete n.imgS;if(!n.text)n.text='写真'}}});
  if(!r.color)r.color=ROOTC;return{r:balance(r),ims};
 }
 async function importFile(f){
@@ -3402,7 +3417,7 @@ function clean(x,d){
  if(x.group&&typeof x.group.c==='string'&&/^#[0-9a-f]{6}$/i.test(x.group.c)){n.group={c:x.group.c};if(typeof x.group.t==='string'&&x.group.t.trim())n.group.t=x.group.t.slice(0,40);if(typeof x.group.w==='number'&&x.group.w!==1)n.group.w=clamp(x.group.w,.6,1.7)}
  if(typeof x.icon==='string'&&ICONS[x.icon])n.icon=x.icon;if(x.mh===1)n.mh=1;if(typeof x.el==='string'&&x.el.trim())n.el=x.el.trim().slice(0,40);if(typeof x.jl==='string'&&x.jl.trim())n.jl=x.jl.trim().slice(0,40);if(typeof x.st==='string'&&x.st.trim())n.st=x.st.trim().slice(0,40);if(x.ms&&typeof x.ms==='object'&&+x.ms.c>0)n.ms={b:+x.ms.b||0,c:+x.ms.c||0,w:+x.ms.w||0,d:+x.ms.d||0,t:+x.ms.t||0,g:['o','m','x'].includes(x.ms.g)?x.ms.g:'m'};
  if(typeof x.color==='string'&&/^#[0-9a-f]{6}$/i.test(x.color))n.color=x.color;
- if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down','concept'].includes(x.layout))n.layout=x.layout;if(d===0&&['round','sketch'].includes(x.cbox))n.cbox=x.cbox;if(d===0&&typeof x.theme==='string'&&/^(note|grid|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
+ if(d===0&&SHAPES.some(z=>z[0]===x.shape))n.shape=x.shape;if(d===0&&typeof x.layout==='string'&&['right','logic','down','concept'].includes(x.layout))n.layout=x.layout;if(d===0&&['round','sketch'].includes(x.cbox))n.cbox=x.cbox;if(d===0&&typeof x.theme==='string'&&/^(note|grid|chalk|kraft|pastel|vivid|mono|night)$/.test(x.theme))n.theme=x.theme;if(d===0&&typeof x.stroke==='string'&&/^(pen|marker|brush|pencil|ball|chalk)$/.test(x.stroke))n.stroke=x.stroke;if(x.side===-1||x.side===1)n.side=x.side;if(x.collapsed===true)n.collapsed=true;if(typeof x.url==='string'){const u=normUrl(x.url);if(u)n.url=u}if(typeof x.ml==='string'&&/^[\w-]{1,40}$/.test(x.ml))n.ml=x.ml;if(typeof x.img==='string'&&/^i[\w-]{1,24}$/.test(x.img)){n.img=x.img;if(x.imgS==='s'||x.imgS==='l')n.imgS=x.imgS}if(n.img&&typeof x.img2==='string'&&/^i[\w-]{1,24}$/.test(x.img2))n.img2=x.img2;if(typeof x.hl==='string'&&/^#[0-9a-f]{6}$/i.test(x.hl))n.hl=x.hl;
  if(Array.isArray(x.children))n.children=x.children.map(c=>clean(c,d+1)).filter(Boolean);
  if(d===0&&x.pos&&isFinite(x.pos.x)&&isFinite(x.pos.y))n.pos={x:+x.pos.x,y:+x.pos.y};
  if(d===0&&Array.isArray(x.roots))n.roots=x.roots.map(r=>{const c=clean(r,1);if(!c)return null;c.kind='r';if(r.fl)c.fl=1;c.pos={x:+(r.pos&&r.pos.x)||0,y:+(r.pos&&r.pos.y)||0};if(SHAPES.some(z=>z[0]===r.shape))c.shape=r.shape;return c}).filter(Boolean);
@@ -3587,7 +3602,7 @@ function markDirty(id){if(!id)return;dirty.add(id);if(SYNC)flushSoon()}
 function flushSoon(d){clearTimeout(flushT);flushT=setTimeout(flush,d||1500)}
 const offMsg=()=>navigator.onLine?'同期できません(あとで再試行)':'オフライン(つながったら同期)';
 async function upImgs(m){
- let r;try{r=JSON.parse(m.data)}catch(e){return}const all=m.id===curId?IMGS:loadImgs(m.id),keys=[];walk(r,n=>{if(n.img&&all[n.img]&&!upImg.has(n.img))keys.push(n.img)});
+ let r;try{r=JSON.parse(m.data)}catch(e){return}const all=m.id===curId?IMGS:loadImgs(m.id),keys=[];walk(r,n=>imgKeys(n).forEach(k=>{if(all[k]&&!upImg.has(k)&&!keys.includes(k))keys.push(k)}));
  for(const k of keys){const v=all[k],b={s:v.s,w:v.w,h:v.h};if(v.cut)b.cut=true;if(v.e)b.e=v.e;if(v.o)b.o=v.o;
   await rpc('mindmap_img_put',{p_secret:SYNC.code,p_key:k,p_body:b});upImg.add(k);LS.set('mm.cimg',JSON.stringify([...upImg]))}
 }
@@ -3617,7 +3632,7 @@ async function pull(){
  pulling=false;
 }
 async function ensureImgs(){
- if(!SYNC)return;const need=[];walk(doc,n=>{if(n.img&&!IMGS[n.img])need.push(n.img)});if(!need.length)return;
+ if(!SYNC)return;const need=[];walk(doc,n=>imgKeys(n).forEach(k=>{if(!IMGS[k])need.push(k)}));if(!need.length)return;
  try{const got=await rpc('mindmap_img_get',{p_secret:SYNC.code,p_keys:need.slice(0,40)});Object.entries(got||{}).forEach(([k,v])=>{if(v&&typeof v.s==='string'&&/^data:image\//.test(v.s)){IMGS[k]={...v};upImg.add(k)}})}catch(e){return}
  LS.set('mm.img.'+curId,JSON.stringify(usedImgs(doc)));render();
 }
@@ -3696,7 +3711,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v46';
+const APPV='mindmap-v47';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
