@@ -1343,6 +1343,12 @@ function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.
 window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmSetLn=id=>{sel=null;selLn=id;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
 // Tab grows the next lego piece: from a topic (or a centre) a branch to name, from a branch a topic to write
 function tabAdd(n){if(!isJ(n)&&!isG(n))return addBranchHere(n);return addChild(n)}
+// Enter on a branch: a new branch beside it from the same place (Shift: before it), ready to be named
+function addBranchSib(c,before){
+ const p=c&&c._p;if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');
+ if(isR(p)){const sd=c.side===-1||c._s===-1?-1:1;j.side=sd}
+ const at=p.children.indexOf(c);p.children.splice(before?at:at+1,0,j);sel=j.id;selLn=null;render();ensureVisible(j);startEdit(j,true);
+}
 function addBranchHere(p){
  if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');p.collapsed=false;p.children.push(j);sel=j.id;render();ensureVisible(j);startEdit(j,true);
 }
@@ -2623,7 +2629,7 @@ function openKeys(){
  const G=[['文字の編集',[['そのまま文字を打つ','選んだトピックの文字を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して次をつなぐ(トピックの後は枝、枝の後はトピック)'],['Esc(編集中)','編集をやめて元に戻す']]],
   ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
-  ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['F2(枝を選んで)','枝の説明を書く'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
+  ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
   ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで子孫まで)'],['H','蛍光ペン']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
@@ -3062,7 +3068,8 @@ document.addEventListener('keydown',e=>{
  const n=index[sel];const mod=e.ctrlKey||e.metaKey;
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
   if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
-  if(e.key==='F2'||e.key==='Enter'){e.preventDefault();lineLabel(c);return}
+  if(e.key==='F2'){e.preventDefault();lineLabel(c);return}
+  if(e.key==='Enter'){e.preventDefault();addBranchSib(c,e.shiftKey);return}
   if(e.key==='Escape'){selLn=null;render();return}
   if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '))){typeOnLine(c);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();navLine(c,e.key);return}}
@@ -3086,7 +3093,7 @@ document.addEventListener('keydown',e=>{
  if(mod)return;
  if(!n){if(e.key.startsWith('Arrow')||e.key==='Tab'){e.preventDefault();sel=doc.id;render()}return}
  if(e.key==='Tab'){e.preventDefault();e.shiftKey?addBranch(n):tabAdd(n)}
- else if(e.key==='Enter'){e.preventDefault();e.shiftKey?addSibBefore(n):addSib(n)}
+ else if(e.key==='Enter'){e.preventDefault();if(isJ(n))addBranchSib(n,e.shiftKey);else e.shiftKey?addSibBefore(n):addSib(n)}
  else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(n)}
  else if(e.key==='h'||e.key==='H'){e.preventDefault();setHl(n,n.hl?null:GPAL[0][0])}
  else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();del(n)}
@@ -3689,7 +3696,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v45';
+const APPV='mindmap-v46';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
