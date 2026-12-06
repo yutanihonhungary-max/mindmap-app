@@ -285,7 +285,7 @@ body.olonly .olr.d1{font-size:17px;margin-top:10px}body.olonly .olr.root{font-si
 body.olonly .olrz,body.olonly #olSide,body.olonly #olFade{display:none}
 #olFull[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 28%,transparent)}
 .olbk{display:none;margin-left:6px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}body.olonly .olbk{display:inline-flex;align-items:center;gap:4px}
-#svg .lnh{cursor:pointer}#svg .lnh:hover{stroke:rgb(111 221 255/.32)}body.memon #svg .lnh,body.presenting #svg .lnh{pointer-events:none}
+#svg .lnh{cursor:pointer}#svg .lnh:hover{stroke:rgb(111 221 255/.32)}body.presenting #svg .lnh{pointer-events:none}
 #svg .olm{pointer-events:none;fill:none}#svg .olm rect{stroke-linejoin:round}
 #svg .olm.ed rect.r1{stroke-dasharray:10 7;animation:olmd 1s linear infinite}@keyframes olmd{to{stroke-dashoffset:-34}}
 #svg .olm.ed rect.r0{animation:olmp 1.6s ease-in-out infinite}@keyframes olmp{0%,100%{opacity:.16}50%{opacity:.34}}
@@ -1526,7 +1526,7 @@ let edArmed=false,edBegin=false;
 const FINEPTR=(()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 function armTarget(){if(!sel&&selLn&&index[selLn])return{line:index[selLn]};const n=index[sel];return n&&!isG(n)?{n}:null}
 function armEd(){
- if(edBegin)return;if(!FINEPTR||editing||PRES||(MEM.on&&!(ST&&ST.cur&&!MEM.edit&&(sel&&sel!==ST.cur||!sel&&selLn)))||multi||msel.size>1||!$('#modal').hidden||document.body.classList.contains('presenting')){disarm();return}
+ if(edBegin)return;if(!FINEPTR||editing||PRES||(ST&&ST.cur&&!MEM.edit&&sel===ST.cur&&!selLn)||multi||msel.size>1||!$('#modal').hidden||document.body.classList.contains('presenting')){disarm();return}
  const t=armTarget();if(!t){disarm();return}
  const a=document.activeElement;if(a&&a!==ed&&a!==document.body&&a!==svg&&a.matches&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
  if(!edArmed)ed.value='';edArmed=true;Object.assign(ed.style,{display:'block',opacity:'0',pointerEvents:'none'});placeArmed();
@@ -1634,7 +1634,7 @@ svg.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom&&!MEM.on&&!ST){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
+ if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom&&!(ST&&MEM.edit)){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
   const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);rdrag.l=!T&&rdrag.n!==doc?lineAt(e.clientX,e.clientY,x=>topRoot(x)===rdrag.n):null;let h='';
@@ -1663,11 +1663,11 @@ function endPtr(e){
   if(rootOp){const op=rootOp;stopMove();if(d.id)doRootOp(op,index[d.id]);else render();return}
   if(moveFrom){const ids=moveFrom;stopMove();if(d.id)moveTo(ids,index[d.id]);else render();return}
   if(linkFrom){const from=linkFrom;stopLink();if(d.id&&d.id!==from){if((doc.links||[]).some(l=>l.a===from&&l.b===d.id))toast('すでにつながっています');else{push();const l={id:uid(),a:from,b:d.id};(doc.links=doc.links||[]).push(l);selLink=l.id;sel=null;queueSave();toast('関連線を引きました')}}render();return}
-  if(d.ew&&!MEM.on&&!ST){const n=index[d.ew.id];if(n){const now=Date.now(),key=d.ew.id+d.ew.k;
+  if(d.ew&&!MEM.edit){const n=index[d.ew.id];if(n){const now=Date.now(),key=d.ew.id+d.ew.k;
    // a "＋ 説明" placeholder opens at once; written words open on a second tap
    if(!(d.ew.k==='j'?n.text:n[d.ew.k])||(lastTap.id===key&&now-lastTap.t<380)){lastTap={id:null,t:0};sel=n.id;render();editEdge(n,d.ew.k);return}
    lastTap={id:key,t:now};sel=n.id;msel.clear();render();return}}
-  if(d.line&&!d.id&&!MEM.on&&!ST&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
+  if(d.line&&!d.id&&!MEM.edit&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
    // a branch piece is its line: clicking it selects the piece; any other line is selected as a line of its own
    if(isJ(c)){if(lastTap.id===c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=c.id;render();editEdge(c,'j');return}lastTap={id:c.id,t:now};sel=c.id;render();return}
    if(lastTap.id==='L'+c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=null;selLn=c.id;render();lineLabel(c);return}
@@ -1675,7 +1675,7 @@ function endPtr(e){
   if(d.link){const now=Date.now();sel=null;selLink=d.link;if(lastTap.id===d.link&&now-lastTap.t<380){lastTap={id:null,t:0};render();linkLabel();return}lastTap={id:d.link,t:now};render();return}
   selLink=null;selLn=null;
   if(MEM.on&&d.id&&lastTap.id===d.id&&Date.now()-lastTap.t<380&&index[d.id]){lastTap={id:null,t:0};if(memTap.undo){memTap.undo();memTap.undo=null}const t=index[d.id];if(!t)return;MEM.peek.delete(t.id);memGrHide();sel=t.id;if(ST&&ST.cur===t.id)ST.shown=true;render();if(OL.on)olRender(true);startEdit(t);return}
-  if(MEM.on&&MEM.edit&&d.id){const t=index[d.id];if(!t||isR(t)||isG(t)||isJ(t)&&!(d.mod||MEM.sub)){toast('中心・枝・グループ枠にはマスクを付けられません');return}sel=t.id;const deep=!!(d.mod||MEM.sub);memMark(t,deep);memTap.undo=()=>{const h=hist.pop();if(h){fut=[];restore(h)}};lastTap={id:t.id,t:Date.now()};if(OL.on)olRender(true);return}
+  if(MEM.on&&MEM.edit&&d.id&&index[d.id]&&(maskable(index[d.id])||(d.mod||MEM.sub)&&!isR(index[d.id])&&!isG(index[d.id]))){const t=index[d.id];sel=t.id;const deep=!!(d.mod||MEM.sub);memMark(t,deep);memTap.undo=()=>{const h=hist.pop();if(h){fut=[];restore(h)}};lastTap={id:t.id,t:Date.now()};if(OL.on)olRender(true);return}
   if(d.id&&(d.mod||multi)){const t=index[d.id];if(isR(t)||isG(t)){toast('中心やグループ枠は選べません');return}
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
   if(!multi)msel.clear();
@@ -2953,7 +2953,7 @@ function openKeys(){
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
   ['画面',[['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動']]],
   ['スライド',[['→ ← / Esc','スライドを進む・戻る・終わる']]],
-  ['暗記モード',[['M','選んだトピックにマスクを付ける・外す(Shiftで子孫まで)'],['Space','マスクをのぞく'],['N / Shift+N','次の / 前のマスクへ'],['Space / Enter(学習中)','答えを見る'],['1 2 3 4','もう一度・難しい・正解・簡単(Anki と同じ)'],[M+'+Z(学習中)','ひとつ前の答えを取り消す'],['Esc','学習をやめる']]]];
+  ['暗記モード',[[A+'+M','選んだトピックにマスクを付ける・外す(Shiftで子孫まで)'],['Space','マスクをのぞく'],[A+'+N / '+A+'+Shift+N','次の / 前のマスクへ'],['文字を打つ・Tab・Enter など','ふだんと同じように編集できます'],['Space / Enter(学習中)','答えを見る'],['1 2 3 4','もう一度・難しい・正解・簡単(Anki と同じ)'],[M+'+Z(学習中)','ひとつ前の答えを取り消す'],['Esc','学習をやめる']]]];
  modal(`<h3>⌨ ショートカット一覧</h3><div class="kgrid">${G.map(([t,K])=>`<section><h4>${esc(t)}</h4><div class="keys">${K.map(([a,b])=>`<kbd>${esc(a)}</kbd><span>${esc(b)}</span>`).join('')}</div></section>`).join('')}</div><div class="row"><button class="btn pri" data-close>閉じる</button></div>`,c=>c.classList.add('wide'));
 }
 {let seen=0;try{seen=+localStorage.getItem('mm.coach')||0}catch(e){}
@@ -3404,7 +3404,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='F2'){e.preventDefault();lineLabel(c);return}
   if(e.key==='Enter'){e.preventDefault();addBranchSib(c,e.shiftKey);return}
   if(e.key==='Escape'){selLn=null;render();return}
-  if(!e.altKey&&!PRES&&(!MEM.on||ST)&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '))){if(!armed)typeOnLine(c);return}
+  if(!e.altKey&&!PRES&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '))){if(!armed)typeOnLine(c);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();navLine(c,e.key);return}}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
@@ -3425,8 +3425,8 @@ document.addEventListener('keydown',e=>{
  if(msel.size>1&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMany();return}
  if(mod)return;
  if(!n){if(e.key.startsWith('Arrow')||e.key==='Tab'){e.preventDefault();sel=doc.id;render()}return}
- if(MEM.on&&!ST&&!MEM.edit&&(e.key==='n'||e.key==='N')){e.preventDefault();if(!memJump(n,e.shiftKey?-1:1))toast('マスクがありません');return}
- if(MEM.on&&!ST&&(e.key==='m'||e.key==='M'||e.key===' ')){e.preventDefault();if(e.key===' '){if(isCard(n))memPeek(n)}else if(maskable(n)||e.shiftKey){memMark(n,e.shiftKey);if(OL.on)olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
+ if(MEM.on&&!ST&&!MEM.edit&&e.altKey&&e.code==='KeyN'){e.preventDefault();if(!memJump(n,e.shiftKey?-1:1))toast('マスクがありません');return}
+ if(MEM.on&&!ST&&(e.altKey&&e.code==='KeyM'||e.key===' '&&isCard(n)&&!MEM.edit)){e.preventDefault();if(e.key===' '){memPeek(n)}else if(maskable(n)||e.shiftKey){memMark(n,e.shiftKey);if(OL.on)olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
  if(e.key==='Tab'){e.preventDefault();e.shiftKey?addBranch(n):tabAdd(n)}
  else if(e.key==='Enter'){e.preventDefault();if(isJ(n))addBranchSib(n,e.shiftKey);else e.shiftKey?addSibBefore(n):addSib(n)}
  else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(n)}
@@ -3439,7 +3439,7 @@ document.addEventListener('keydown',e=>{
  else if((e.key==='l'||e.key==='L')&&conMode()){e.preventDefault();if(isJ(n))editEdge(n,'j');else if(!isR(n))editEdge(n,'el')}
  else if(e.key==='Home'){e.preventDefault();const r=topRoot(n)||doc;sel=r.id;msel.clear();render();ensureVisible(r)}
  // typing on a selected topic starts writing over it (with a Japanese IME too)
- else if(!e.altKey&&!PRES&&(!MEM.on||ST&&sel!==ST.cur)&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){if(!armed)startEdit(n)}
+ else if(!e.altKey&&!PRES&&!(ST&&sel===ST.cur)&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){if(!armed)startEdit(n)}
  else if(armed&&e.key.length===1)e.preventDefault()
 });
 /* ---------- folding ---------- */
@@ -4036,7 +4036,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v61';
+const APPV='mindmap-v62';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
