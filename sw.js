@@ -1,5 +1,5 @@
 // Offline support: app shell is cached; the page itself is fetched fresh when online.
-const V = 'mindmap-v50';
+const V = 'mindmap-v51';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
