@@ -761,7 +761,10 @@ function cardSize(n,d){
  if(isG(n)){if(!n.children.length){n._bw=n._bh=0;return}const ms=(n.members||[]).map(id=>index[id]).filter(m=>m&&m._bw!=null);
   if(layMode()==='down'){n._bw=12;n._bh=Math.max(12,...ms.map(m=>m._bh))}else{n._bw=Math.max(12,...ms.map(m=>m._bw));n._bh=12}return}
  if(n._th){n._tw=0;n._bw=n._bh=18;n._cim=null;return}
- if(isJ(n)){const lw=elW(n.text,d);n._tw=lw;if(layMode()==='down'){n._bw=Math.max(24,lw*2+28);n._bh=40}else{n._bw=Math.max(44,lw+28);n._bh=26}n._cim=null;return}
+ if(isJ(n)){const lw=elW(n.text,d);n._tw=lw;n._cim=null;const pd=photoDims(n,120,220);
+  if(pd){const ih=Math.min(110,pd.h),f=ih/pd.h;n._cim={w:pd.w*f,h:ih,parts:pd.parts&&pd.parts.map(q=>({...q,w:q.w*f,dx:q.dx*f}))}}
+  const im=n._cim,lh=n.text?ELF(d)+12:8;
+  if(layMode()==='down'){n._bw=Math.max(24,lw*2+28,im?(im.w+20)*2:0);n._bh=Math.max(40,im?im.h+lh+16:0)}else{n._bw=Math.max(44,lw+28,im?im.w+24:0);n._bh=im?(im.h+lh+10)*2:26}return}
  mc.font=`${s.wt} ${s.fs}px ${FONT}`;const tw0=n.text?mc.measureText(n.text).width:0;n._tw=tw0;
  const extra=(n.icon?s.icon+8:0)+(n.url?s.icon+6:0)+(n.ml?s.icon+6:0);let w=Math.max(s.h*1.6,tw0+extra+s.pad*2),h=s.h;
  n._cim=null;const pd=photoDims(n,Math.min(180,Math.max(110,w-16)),Math.min(300,Math.max(200,w-16)));
@@ -847,6 +850,8 @@ function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
   if(n.text||withSel&&sel===n.id)lab.push({t:'tx',x:x+8,y:n._y+ELF(d)*.35,s:n.text||'＋ 説明',fs:ELF(d),wt:700,f:n.text?tcol(c,dark):mix(tcol(c,dark),dark?'#17181a':'#ffffff',.45)})}
  else{const y=n._y;it.push({t:'ln',d:`M${b.x.toFixed(1)} ${y.toFixed(1)}L${(b.x+b.w).toFixed(1)} ${y.toFixed(1)}`,c,w});
   if(editing===n){}else if(n.text)conLabel(lab,{x:b.x+b.w/2,y},0,n.text,d,c,dark,n.id,'j');else if(withSel&&sel===n.id)conLabel(lab,{x:b.x+b.w/2,y},0,'＋ 説明',d,c,dark,n.id,'j',1)}
+ if(n._cim){const im=n._cim,lh=n.text?ELF(d)+12:8,o=down?{x:n._x+10+im.w/2,y:n._y+lh+im.h/2,a:0,w:im.w,h:im.h}:{x:b.x+b.w/2,y:n._y-lh-4-im.h/2,a:0,w:im.w,h:im.h};
+  pushPhotos(lab,n,o,im.parts,c,dark?'#222326':'#ffffff',withSel&&(sel===n.id||msel.has(n.id)));ext(o.x-o.w/2-8,o.y-o.h/2-8,o.x+o.w/2+8,o.y+o.h/2+8)}
  const P=n._P2;if(!n.collapsed&&n.children.length>1)lab.push({t:'p',d:`M${(P.x-3.5).toFixed(1)} ${P.y.toFixed(1)}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z`,f:c});
  if(n.collapsed&&n.children.length){const bx=P.x+n._ed.x*18,by=P.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
  ext(b.x-6,b.y-14,b.x+b.w+6,b.y+b.h+6);
@@ -1611,7 +1616,7 @@ ed.addEventListener('paste',async e=>{
  e.preventDefault();const n=editing,isNew=edNew;pastingImg=true;
  try{const phs=await grabPhotos(g);if(!index[n.id])return;
   if(!phs.length){if(g.text&&editing===n)ed.setRangeText(g.text,ed.selectionStart,ed.selectionEnd,'end');toast(PASTE_FAIL);return}
-  if(!isNew)push();let rest=phs.slice();const two=!isR(n)&&!isJ(n);if(two&&n.img&&IMGS[n.img]&&!n.img2)n.img2=storePhoto(rest.shift());else{n.img=storePhoto(rest.shift());if(two&&rest.length&&!n.img2)n.img2=storePhoto(rest.shift())}
+  if(!isNew)push();let rest=phs.slice();const two=!isR(n);if(two&&n.img&&IMGS[n.img]&&!n.img2)n.img2=storePhoto(rest.shift());else{n.img=storePhoto(rest.shift());if(two&&rest.length&&!n.img2)n.img2=storePhoto(rest.shift())}
   for(const ph of rest)n.children.push(N('',{img:storePhoto(ph)}));
   render();queueSave();toast(phs.length>1?`写真を${phs.length}枚貼り付けました`:'写真を貼り付けました(文字はそのまま入力できます)');
  }finally{pastingImg=false;if(editing===n){ed.focus();posEditor()}}
@@ -1946,8 +1951,8 @@ function removeBranch(j){
 // turning a topic into a branch piece (its words become the branch's words) and back: what hangs on it stays where it is
 function convToBranch(n){
  if(!n||isR(n)||isG(n)||isJ(n))return;if(editing)commit();const p=n._p;if(!p)return;push();const at=p.children.indexOf(n);
- const lost=[n.img&&'写真',n.icon&&'アイコン',n.url&&'リンク',n.ml&&'マップへのリンク',n.mk===1&&'マスク'].filter(Boolean);
- const j={id:n.id,kind:'j',text:String(n.text||'').slice(0,40),children:n.children};if(n.collapsed)j.collapsed=true;
+ const lost=[n.icon&&'アイコン',n.url&&'リンク',n.ml&&'マップへのリンク',n.mk===1&&'マスク'].filter(Boolean);
+ const j={id:n.id,kind:'j',text:String(n.text||'').slice(0,40),children:n.children};['img','img2','imgS'].forEach(k=>{if(n[k])j[k]=n[k]});if(n.collapsed)j.collapsed=true;
  if(isR(p)){j.side=n.side===-1?-1:1;j.color=n.color||freeColor(p)}else if(n.color)j.color=n.color;
  let top=j;if(n.el){top={id:uid(),kind:'j',text:n.el,children:[j]};if(isR(p)){top.side=j.side;top.color=j.color;delete j.side;delete j.color}}
  (p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));p.children.splice(at,1,top);
@@ -3354,15 +3359,15 @@ let pasteT=null;
 document.addEventListener('paste',async e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
  if(!g){e.preventDefault();const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
  const p=index[sel]||doc,phs=await grabPhotos(g);if(!phs.length){toast(PASTE_FAIL);return}
- if(!isR(p)&&!isJ(p)&&!isG(p)&&p.img&&IMGS[p.img]&&!(p.img2&&IMGS[p.img2])){putPhotos(p,phs,'auto');return}
+ if(!isR(p)&&!isG(p)&&(isJ(p)||p.img&&IMGS[p.img]&&!(p.img2&&IMGS[p.img2]))&&!(p.img2&&IMGS[p.img2])){putPhotos(p,phs,'auto');return}
  if(phs.length===1){addPhotoChild(p,phs[0]);return}
  push();p.collapsed=false;let last;for(const ph of phs){last=N('',{img:storePhoto(ph)});if(isR(p)){last.side=balSide(p);last.color=freeColor(p)}p.children.push(last)}sel=last.id;render();ensureVisible(last);queueSave();toast(`写真のトピックを${phs.length}本追加しました`)});
 // button version (works where Ctrl+V can't reach the page, e.g. phones): reads the clipboard directly
 async function putPhotos(n,phs,mode){
- if(!n||!phs.length)return;const two=!isR(n)&&!isJ(n)&&!isG(n);let rest=phs.slice(),done=[];push();
+ if(!n||!phs.length)return;const two=!isR(n)&&!isG(n);let rest=phs.slice(),done=[];push();
  if(mode==='set2'&&two){n.img2=storePhoto(rest.shift());done.push('2枚目')}
  else if(mode==='set'){n.img=storePhoto(rest.shift());done.push('写真');if(two&&rest.length&&!n.img2){n.img2=storePhoto(rest.shift());done.push('2枚目')}}
- else{if(!isJ(n)&&!isG(n)&&!(n.img&&IMGS[n.img])&&rest.length){n.img=storePhoto(rest.shift());done.push('写真')}if(two&&n.img&&IMGS[n.img]&&!(n.img2&&IMGS[n.img2])&&rest.length){n.img2=storePhoto(rest.shift());done.push('2枚目')}}
+ else{if(!isG(n)&&!(n.img&&IMGS[n.img])&&rest.length){n.img=storePhoto(rest.shift());done.push('写真')}if(two&&n.img&&IMGS[n.img]&&!(n.img2&&IMGS[n.img2])&&rest.length){n.img2=storePhoto(rest.shift());done.push('2枚目')}}
  if(rest.length){n.collapsed=false;rest.forEach(ph=>{const m=N('',{img:storePhoto(ph)});if(isR(n)){m.side=balSide(n);m.color=freeColor(n)}n.children.push(m)})}
  render();ensureVisible(n);queueSave();
  toast((done.length?(done.includes('2枚目')&&done.length===1?'2枚目の写真を貼り付けました':done.length>1?'写真を2枚貼り付けました':'写真を貼り付けました'):'')+(rest.length?(done.length?'・':'')+`写真のトピックを${rest.length}本追加しました`:''));
@@ -3508,7 +3513,7 @@ function updateBar(){
  q('conv').hidden=isR(n)||G;q('conv').textContent=isJ(n)?'⇄ トピックにする':'⇄ 枝にする';q('conv').title=isJ(n)?'この枝をトピックに変える(先のトピックはそのまま)':'このトピックを枝に変える(文字が枝の説明になり、先のトピックはそのまま)';
  q('mask').hidden=!maskable(n);q('mask').textContent=n.mk===1?'▬ マスクを外す':'▬ マスク';q('mask').classList.toggle('on',n.mk===1);
  q('child').textContent=G?'⑂ 枠から枝を出す':'＋ 子トピック';q('child').title=G?'グループの枠から枝を出して名前を書く (Tab)':'子トピックを追加(枝なしで直接つなぐ)';
- if(isJ(n)){['icon','hl','url','photo','ins'].forEach(a=>{const b=q(a);if(b)b.hidden=true})}
+ if(isJ(n)){['icon','hl','url','ins'].forEach(a=>{const b=q(a);if(b)b.hidden=true})}
  if(G){['sib','icon','hl','url','side'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';delTip('枠ごと削除 (Delete)')}else if(isJ(n)){q('edit').textContent='説明';delTip('枝を外す (Delete)・先のトピックは残ります')}else{q('edit').textContent='編集';delTip('削除 (Delete)')}$('#hlDot').style.background=n.hl||'transparent';
  $('#curDot').style.background=isR(n)?(n.color||ROOTC):col(n);
  window.__barUpd&&requestAnimationFrame(window.__barUpd);
@@ -4037,7 +4042,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v63';
+const APPV='mindmap-v64';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
