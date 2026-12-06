@@ -1320,6 +1320,7 @@ function render(){
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
+ armEd();
 }
 function applyView(){
  cam.setAttribute('transform',`translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
@@ -1482,25 +1483,45 @@ function ensureVisible(n){
 }
 /* ---------- editing ---------- */
 let edOld='',edNew=false;
-function startEdit(n,isNew){
+function startEdit(n,isNew,keep){
  if(OL.on&&OL.only&&!document.body.classList.contains('presenting')){sel=n.id;olRender(true);olEdit(n.id);return}
  if(isG(n)){closePops();askText('グループ名',n.text,v=>{if(v===(n.text||''))return;push();n.text=v;render();queueSave()},'例:信頼関係(空欄で名前なし)');return}
- closePops();editing=n;edOld=n.text||'';edNew=isNew==='ins'?'ins':!!isNew;ed.value=n.text||'';ed.placeholder=isR(n)?'中心のテーマ':isJ(n)?'枝の名前(空でもOK)':'トピック';
- render();ed.style.display='block';posEditor();ed.focus();ed.select();
+ closePops();editing=n;edOld=n.text||'';edNew=isNew==='ins'?'ins':!!isNew;if(!keep)ed.value=n.text||'';ed.placeholder=isR(n)?'中心のテーマ':isJ(n)?'枝の名前(空でもOK)':'トピック';
+ render();ed.style.display='block';posEditor();if(!keep){ed.focus();ed.select()}
 }
 // typing on a selected branch: words on the line itself (concept map), on its branch piece, or a new branch piece around the line
-function typeOnLine(c){
- if(isJ(c)){sel=c.id;selLn=null;startEdit(c);return}
- if(conMode()){startElEdit(c);return}
+function typeOnLine(c,keep){
+ if(isJ(c)){sel=c.id;selLn=null;startEdit(c,false,keep);return}
+ if(conMode()){startElEdit(c,keep);return}
  const p=c._p;if(!p)return;push();const at=p.children.indexOf(c),j=newBranch(p,'');if(isR(p)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
- p.children.splice(at,1,j);j.children.push(c);sel=j.id;selLn=null;render();startEdit(j,'ins');
+ p.children.splice(at,1,j);j.children.push(c);sel=j.id;selLn=null;render();startEdit(j,'ins',keep);
 }
-function startElEdit(n){
- if(!n||isR(n)||isJ(n))return;closePops();if(editing)commit();sel=null;selLn=n.id;editing=n;edEl=true;edOld=n.el||'';edNew=false;ed.value=n.el||'';ed.placeholder='線に書く説明';
- render();ed.style.display='block';posEditor();ed.focus();ed.select();
+let edArmed=false,edBegin=false;
+const FINEPTR=(()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
+function armTarget(){if(!sel&&selLn&&index[selLn])return{line:index[selLn]};const n=index[sel];return n&&!isG(n)?{n}:null}
+function armEd(){
+ if(edBegin)return;if(!FINEPTR||editing||PRES||MEM.on||MQ||multi||msel.size>1||!$('#modal').hidden||document.body.classList.contains('presenting')){disarm();return}
+ const t=armTarget();if(!t){disarm();return}
+ const a=document.activeElement;if(a&&a!==ed&&a!==document.body&&a!==svg&&a.matches&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
+ if(!edArmed)ed.value='';edArmed=true;Object.assign(ed.style,{display:'block',opacity:'0',pointerEvents:'none'});placeArmed();
+ if(document.activeElement!==ed){try{ed.focus({preventScroll:true})}catch(e){}}
+}
+function disarm(){if(!edArmed)return;edArmed=false;ed.style.opacity='';ed.style.pointerEvents='';if(!editing){ed.style.display='none';if(document.activeElement===ed)ed.blur()}}
+function placeArmed(){const t=armTarget();if(!t)return;const k=view.k;let x,y;
+ if(t.line){const c=t.line,P=c._elP||(c._lb&&{x:c._lb.x-20,y:c._lb.y+c._lb.h/2});if(!P)return;x=P.x;y=P.y}
+ else{const n=t.n;if(isR(n)){x=n._ox;y=n._oy}else if(n._lb){x=n._lb.x+n._lb.w/2;y=n._lb.y+n._lb.h/2}else return}
+ Object.assign(ed.style,{left:view.x+x*k-60+'px',top:view.y+y*k-14+'px',width:'120px',height:'28px'});
+}
+function beginArmed(){
+ const t=armTarget();edArmed=false;ed.style.opacity='';ed.style.pointerEvents='';if(!t){ed.style.display='none';return}
+ edBegin=true;try{if(t.line)typeOnLine(t.line,true);else startEdit(t.n,false,true)}finally{edBegin=false}
+}
+function startElEdit(n,keep){
+ if(!n||isR(n)||isJ(n))return;closePops();if(editing)commit();sel=null;selLn=n.id;editing=n;edEl=true;edOld=n.el||'';edNew=false;if(!keep)ed.value=n.el||'';else if(ed.value)n.el=ed.value;ed.placeholder='線に書く説明';
+ render();ed.style.display='block';posEditor();if(!keep){ed.focus();ed.select()}
 }
 function posEditor(){
- if(!editing){$('#edMic').style.display='none';return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';const nav=document.querySelector('.zoom'),lim=nav?nav.offsetLeft-6:stage.clientWidth-8,rx=ed.offsetLeft+ed.offsetWidth+6;m.style.left=(rx+40>lim?Math.max(4,ed.offsetLeft-46):rx)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
+ if(!editing){$('#edMic').style.display='none';if(edArmed)placeArmed();return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';const nav=document.querySelector('.zoom'),lim=nav?nav.offsetLeft-6:stage.clientWidth-8,rx=ed.offsetLeft+ed.offsetWidth+6;m.style.left=(rx+40>lim?Math.max(4,ed.offsetLeft-46):rx)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing,k=view.k;
  if(isR(n)){const S0=n.fl?n._st:RS,fs=S0.fs*k,w=Math.max(n._tw*k+50,n.fl?120:200);Object.assign(ed.style,{left:view.x+n._ox*k-w/2+'px',top:view.y+(n._oy+n._ty-S0.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:S0.wt||800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
  if(edEl&&n._elP){const P=n._elP,fs=ELF(n._d)*k,w=Math.max(120,(elW(n.el||'',n._d)+36)*k);Object.assign(ed.style,{left:view.x+P.x*k-w/2+'px',top:view.y+P.y*k-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:700,textAlign:'center',color:tcol(col(n),isDark())});return}
  if(!n._st||!n._lb)return;const s=isJ(n)?{...n._st,fs:Math.max(ELF(n._d),n._st.fs*.85),wt:700}:n._st,fs=s.fs*k,b=n._lb,w=Math.max(b.w*k+30,isJ(n)?Math.max(200,fs*12):150),cx=view.x+(b.x+b.w/2)*k,cy=view.y+(b.y+b.h/2)*k;
@@ -1519,10 +1540,11 @@ function commit(cancel){
  else{n.text=v.slice(0,120);if(!edNew&&v!==edOld){n.text=edOld;push();n.text=v.slice(0,120)}}
  render();queueSave();svg.focus?.();
 }
-ed.addEventListener('input',()=>{if(editing){if(edEl){if(ed.value)editing.el=ed.value;else delete editing.el}else editing.text=ed.value;render()}});
+ed.addEventListener('compositionstart',()=>{if(!editing&&edArmed)beginArmed()});
+ed.addEventListener('input',()=>{if(!editing&&edArmed)beginArmed();if(editing){if(edEl){if(ed.value)editing.el=ed.value;else delete editing.el}else editing.text=ed.value;render()}});
 ed.addEventListener('keydown',e=>{
  if(e.isComposing||e.keyCode===229)return;
- if(!editing){if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();const n=index[sel];ed.blur();if(n)e.key==='Tab'?tabAdd(n):addSib(n)}return}
+ if(!editing)return;
  if(e.key==='Enter'){e.preventDefault();const n=editing;commit();if(e.shiftKey||!n)return}
  else if(e.key==='Escape'){e.preventDefault();commit(true)}
  else if(e.key==='Tab'){e.preventDefault();const n=editing,wasEl=edEl;commit();if(index[n.id]){if(wasEl){sel=n.id;selLn=null;startEdit(n)}else tabAdd(n)}}
@@ -2690,7 +2712,7 @@ function openKeys(){
 {let seen=0;try{seen=+localStorage.getItem('mm.coach')||0}catch(e){}
  if(seen<3){setTimeout(()=>{if(!$('#modal').hidden)return;$('#coach').hidden=false},900);try{localStorage.setItem('mm.coach',String(seen+1))}catch(e){}}
  $('#coachX').onclick=()=>{$('#coach').hidden=true;try{localStorage.setItem('mm.coach','9')}catch(e){}};$('#coachKeys').onclick=()=>{$('#coach').hidden=true;openKeys()};}
-document.addEventListener('keydown',e=>{if(e.key==='?'&&!editing&&!e.target.matches('input,textarea,[contenteditable]')&&$('#modal').hidden){e.preventDefault();openKeys()}});
+document.addEventListener('keydown',e=>{if(e.key==='?'&&!editing&&(!e.target.matches('input,textarea,[contenteditable]')||e.target===ed&&edArmed)&&$('#modal').hidden){e.preventDefault();openKeys()}});
 /* ---------- start screen for a new map ---------- */
 let startTheme='auto';
 function tplRoot(t){const r=t.f();if(startTheme==='std')delete r.theme;else if(startTheme!=='auto')r.theme=startTheme;return r}
@@ -3081,7 +3103,7 @@ stage.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.typ
 stage.addEventListener('drop',async e=>{dragDepth=0;$('#dropCue').hidden=true;const dfs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/\.(json|md|markdown|txt)$/i.test(f.name));if(dfs.length){e.preventDefault();for(const f of dfs){try{await importFile(f)}catch(err){toast(f.name+' は読み込めませんでした')}}return}const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();
  const t=hitNode(toWorld(e.clientX,e.clientY),null)||index[sel]||doc;for(const f of fs.slice(0,8)){try{addPhotoChild(t,await loadPhoto(f))}catch(err){toast('読み込めない画像がありました')}}});
 let pasteT=null;
-document.addEventListener('paste',async e=>{if(editing||e.target.matches('input,textarea')||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
+document.addEventListener('paste',async e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
  if(!g){e.preventDefault();const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
  const p=index[sel]||doc,phs=await grabPhotos(g);if(!phs.length){toast(PASTE_FAIL);return}
  if(!isR(p)&&!isJ(p)&&!isG(p)&&p.img&&IMGS[p.img]&&!(p.img2&&IMGS[p.img2])){putPhotos(p,phs,'auto');return}
@@ -3128,14 +3150,14 @@ function dropOn(n,w,t){
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*(e.deltaMode?0.05:0.0022)))},{passive:false});
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown',e=>{
- if(editing||!$('#modal').hidden||e.target.matches('input,textarea'))return;
- const n=index[sel];const mod=e.ctrlKey||e.metaKey;
+ if(editing||!$('#modal').hidden||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed)))return;
+ const n=index[sel];const mod=e.ctrlKey||e.metaKey,armed=e.target===ed&&edArmed;
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
   if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
   if(e.key==='F2'){e.preventDefault();lineLabel(c);return}
   if(e.key==='Enter'){e.preventDefault();addBranchSib(c,e.shiftKey);return}
   if(e.key==='Escape'){selLn=null;render();return}
-  if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '))){typeOnLine(c);return}
+  if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '))){if(!armed)typeOnLine(c);return}
   if(e.key.startsWith('Arrow')){e.preventDefault();navLine(c,e.key);return}}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
@@ -3168,7 +3190,8 @@ document.addEventListener('keydown',e=>{
  else if((e.key==='l'||e.key==='L')&&conMode()){e.preventDefault();if(isJ(n))editEdge(n,'j');else if(!isR(n))editEdge(n,'el')}
  else if(e.key==='Home'){e.preventDefault();const r=topRoot(n)||doc;sel=r.id;msel.clear();render();ensureVisible(r)}
  // typing on a selected topic starts writing over it (with a Japanese IME too)
- else if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){startEdit(n)}
+ else if(!e.altKey&&!PRES&&!MEM.on&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){if(!armed)startEdit(n)}
+ else if(armed&&e.key.length===1)e.preventDefault()
 });
 /* ---------- folding ---------- */
 const kidsOf=n=>[...n.children,...(n.groups||[])];
@@ -3762,7 +3785,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v52';
+const APPV='mindmap-v53';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
@@ -3781,8 +3804,8 @@ $('#bApp').addEventListener('click',appAction);
  $('#navL').onclick=()=>{const b=cur();if(b)b.scrollBy({left:-Math.max(160,b.clientWidth*.7),behavior:'smooth'})};
  $('#navR').onclick=()=>{const b=cur();if(b)b.scrollBy({left:Math.max(160,b.clientWidth*.7),behavior:'smooth'})};
  setTimeout(upd,300);window.__barUpd=upd;}
-document.addEventListener('copy',e=>{if(editing||e.target.matches('input,textarea')||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(false)});
-document.addEventListener('cut',e=>{if(editing||e.target.matches('input,textarea')||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(true)});
+document.addEventListener('copy',e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(false)});
+document.addEventListener('cut',e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden||!topSel().length||String(getSelection()))return;e.preventDefault();copySel(true)});
 /* ---------- boot ---------- */
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
