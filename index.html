@@ -1342,15 +1342,47 @@ function undo(){if(!hist.length)return;fut.push(ser());restore(hist.pop())}
 function redo(){if(!fut.length)return;hist.push(ser());restore(fut.pop())}
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let IMGS={};const IMC={};let warnedFull=false;
-const loadImgs=id=>{try{const o=JSON.parse(LS.get('mm.img.'+id)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}};
+// photos live in IndexedDB, which has room for hundreds of MB; localStorage (about 5MB for everything) keeps only the maps.
+// Photos saved by older versions in localStorage are moved over on start, which frees that space.
+const IDB=(()=>{let db=null;
+ const ready=new Promise(res=>{try{const r=indexedDB.open('mindmap',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};r.onsuccess=()=>{db=r.result;res(true)};r.onerror=()=>res(false);r.onblocked=()=>res(false)}catch(e){res(false)}});
+ const tx=(mode,f)=>new Promise(res=>{try{const t=db.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>res(mode==='readonly'?q.result:true);t.onerror=t.onabort=()=>res(mode==='readonly'?undefined:false)}catch(e){res(mode==='readonly'?undefined:false)}});
+ return{ready,get ok(){return!!db},get:k=>tx('readonly',st=>st.get(k)),put:(k,v)=>tx('readwrite',st=>st.put(v,k)),del:k=>tx('readwrite',st=>st.delete(k)),
+  all:()=>new Promise(res=>{const out={};try{const c=db.transaction('kv').objectStore('kv').openCursor();c.onsuccess=()=>{const r=c.result;if(r){out[r.key]=r.value;r.continue()}else res(out)};c.onerror=()=>res(out)}catch(e){res(out)}})};
+})();
+const IMGC={},IMGSIG={};let IMGREADY=false;
+const legacyImgs=id=>{try{const o=JSON.parse(LS.get('mm.img.'+id)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}};
+const loadImgs=id=>IMGC[id]||legacyImgs(id);
+function imgSave(id,obj){
+ const ks=Object.keys(obj||{});if(!ks.length){imgDel(id);return true}
+ const sig=ks.sort().join(',');IMGC[id]=obj;if(IMGSIG[id]===sig&&IDB.ok)return true;
+ if(IDB.ok){IDB.put('img:'+id,obj).then(ok=>{if(ok){IMGSIG[id]=sig;LS.del('mm.img.'+id)}else warnFull('photo')});return true}
+ IMGSIG[id]=sig;return LS.set('mm.img.'+id,JSON.stringify(obj));
+}
+function imgDel(id){delete IMGC[id];delete IMGSIG[id];LS.del('mm.img.'+id);if(IDB.ok)IDB.del('img:'+id)}
+function warnFull(what){if(warnedFull)return;warnedFull=true;
+ toast(what==='photo'?'端末の空き容量が足りず、写真を保存できませんでした。端末の空きを増やすか、JSONで書き出してください':'ブラウザの保存容量がいっぱいです。使わないマップをゴミ箱から完全に消すか、JSONで書き出してください')}
+async function bootImgs(){
+ await IDB.ready;
+ if(IDB.ok){
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  const old=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mm.img.'))old.push(k)}}catch(e){}
+  for(const k of old){const id=k.slice(7);let o=null;try{o=JSON.parse(LS.get(k)||'null')}catch(e){}
+   if(o&&typeof o==='object'&&Object.keys(o).length){const cur=await IDB.get('img:'+id);if(await IDB.put('img:'+id,{...(cur||{}),...o}))LS.del(k)}else LS.del(k)}
+  const all=await IDB.all();Object.keys(all).forEach(k=>{if(k.startsWith('img:')&&all[k]&&typeof all[k]==='object'){const id=k.slice(4);IMGC[id]=all[k];IMGSIG[id]=Object.keys(all[k]).sort().join(',')}});
+ }
+ IMGREADY=true;
+ if(curId&&IMGC[curId]){IMGS={...IMGC[curId],...IMGS};render()}
+ if(typeof ensureImgs==='function')ensureImgs();
+}
 function usedImgs(r){const u={};walk(r,n=>imgKeys(n).forEach(k=>{if(IMGS[k])u[k]=IMGS[k]}));return u}
 function getIM(key){const d=IMGS[key];if(!d)return null;let im=IMC[key];if(!im||im._s!==d.s){im=new Image();im._s=d.s;im.onload=()=>render();im.src=d.s;IMC[key]=im}return im}
 const imgsReady=()=>Promise.all(Object.keys(usedImgs(doc)).map(k=>{const im=getIM(k);return im&&im.decode?im.decode().catch(()=>{}):0}));
 let maps=[];try{maps=JSON.parse(LS.get('mm.maps')||'[]');if(!Array.isArray(maps))maps=[]}catch(e){maps=[]}
 let saveT=null;
 function saveNow(){clearTimeout(saveT);let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
- const u=usedImgs(doc),ok1=Object.keys(u).length?LS.set('mm.img.'+curId,JSON.stringify(u)):(LS.del('mm.img.'+curId),true),ok2=LS.set('mm.maps',JSON.stringify(maps));LS.set('mm.cur',curId);
- if((!ok1||!ok2)&&!warnedFull){warnedFull=true;toast('ブラウザの保存容量がいっぱいです。写真を減らすか、JSONで書き出して保存してください')}
+ const ok1=IMGREADY?imgSave(curId,usedImgs(doc)):true,ok2=LS.set('mm.maps',JSON.stringify(maps));LS.set('mm.cur',curId);
+ if(!ok2)warnFull('maps');else if(!ok1)warnFull('photo')
  const st=$('#saveState');if(st)st.textContent=ok2?'保存済み '+fmtDate(Date.now()).split(' ')[1]:'保存できませんでした'}
 function queueSave(){clearTimeout(saveT);const st=$('#saveState');if(st)st.textContent='保存中…';saveT=setTimeout(saveNow,400)}
 function markSample(v){const m=maps.find(x=>x.id===curId);if(m&&m.sample!==v&&v===false){m.sample=false}$('#sampleChip').hidden=!(m?m.sample:v)}
@@ -3292,8 +3324,8 @@ function refreshThumb(){const m=curMap();if(m){const t=thumbOf(doc,IMGS);if(t!==
 function storageUse(){let b=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mm.'))b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
 const fmtMB=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
 function trashMap(m){m.del=Date.now();m.pin=false;touch(m);persistMaps();if(m.id===curId){const nx=live().sort((a,b)=>(b.t||0)-(a.t||0))[0];curId=null;if(nx)openDoc(JSON.parse(nx.data),nx.id);else openDoc(sample(),null,true)}toast('ゴミ箱へ移しました(30日間は元に戻せます)')}
-function purgeMap(m){maps=maps.filter(z=>z!==m);LS.del('mm.img.'+m.id);persistMaps();markDirty(m.id)}
-function dupMap(m){if(m.id===curId)saveNow();const c={...m,id:uid(),title:mapName(m)+' のコピー',t:Date.now(),created:Date.now(),pin:false,sample:false};delete c.del;const im=imgsOfMap(m);if(Object.keys(im).length)LS.set('mm.img.'+c.id,JSON.stringify(im));maps.unshift(c);persistMaps();markDirty(c.id);toast('複製しました');return c}
+function purgeMap(m){maps=maps.filter(z=>z!==m);imgDel(m.id);persistMaps();markDirty(m.id)}
+function dupMap(m){if(m.id===curId)saveNow();const c={...m,id:uid(),title:mapName(m)+' のコピー',t:Date.now(),created:Date.now(),pin:false,sample:false};delete c.del;const im=imgsOfMap(m);if(Object.keys(im).length)imgSave(c.id,(im));maps.unshift(c);persistMaps();markDirty(c.id);toast('複製しました');return c}
 function mapJSON(m){const r=JSON.parse(m.data);return JSON.stringify({app:'mindmap',v:1,title:mapName(m),root:r,images:imgsOfMap(m)},null,2)}
 function renameCurrent(){const m=curMap();if(!m)return;askText('マップの名前',mapName(m),v=>{m.title=v||'';if(!v)delete m.title;touch(m);persistMaps();render()},'例:保育園選び')}
 const TPL=(()=>{
@@ -3415,7 +3447,7 @@ async function importFile(f){
  if(/\.(md|markdown|txt)$/.test(name)||/^text\/(plain|markdown)/.test(f.type)){const r=parseOutline(txt);if(!r)throw 0;closeM();openDoc(r);toast('テキストからマップを作成しました');return}
  const j=JSON.parse(txt);
  if(j&&j.app==='mindmap-backup'&&Array.isArray(j.maps)){let k=0;
-  j.maps.forEach(x=>{const c=cleanMap(x);if(!c)return;const id=uid();if(Object.keys(c.ims).length)LS.set('mm.img.'+id,JSON.stringify(c.ims));
+  j.maps.forEach(x=>{const c=cleanMap(x);if(!c)return;const id=uid();if(Object.keys(c.ims).length)imgSave(id,c.ims);
    markDirty(id);maps.push({id,data:JSON.stringify(c.r),name:c.r.text,title:typeof x.title==='string'?x.title.slice(0,60):'',t:+x.t||Date.now(),created:+x.created||Date.now(),pin:!!x.pin,count:countNodes(c.r)});k++});
   persistMaps();toast(`${k}件のマップを復元しました`);if(!$('#modal').hidden)openFiles('list');return}
  const c=cleanMap(j);if(!c)throw 0;closeM();openDoc(c.r,null,false,c.ims);const m=curMap();if(m&&typeof j.title==='string'&&j.title)m.title=j.title.slice(0,60);persistMaps();render();toast('読み込みました');
@@ -3653,7 +3685,7 @@ async function pull(){
 async function ensureImgs(){
  if(!SYNC)return;const need=[];walk(doc,n=>imgKeys(n).forEach(k=>{if(!IMGS[k])need.push(k)}));if(!need.length)return;
  try{const got=await rpc('mindmap_img_get',{p_secret:SYNC.code,p_keys:need.slice(0,40)});Object.entries(got||{}).forEach(([k,v])=>{if(v&&typeof v.s==='string'&&/^data:image\//.test(v.s)){IMGS[k]={...v};upImg.add(k)}})}catch(e){return}
- LS.set('mm.img.'+curId,JSON.stringify(usedImgs(doc)));render();
+ imgSave(curId,usedImgs(doc));render();
 }
 let pendRemote=false;
 function applyRemoteCur(m){
@@ -3665,7 +3697,7 @@ function onCloudMaps(snap){
  let changed=false,cur=null;
  for(const v of Object.values(cloud)){
   const m=maps.find(x=>x.id===v.id);
-  if(v.gone){if(m){maps=maps.filter(x=>x!==m);LS.del('mm.img.'+v.id);changed=true;if(v.id===curId)cur='gone'}continue}
+  if(v.gone){if(m){maps=maps.filter(x=>x!==m);imgDel(v.id);changed=true;if(v.id===curId)cur='gone'}continue}
   if(v.dev===DEV&&m)continue;
   if(!m||((v.t||0)>(m.t||0)&&!dirty.has(v.id))){
    const nm={id:v.id,data:v.data,name:v.name,t:v.t,created:v.created,pin:!!v.pin,count:v.count,thumb:v.thumb};if(v.title)nm.title=v.title;if(v.del)nm.del=v.del;
@@ -3730,7 +3762,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v51';
+const APPV='mindmap-v52';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
@@ -3755,11 +3787,11 @@ document.addEventListener('cut',e=>{if(editing||e.target.matches('input,textarea
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 let ro=new ResizeObserver(()=>applyView());ro.observe(stage);
-maps.filter(m=>m.del&&Date.now()-m.del>30*DAY).forEach(m=>LS.del('mm.img.'+m.id));maps=maps.filter(m=>!(m.del&&Date.now()-m.del>30*DAY));
+maps.filter(m=>m.del&&Date.now()-m.del>30*DAY).forEach(m=>imgDel(m.id));maps=maps.filter(m=>!(m.del&&Date.now()-m.del>30*DAY));
 const curSaved=LS.get('mm.cur');const start=live().find(m=>m.id===curSaved)||live()[0];
 let ok=false;if(start){try{doc=JSON.parse(start.data);curId=start.id;sel=doc.id;IMGS=loadImgs(curId);ok=true}catch(e){}}
 if(!ok){openDoc(sample(),null,true);let w=0;try{w=localStorage.getItem('mm.welcomed')}catch(e){}if(!w){try{localStorage.setItem('mm.welcomed','1')}catch(e){}setTimeout(()=>openStart(true),400)}}else{$('#sampleChip').hidden=!start.sample;render();fit()}
-initCloud();initPWA();
+initCloud();initPWA();bootImgs();
 if(document.fonts){let first=true;const T0=Date.now();document.fonts.addEventListener('loadingdone',()=>{render();if(first){first=false;if(Date.now()-T0<2500)fit()}});
  const txt=[];walk(doc,n=>txt.push(n.text));document.fonts.load(`800 34px "M PLUS Rounded 1c"`,txt.join('')+'あいうえおトピック').then(()=>{render();fit()}).catch(()=>{})}
 }
