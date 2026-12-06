@@ -1574,6 +1574,7 @@ ed.addEventListener('keydown',e=>{
  if(!editing)return;
  if(e.key==='Enter'){e.preventDefault();const n=editing;commit();if(e.shiftKey||!n)return}
  else if(e.key==='Escape'){e.preventDefault();commit(true)}
+ else if(e.key==='Tab'&&!e.shiftKey&&!edEl&&edNew===true&&editing&&!isJ(editing)&&!editing.img&&!ed.value.trim()&&editing._p&&isJ(editing._p)&&!editing.children.length){e.preventDefault();const p=editing._p;commit(true);if(index[p.id])addBranchHere(index[p.id])}
  else if(e.key==='Tab'){e.preventDefault();const n=editing,wasEl=edEl;commit();if(index[n.id]){if(wasEl){sel=n.id;selLn=null;startEdit(n)}else tabAdd(n)}}
  e.stopPropagation();
 });
@@ -2945,7 +2946,7 @@ function openTerms(){
 function openKeys(){
  const M=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl',A=M==='⌘'?'⌥':'Alt';
  const G=[['文字の編集',[['そのまま文字を打つ','選んだトピックの文字を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して次をつなぐ(トピックの後は枝、枝の後はトピック)'],['Esc(編集中)','編集をやめて元に戻す']]],
-  ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
+  ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く(続けてもう一度 Tab で、トピックの代わりに枝が続く)'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
   ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
@@ -4036,7 +4037,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v62';
+const APPV='mindmap-v63';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
