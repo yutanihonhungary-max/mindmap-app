@@ -735,7 +735,7 @@ const CST=[null,{fs:22,wt:800,icon:24,pad:14,h:48},{fs:18,wt:700,icon:20,pad:12,
 const cst=d=>CST[Math.min(Math.max(d,1),CST.length-1)];
 function cardSize(n,d){
  const s=cst(d);n._st=s;
- if(isG(n)){mc.font=`800 ${s.fs-2}px ${FONT}`;const w=Math.max(70,mc.measureText(n.text||'グループ').width+28);n._bw=w;n._bh=s.h-6;return}
+ if(isG(n)){const a=n.children.length?12:0;n._bw=a;n._bh=a;return}
  if(n._th){n._tw=0;n._bw=n._bh=18;n._cim=null;return}
  if(isJ(n)){const lw=elW(n.text,d);n._tw=lw;if(layMode()==='down'){n._bw=Math.max(24,lw*2+28);n._bh=40}else{n._bw=Math.max(44,lw+28);n._bh=26}n._cim=null;return}
  mc.font=`${s.wt} ${s.fs}px ${FONT}`;const tw0=n.text?mc.measureText(n.text).width:0;n._tw=tw0;
@@ -773,7 +773,7 @@ function cardLayout(){
  // label anchor points for arrows, highlights and masks: a line through the text
  walk(doc,n=>{if(isR(n)||!n._lb)return;const b=n._lb,ty=n._cim?b.y+b.h-(n._st.h)/2:b.y+b.h/2,tx0=b.x+b.w/2-(n._tw||40)/2,tx1=b.x+b.w/2+(n._tw||40)/2;
   n._mk=[{x:tx0,y:ty},{x:(tx0+tx1)/2,y:ty},{x:tx1,y:ty}];n._pts=[{x:b.x,y:b.y,w:0},{x:b.x+b.w,y:b.y+b.h,w:0}];n._lab=null;
-  if(isG(n)){const ms=n.members.map(id=>index[id]).filter(Boolean);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;ms.forEach(m=>{if(!m._lb)return;x0=Math.min(x0,m._lb.x);y0=Math.min(y0,m._lb.y);x1=Math.max(x1,m._lb.x+m._lb.w);y1=Math.max(y1,m._lb.y+m._lb.h)});n._fb={x0:x0-10,y0:y0-10,x1:x1+10,y1:y1+10}}});
+  if(isG(n)){const ms=n.members.map(id=>index[id]).filter(m=>m&&m._lb);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(!n.children.length&&ms.length){x0=y0=1e9;x1=y1=-1e9}ms.forEach(m=>{if(!m._lb)return;x0=Math.min(x0,m._lb.x);y0=Math.min(y0,m._lb.y);x1=Math.max(x1,m._lb.x+m._lb.w);y1=Math.max(y1,m._lb.y+m._lb.h)});n._fb={x0:x0-10,y0:y0-10,x1:x1+10,y1:y1+10};n._hb={x:x0-10,y:y0-10,w:x1-x0+20,h:y1-y0+20}}});
 }
 function cardConn(p,n){
  // connector from the parent's edge to the child's edge, squared off with rounded corners
@@ -797,6 +797,9 @@ function foldedDot(n,P,c,dark,withSel,lab){
  if(withSel&&(sel===n.id||msel.has(n.id))){lab.push({t:'fsel',x:P.x-13,y:P.y-13,w:26,h:26,c,rx:13});
   if(n.text&&sel===n.id)lab.push({t:'tx',x:P.x,y:P.y-18,s:n.text,fs:14,wt:700,f:tcol(c,dark),mid:1,hal:HALOC})}
 }
+// a group's name: small words sitting on the top edge of its frame, cut into the line
+function groupTag(lab,n,f,c,dark,bgx,sd){mc.font=`700 13px ${FONT}`;const w=mc.measureText(n.text).width,x=sd>0?f.x0+16+w/2:f.x1-16-w/2;
+ lab.push({t:'tx',x,y:f.y0+4.5,s:n.text,fs:13,wt:700,f:tcol(c,dark),mid:1,hal:bgx})}
 function conStart(p,n){
  const P=p._P2;if(isJ(p)||isG(p))return P;
  if(isR(p)){const dy=clamp((n._y-p._oy)*.35,-p._ry*.5,p._ry*.5);return{x:p._ox+p._rx*Math.sqrt(Math.max(0,1-(dy/p._ry)**2))-2,y:p._oy+dy}}
@@ -825,13 +828,14 @@ function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
 }
 function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  const s=n._st,b=n._lb,bgx=bgc||(dark?'#17181a':'#ffffff'),p=n._p,CON=conMode()&&!isG(n);
- if(p&&(p._P2)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else{const dd=cardConn(isG(p)?p:p,n);n._ld=dd;it.push({t:'ln',d:dd,c,w:n._d<=1?3.2:2.2})}}
+ if(p&&(p._P2)&&!(isG(n)&&!n.children.length)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else{const dd=cardConn(isG(p)?p:p,n);n._ld=dd;it.push({t:'ln',d:dd,c,w:n._d<=1?3.2:2.2})}}
  if(isJ(n)){drawBranchPiece(n,c,dark,withSel,it,lab,ext);return}
  if(n._th){const P={x:b.x+b.w/2,y:b.y+b.h/2};foldedDot(n,P,c,dark,withSel,lab);ext(P.x-60,P.y-34,P.x+60,P.y+12);
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}return}
- if(isG(n)){const f=n._fb;gr.push({t:'frm',x:f.x0,y:f.y0,w:f.x1-f.x0,h:f.y1-f.y0,c:mix(c,bgx,.25),f:mix(c,bgx,dark?.86:.94)});ext(f.x0-4,f.y0-4,f.x1+4,f.y1+4);
-  lab.push({t:'box',x:b.x,y:b.y,w:b.w,h:b.h,rx:b.h/2,f:bgx,s:c,dash:1});lab.push({t:'tx',x:b.x+b.w/2,y:b.y+b.h/2+(s.fs-2)*.36,s:n.text||'グループ',fs:s.fs-2,wt:800,f:tcol(c,dark),mid:1});
-  if(withSel&&sel===n.id)lab.push({t:'fsel',x:b.x-6,y:b.y-6,w:b.w+12,h:b.h+12,c});
+ if(isG(n)){const f=n._fb;gr.push({t:'frm',x:f.x0,y:f.y0,w:f.x1-f.x0,h:f.y1-f.y0,c:mix(c,bgx,.5),f:mix(c,bgx,dark?.92:.96),sw:1.5});ext(f.x0-4,f.y0-4,f.x1+4,f.y1+4);
+  if(n.children.length)lab.push({t:'p',d:`M${(b.x+b.w/2-4.5).toFixed(1)} ${(b.y+b.h/2).toFixed(1)}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z`,f:c});
+  if(n.text)groupTag(lab,n,f,c,dark,bgx,1);
+  if(withSel&&sel===n.id)lab.push({t:'fsel',x:f.x0-6,y:f.y0-6,w:f.x1-f.x0+12,h:f.y1-f.y0+12,c,rx:18});
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)})}return}
  const strong=n._d===1&&!CON,fill=strong?c:CON?mix(c,bgx,dark?.9:.95):mix(c,bgx,dark?.82:.9),lum=(()=>{const[r,g,b2]=hx(fill);return(r*.299+g*.587+b2*.114)/255})(),tc=strong?(lum>.62?mix(c,'#000000',.72):'#ffffff'):(dark&&n.hl?'#1d1e22':tcol(c,dark));
  if(CON){
@@ -1171,9 +1175,9 @@ function build(dark,withSel,bgc){HALOC=bgc||(dark?'#17181a':'#ffffff');
   n._vis=true;if(isR(n))return;
   if(isG(n)){const fb=n._fb,c=col(n),bgx=bgc||(dark?'#17181a':'#ffffff');if(!fb)return;n._c=c;
    if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
-   gr.push({t:'frm',x:fb.x0,y:fb.y0,w:fb.x1-fb.x0,h:fb.y1-fb.y0,c:mix(c,bgx,.1),f:mix(c,bgx,dark?.8:.9)});ext(fb.x0-4,fb.y0-18,fb.x1+4,fb.y1+4);
+   gr.push({t:'frm',x:fb.x0,y:fb.y0,w:fb.x1-fb.x0,h:fb.y1-fb.y0,c:mix(c,bgx,.5),f:mix(c,bgx,dark?.9:.95),sw:1.5});ext(fb.x0-4,fb.y0-18,fb.x1+4,fb.y1+4);
    if(withSel&&(sel===n.id))lab.push({t:'fsel',x:fb.x0-7,y:fb.y0-7,w:fb.x1-fb.x0+14,h:fb.y1-fb.y0+14,c});
-   if(n.text){mc.font=`800 15px ${FONT}`;const w=mc.measureText(n.text).width+22,x=n._s>0?fb.x0+18:fb.x1-18-w;lab.push({t:'gtag',x,y:fb.y0-13,w,s:n.text,c:mix(c,bgx,.05),tc:'#ffffff'})}
+   if(n.text)groupTag(lab,n,fb,c,dark,bgx,n._s>0?1:-1);
    return}
   const s=n._st,c=col(n);geom(n);n._c=c;
   it.push({t:'p',d:bpath(n),f:c,fx:skFilter(strokeKind())});
@@ -1239,7 +1243,7 @@ function toSVG(it){
 }
 function svgOne(o){{
   if(o.t==='p')return`<path d="${o.d}" fill="${o.f}"${o.fx?` filter="url(#${o.fx})"`:''}/>`;
-  if(o.t==='frm')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="22" fill="${o.f}" stroke="${o.c}" stroke-width="2.4"/>`;
+  if(o.t==='frm')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="18" fill="${o.f}" stroke="${o.c}" stroke-width="${o.sw||2.4}"/>`;
   if(o.t==='fsel')return`<rect x="${o.x.toFixed(1)}" y="${o.y.toFixed(1)}" width="${o.w.toFixed(1)}" height="${o.h.toFixed(1)}" rx="${(o.rx!=null?o.rx:Math.min(28,o.h/2)).toFixed(1)}" fill="none" stroke="${o.c}" stroke-width="2" stroke-dasharray="7 6"/>`;
   if(o.t==='grp')return`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${o.c}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${(q.w+5).toFixed(1)}"/>`).join('')+`</g><g stroke="${o.f}">`+o.ps.map(q=>`<path d="${q.d}" stroke-width="${q.w.toFixed(1)}"/>`).join('')+'</g></g>';
   if(o.t==='ln')return`<path d="${o.d}" fill="none" stroke="${o.c}" stroke-width="${o.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1271,7 +1275,7 @@ function drawCanvas(ctx,it){
   else if(o.t==='grp'){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const P=o.ps.map(q=>new Path2D(q.d));ctx.strokeStyle=o.c;o.ps.forEach((q,i)=>{ctx.lineWidth=q.w+5;ctx.stroke(P[i])});ctx.strokeStyle=o.f;o.ps.forEach((q,i)=>{ctx.lineWidth=q.w;ctx.stroke(P[i])});ctx.restore()}
   else if(o.t==='hl'){const T=ctx.getTransform();ctx.save();ctx.globalAlpha=o.op;if(o.scr)ctx.globalCompositeOperation='screen';ctx.filter=`blur(${(1.4*Math.abs(T.a)).toFixed(2)}px)`;ctx.strokeStyle=o.c;ctx.lineWidth=o.w;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke(new Path2D(o.d));ctx.restore()}
   else if(o.t==='gtag'){const r=new Path2D();r.roundRect?r.roundRect(o.x,o.y,o.w,24,12):r.rect(o.x,o.y,o.w,24);ctx.fillStyle=o.c;ctx.fill(r);ctx.font=`800 15px ${FONT}`;ctx.fillStyle=o.tc||'#2b2a25';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(o.s,o.x+o.w/2,o.y+17.5)}
-  else if(o.t==='frm'){const r=new Path2D();r.roundRect?r.roundRect(o.x,o.y,o.w,o.h,22):r.rect(o.x,o.y,o.w,o.h);ctx.fillStyle=o.f;ctx.fill(r);ctx.lineWidth=2.4;ctx.strokeStyle=o.c;ctx.stroke(r)}
+  else if(o.t==='frm'){const r=new Path2D();r.roundRect?r.roundRect(o.x,o.y,o.w,o.h,18):r.rect(o.x,o.y,o.w,o.h);ctx.fillStyle=o.f;ctx.fill(r);ctx.lineWidth=o.sw||2.4;ctx.strokeStyle=o.c;ctx.stroke(r)}
   else if(o.t==='lk'){ctx.save();ctx.strokeStyle=o.c;ctx.fillStyle=o.c;ctx.lineWidth=2.6;ctx.lineCap='round';ctx.setLineDash([9,7]);ctx.stroke(new Path2D(o.d));ctx.setLineDash([]);ctx.fill(new Path2D(o.ah));ctx.beginPath();ctx.arc(o.x0,o.y0,3.6,0,Math.PI*2);ctx.fill();ctx.restore()}
   else if(o.t==='lt'){const r=new Path2D();r.roundRect?r.roundRect(o.x-o.w/2,o.y-13,o.w,26,13):r.rect(o.x-o.w/2,o.y-13,o.w,26);ctx.fillStyle=o.bg;ctx.fill(r);ctx.lineWidth=1.5;ctx.strokeStyle=o.c;ctx.stroke(r);ctx.font=`700 15px ${FONT}`;ctx.fillStyle=o.c;ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(o.s,o.x,o.y+5.5)}
   else if(o.t==='root'){ctx.save();ctx.translate(o.ox||0,o.oy||0);ctx.lineJoin='round';const P=new Path2D(o.d);ctx.fillStyle=o.f;ctx.fill(P);ctx.lineWidth=3.2;ctx.strokeStyle=o.s;ctx.stroke(P);if(o.d2){ctx.globalAlpha=.55;ctx.lineWidth=1.3;ctx.rotate(1.6*Math.PI/180);ctx.scale(1.018,1.03);ctx.stroke(new Path2D(o.d2))}ctx.restore()}
@@ -3722,7 +3726,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v48';
+const APPV='mindmap-v49';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
