@@ -1340,6 +1340,7 @@ function openDoc(root,id,isSample,imgs){if(curId&&doc&&maps.some(x=>x.id===curId
  saveNow();if(typeof ensureImgs==='function')ensureImgs();const m=maps.find(x=>x.id===curId);if(isSample)m.sample=true;LS.set('mm.maps',JSON.stringify(maps));$('#sampleChip').hidden=!m.sample;render();fit()}
 /* ---------- operations ---------- */
 function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.slice(0,10).find(c=>!used.includes(c))||PAL[p.children.length%10]}
+window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
 function tabAdd(n){if(isR(n))return addBranchHere(n);return addChild(n)}
 function addBranchHere(p){
  if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');p.collapsed=false;p.children.push(j);sel=j.id;render();ensureVisible(j);startEdit(j,true);
@@ -1378,15 +1379,33 @@ function moveSib(n,dir){
 }
 const descCount=n=>{let k=0;walk(n,m=>{if(m!==n&&!isG(m)&&!isJ(m))k++});return k};
 const isDesc=(a,b)=>{let ok=false;walk(a,x=>{if(x===b)ok=true});return ok};
-function nav(k){
- let n=index[sel]||doc;let t=null;
- const near=(L,y)=>L.reduce((a,c)=>!a||Math.abs(c._y-y)<Math.abs(a._y-y)?c:a,null);
- if(isG(n)){const s=k==='ArrowRight'?1:k==='ArrowLeft'?-1:0;if(s===n._s){if(n.collapsed&&n.children.length)setFold(n,false,true);t=near(n.children,n._y)}else if(s)t=index[n.members[0]];if(t){sel=t.id;render();ensureVisible(t)}return}
- if(k==='ArrowLeft'||k==='ArrowRight'){const s=k==='ArrowRight'?1:-1;
-  if(isR(n))t=near(n.children.filter(c=>c.side===s),n._oy);
-  else if(n._s===s){if(n.collapsed&&n.children.length){setFold(n,false,true);n=index[n.id];t=near(n.children,n._y)}else t=near(n.children,n._y)}else t=n._p}
- else{if(isR(n)||!n._p.children.includes(n))return;const sib=isR(n._p)&&!cardMode()?n._p.children.filter(c=>c.side===n.side):cardMode()?olKids(n._p).filter(c=>!isG(c)):n._p.children;t=sib[sib.indexOf(n)+(k==='ArrowDown'?1:-1)]}
- if(t){sel=t.id;render();ensureVisible(t)}
+// which way a key goes from n: 'out' (to what grows from it), 'in' (back to its parent), 'prev'/'next' (to the piece beside it)
+function navDir(n,k){
+ if(cardMode())return layMode()==='down'?{ArrowDown:'out',ArrowUp:'in',ArrowLeft:'prev',ArrowRight:'next'}[k]:{ArrowRight:'out',ArrowLeft:'in',ArrowUp:'prev',ArrowDown:'next'}[k];
+ if(k==='ArrowUp')return'prev';if(k==='ArrowDown')return'next';const s=k==='ArrowRight'?1:-1;
+ if(isR(n))return s>0?'outR':'outL';return(n._s||1)===s?'out':'in';
+}
+const navPos=m=>isR(m)?{x:m._ox,y:m._oy}:{x:m._x,y:m._y};
+function navNear(L,ref){const dn=layMode()==='down'&&cardMode(),q=navPos(ref);return L.filter(c=>navPos(c).x!=null).reduce((a,c)=>{const v=Math.abs(dn?navPos(c).x-q.x:navPos(c).y-q.y);return!a||v<a.v?{c,v}:a},null)?.c||null}
+function navTarget(n,k){
+ const d=navDir(n,k);if(!d)return null;const dn=layMode()==='down'&&cardMode();
+ if(isG(n)){if(d==='out'){if(n.collapsed&&n.children.length)setFold(n,false,true);return navNear(n.children,n)}if(d==='in')return index[n.members[0]]||n._p;return null}
+ if(d.startsWith('out')){
+  let ks=[...n.children];if(isR(n)&&!cardMode())ks=ks.filter(c=>(c._s||1)===(d==='outR'?1:-1));if(!ks.length)return null;
+  if(n.collapsed){setFold(n,false,true);n=index[n.id];ks=ks.map(c=>index[c.id]).filter(Boolean)}return navNear(ks,n)}
+ if(d==='in')return isR(n)?null:n._p;
+ if(isR(n)||!n._p)return null;const p=n._p;
+ let sib=cardMode()?olKids(p).filter(c=>!isG(c)):p.children.filter(c=>!isR(p)||(c._s||1)===(n._s||1));
+ sib=sib.filter(c=>navPos(c).y!=null).sort((a,b)=>dn?navPos(a).x-navPos(b).x:navPos(a).y-navPos(b).y);
+ return sib[sib.indexOf(n)+(d==='next'?1:-1)]||null;
+}
+function nav(k){const n=index[sel]||doc,t=navTarget(n,k);if(t){sel=t.id;selLn=null;render();ensureVisible(t)}}
+// with a line selected: along it to its topic, back to where it starts, or to the line beside it
+function navLine(c,k){
+ const d=navDir(c,k);if(!d)return;
+ if(d==='out'){sel=c.id;selLn=null;render();ensureVisible(c);return}
+ if(d==='in'){const p=c._p;if(p){sel=p.id;selLn=null;render();ensureVisible(p)}return}
+ const t=navTarget(c,k);if(t){selLn=t.id;selLnT=.5;render();ensureVisible(t)}
 }
 function ensureVisible(n){
  if(OL.on&&OL.only)return;
@@ -3020,7 +3039,8 @@ document.addEventListener('keydown',e=>{
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
   if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
   if(e.key==='F2'||e.key==='Enter'){e.preventDefault();lineLabel(c);return}
-  if(e.key==='Escape'){selLn=null;render();return}}
+  if(e.key==='Escape'){selLn=null;render();return}
+  if(e.key.startsWith('Arrow')){e.preventDefault();navLine(c,e.key);return}}
  if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
  if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();redo();return}
  if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();refreshThumb();toast('保存しました');return}
