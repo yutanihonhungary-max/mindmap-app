@@ -836,7 +836,7 @@ function conConn(p,n,c,dark,withSel,it,lab,ext){
  const f=v=>v.toFixed(1),dd=`M${f(A.x)} ${f(A.y)}C${f(c1.x)} ${f(c1.y)} ${f(c2.x)} ${f(c2.y)} ${f(K.x)} ${f(K.y)}`+(T?`L${f(B.x)} ${f(B.y)}`:'');n._ld=dd;it.push({t:'ln',d:dd,c,w});
  if(isJ(n))return;
  let q,ang;if(T){q={x:(K.x+B.x)/2-4,y:B.y};ang=0}else{q=bez(A,c1,c2,B,.5);const q2=bez(A,c1,c2,B,.52);ang=Math.atan2(q2.y-q.y,q2.x-q.x)*180/Math.PI}
- n._elP=T?{x:q.x,y:q.y-ELF(d)*.72}:{x:q.x,y:q.y};if(editing===n&&edEl){}else if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&(sel===n.id||selLn===n.id))conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
+ n._elP=T?{x:q.x,y:q.y-ELF(d)*.72}:{x:q.x,y:q.y};if(editing===n&&edEl){}else if(n.el)conLabel(lab,q,ang,n.el,d,c,dark,n.id,'el');else if(withSel&&(sel===n.id&&!MEM.on||selLn===n.id))conLabel(lab,q,ang,'＋ 説明',d,c,dark,n.id,'el',1);
 }
 function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
  // a stretch of line with its words above it, and a dot where it forks
@@ -2580,7 +2580,7 @@ function stTick(){const e=$('#mqTm');if(e&&ST)e.textContent=mqTime(Date.now()-ST
 const mqTime=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 // the question for a card: the path to it, and the words on its line (or on the branch it hangs from)
 function cardQ(n){
- const path=[];for(let p=n._p;p;p=p._p){if(isG(p))continue;if(isJ(p)){if(p.text)path.unshift('⑂'+p.text)}else path.unshift(p.text||'(写真)')}
+ const path=[];for(let p=n._p;p;p=p._p){if(isG(p)||isJ(p))continue;path.unshift(p.text||'(写真)')}
  const q=n.el||(n._p&&isJ(n._p)&&n._p.text)||'';return{path,q,sibs:(n._p?kidsOf(n._p):[]).filter(k=>k!==n&&!isG(k)&&!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text),kids:n.children.filter(k=>!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text)};
 }
 function stPaint(){
@@ -2601,12 +2601,16 @@ function stPaint(){
  const n=index[ST.cur];if(!n){stGo();return}
  const c=srsCounts(L,now),q=qOf(n),cq=cardQ(n);
  const away=editing||sel&&sel!==ST.cur||!sel&&selLn;
- let h=`<div class="mqtop">${ST.free?`<span>自由練習 · 残り ${ST.list.length+1}</span>`:`<span class="mcnt"><i class="n${q==='n'?' on':''}">${c.nw}</i><i class="l${q==='l'||q==='rl'?' on':''}">${c.lr}</i><i class="r${q==='r'?' on':''}">${c.rv}</i></span>`}<span class="grow"></span><button class="ib2" data-q="mkedit" title="マスクを編集(学習は一時停止)">✎</button>${ST.undo.length?`<button class="ib2" data-q="undo" title="ひとつ前の答えを取り消す (Ctrl+Z)">↶</button>`:''}<span id="mqTm">${mqTime(now-ST.t0)}</span><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる (Esc)">✕</button></div>`;
+ const tp=[];for(let p=n._p;p;p=p._p){if(!isG(p)&&!isJ(p))tp.unshift(p.text||'(写真)')}
+ let h=`<div class="mqtop">${ST.free?`<span>自由練習 · 残り ${ST.list.length+1}</span>`:`<span class="mcnt"><i class="n${q==='n'?' on':''}">${c.nw}</i><i class="l${q==='l'||q==='rl'?' on':''}">${c.lr}</i><i class="r${q==='r'?' on':''}">${c.rv}</i></span>`}<span class="grow"></span><button class="ib2" data-q="mkedit" title="マスクを編集(学習は一時停止)">✎</button>${ST.undo.length?`<button class="ib2" data-q="undo" title="ひとつ前の答えを取り消す (Ctrl+Z)">↶</button>`:''}<span id="mqTm">${mqTime(now-ST.t0)}</span><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる (Esc)">✕</button></div>
+  <div class="mqpath">${tp.map(esc).join(' › ')}${tp.length?' › ':''}${ST.shown?`<b>${esc(n.text||'(写真)')}</b>`:'<b class="qm">？</b>'}</div>`;
  if(away)h+=`<div class="mqedit">✏ マップを編集中 — 下のバーや文字の入力がそのまま使えます<span class="grow"></span><button class="btn" data-q="back">問題に戻る <kbd>Esc</kbd></button></div>`;
- h+=`<div class="mqq">${cq.q?esc(cq.q):'<span class="mqnone">(この枝には何も書かれていません)</span>'}${ST.shown?'':' <b class="qm">→ ？</b>'}</div>`;
+ h+=`<div class="mqq">${cq.q?esc(cq.q):'<span class="mqnone">(直前の枝には何も書かれていません)</span>'}</div>`;
  if(away){box.innerHTML=h;return}
  const edb=`<span class="mqeb"><button class="btn" data-q="edq" title="問題(線の説明)を直す">✏ 問題</button><button class="btn" data-q="eda" title="答え(トピックの文字)を直す (E)">✏ 答え <kbd>E</kbd></button></span>`;
  if(!ST.shown){
+  const ctx=[cq.kids.length?`子トピック: <b>${esc(cq.kids.slice(0,5).join('・'))}</b>`:'',cq.sibs.length?`同じ階層: ${esc(cq.sibs.slice(0,6).join('・'))}`:''].filter(Boolean).join('　');
+  if(ctx)h+=`<div class="mqctx">${ctx}</div>`;
   h+=`<div class="mqact">${edb}<span class="mqst">${q==='n'?'新規':q==='r'?`復習 · 前回の間隔 ${n.sr.ivl}日`:'学習中'}${n.sr&&n.sr.leech?' · ⚠ 苦手':''}</span><span class="grow"></span><button class="btn pri big" data-q="show">答えを見る <kbd>Space</kbd></button></div>`;
  }else{
   h+=`<div class="mqans">${esc(n.text||'(写真)')}${edb}</div>`;
@@ -4003,7 +4007,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v57';
+const APPV='mindmap-v58';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
