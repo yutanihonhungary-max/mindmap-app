@@ -814,12 +814,12 @@ function conConn(p,n,c,dark,withSel,it,lab,ext){
 function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
  // a stretch of line with its words above it, and a dot where it forks
  const b=n._lb,d=n._d,w=conMode()?(d<=1?2.6:2):(d<=1?3.2:2.2),down=layMode()==='down';
+ n._jd=down?`M${n._x.toFixed(1)} ${b.y.toFixed(1)}L${n._x.toFixed(1)} ${(b.y+b.h).toFixed(1)}`:`M${b.x.toFixed(1)} ${n._y.toFixed(1)}L${(b.x+b.w).toFixed(1)} ${n._y.toFixed(1)}`;
  if(down){const x=n._x;it.push({t:'ln',d:`M${x.toFixed(1)} ${b.y.toFixed(1)}L${x.toFixed(1)} ${(b.y+b.h).toFixed(1)}`,c,w});
   if(n.text||withSel&&sel===n.id)lab.push({t:'tx',x:x+8,y:n._y+ELF(d)*.35,s:n.text||'＋ 説明',fs:ELF(d),wt:700,f:n.text?tcol(c,dark):mix(tcol(c,dark),dark?'#17181a':'#ffffff',.45)})}
  else{const y=n._y;it.push({t:'ln',d:`M${b.x.toFixed(1)} ${y.toFixed(1)}L${(b.x+b.w).toFixed(1)} ${y.toFixed(1)}`,c,w});
   if(editing===n){}else if(n.text)conLabel(lab,{x:b.x+b.w/2,y},0,n.text,d,c,dark,n.id,'j');else if(withSel&&sel===n.id)conLabel(lab,{x:b.x+b.w/2,y},0,'＋ 説明',d,c,dark,n.id,'j',1)}
  const P=n._P2;if(!n.collapsed&&n.children.length>1)lab.push({t:'p',d:`M${(P.x-3.5).toFixed(1)} ${P.y.toFixed(1)}a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0Z`,f:c});
- if(withSel&&(sel===n.id||msel.has(n.id)))lab.push({t:'fsel',x:b.x-6,y:b.y-8,w:b.w+12,h:b.h+16,c});
  if(n.collapsed&&n.children.length){const bx=P.x+n._ed.x*18,by=P.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}
  ext(b.x-6,b.y-14,b.x+b.w+6,b.y+b.h+6);
 }
@@ -1170,7 +1170,7 @@ function build(dark,withSel,bgc){HALOC=bgc||(dark?'#17181a':'#ffffff');
   if(n.hl&&n._mk)hls.push({t:'hl',d:pl(n._mk),w:s.fs*1.16,c:n.hl,op:dark?.42:.62});
   n._pts.forEach(q=>ext(q.x-q.w,q.y-q.w,q.x+q.w,q.y+q.w));
   ext(n._hb.x,n._hb.y,n._hb.x+n._hb.w,n._hb.y+n._hb.h);
-  if(withSel&&(sel===n.id||msel.has(n.id))&&L.halo.length)lab.push({t:'halo',d:capsule(L.halo,s.fs*1.5),c});
+  if(withSel&&(sel===n.id||msel.has(n.id))&&L.halo.length&&!isJ(n))lab.push({t:'halo',d:capsule(L.halo,s.fs*1.5),c});
   if(withSel&&memHidden(n)&&n._mk&&n._mk.length)lab.push({t:'msk',d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
   else if(editing!==n&&L.gl.length)lab.push({t:'gl',g:L.gl,fs:s.fs,wt:s.wt,f:dark&&n.hl?'#1d1e22':tcol(c,dark)});
   if(withSel&&memPicked(n)&&n._mk&&n._mk.length)lab.push({t:'msk',pk:1,d:pl(n._mk),w:s.fs*1.3,c:mix(c,dark?'#17181a':'#ffffff',dark?.35:.45),e:c});
@@ -1289,7 +1289,7 @@ function render(){
  if(sel)selLink=null;layout();S=build(mapDark(),true,mapBg());
  let h=toSVG(S.it);
  if(sel)selLn=null;
- visible().forEach(n=>{if(isR(n)||isG(n)||!n._p||!n._ld||!index[n.id])return;if(selLn===n.id)h+=`<path d="${n._ld}" fill="none" stroke="#6FDDFF" stroke-opacity=".55" stroke-width="12" stroke-linecap="round" pointer-events="none"/>`;h+=`<path class="lnh" data-line="${n.id}" d="${n._ld}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/>`});
+ visible().forEach(n=>{if(isR(n)||isG(n)||!n._p||!n._ld||!index[n.id])return;if(selLn===n.id||isJ(n)&&(sel===n.id||msel.has(n.id)))h+=`<path d="${n._ld}${isJ(n)?(cardMode()?(n._jd||''):(n._P2&&n._x!=null?`M${n._x.toFixed(1)} ${n._y.toFixed(1)}L${n._P2.x.toFixed(1)} ${n._P2.y.toFixed(1)}`:'')):''}" fill="none" stroke="#6FDDFF" stroke-opacity=".55" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;h+=`<path class="lnh" data-line="${n.id}" d="${n._ld}" fill="none" stroke="transparent" stroke-width="18" stroke-linecap="round"/>`});
  visible().forEach(n=>{if(isG(n)&&n._hb){const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" rx="22" fill="transparent"/>`}});
  visible().forEach(n=>{if(isG(n))return;if(isR(n))h+=`<ellipse data-id="${n.id}" cx="${n._ox}" cy="${n._oy}" rx="${n._rx}" ry="${n._ry}" fill="transparent"/>`;else{const b=n._hb;h+=`<rect data-id="${n.id}" x="${b.x.toFixed(1)}" y="${b.y.toFixed(1)}" width="${b.w.toFixed(1)}" height="${b.h.toFixed(1)}" fill="transparent"/>`}});
  visible().forEach(n=>{if(n._mb&&n.ml){const nm=mapName(mapById(n.ml));h+=`<g data-ml="${n.id}"><title>マップ「${esc(nm)}」を開く</title><circle cx="${n._mb.x.toFixed(1)}" cy="${n._mb.y.toFixed(1)}" r="${Math.max(16,n._lk*.75).toFixed(1)}" fill="transparent"/></g>`}});
@@ -1340,7 +1340,7 @@ function openDoc(root,id,isSample,imgs){if(curId&&doc&&maps.some(x=>x.id===curId
  saveNow();if(typeof ensureImgs==='function')ensureImgs();const m=maps.find(x=>x.id===curId);if(isSample)m.sample=true;LS.set('mm.maps',JSON.stringify(maps));$('#sampleChip').hidden=!m.sample;render();fit()}
 /* ---------- operations ---------- */
 function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.slice(0,10).find(c=>!used.includes(c))||PAL[p.children.length%10]}
-window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
+window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmSetLn=id=>{sel=null;selLn=id;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
 // Tab grows the next lego piece: from a topic (or a centre) a branch to name, from a branch a topic to write
 function tabAdd(n){if(!isJ(n)&&!isG(n))return addBranchHere(n);return addChild(n)}
 function addBranchHere(p){
@@ -1400,13 +1400,22 @@ function navTarget(n,k){
  sib=sib.filter(c=>navPos(c).y!=null).sort((a,b)=>dn?navPos(a).x-navPos(b).x:navPos(a).y-navPos(b).y);
  return sib[sib.indexOf(n)+(d==='next'?1:-1)]||null;
 }
-function nav(k){const n=index[sel]||doc,t=navTarget(n,k);if(t){sel=t.id;selLn=null;render();ensureVisible(t)}}
+// lego order: every step goes topic → branch → topic. A topic's own line counts as its branch, unless a branch piece already stands before it
+const lineOK=m=>!!(m&&m._ld&&!isR(m)&&!isG(m));
+function selectLine(m){sel=null;selLn=m.id;selLnT=.5;render();ensureVisible(m)}
+function nav(k){
+ const n=index[sel]||doc,d=navDir(n,k),t=navTarget(n,k);
+ if(d==='in'&&!isR(n)&&!isJ(n)&&!isG(n)&&n._p&&!isJ(n._p)&&!isG(n._p)&&lineOK(n)){selectLine(n);return}
+ if(!t)return;
+ if(d&&d.startsWith('out')&&!isJ(n)&&!isG(n)&&!isJ(t)&&lineOK(t)){selectLine(t);return}
+ sel=t.id;selLn=null;render();ensureVisible(t);
+}
 // with a line selected: along it to its topic, back to where it starts, or to the line beside it
 function navLine(c,k){
  const d=navDir(c,k);if(!d)return;
  if(d==='out'){sel=c.id;selLn=null;render();ensureVisible(c);return}
  if(d==='in'){const p=c._p;if(p){sel=p.id;selLn=null;render();ensureVisible(p)}return}
- const t=navTarget(c,k);if(t){selLn=t.id;selLnT=.5;render();ensureVisible(t)}
+ const t=navTarget(c,k);if(!t)return;if(isJ(t)||!lineOK(t)){sel=t.id;selLn=null;render();ensureVisible(t)}else selectLine(t)
 }
 function ensureVisible(n){
  if(OL.on&&OL.only)return;
