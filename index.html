@@ -453,7 +453,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmpc" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.4"/></filter><filter id="mmbr" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="mmch" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.2"/></filter><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
   <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off"><button class="vmic" id="edMic" hidden aria-label="声で入力" title="声で入力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
   <div class="vchip" id="vchip" hidden><span class="vdot"></span><div><b id="vchipT"></b><span id="vchipP"></span></div><button class="btn sm" id="vchipX">止める</button></div>
-  <div class="coach" id="coach" hidden><b>はじめての方へ</b><span>ダブルクリックで文字を編集 · <kbd>Tab</kbd> で子トピック · <kbd>Enter</kbd> で同じ階層 · ドラッグで付け替え</span><button class="btn sm" id="coachKeys">ショートカット一覧</button><button class="ib2" id="coachX" aria-label="閉じる">✕</button></div>
+  <div class="coach" id="coach" hidden><b>はじめての方へ</b><span>ダブルクリックで文字を編集 · <kbd>Tab</kbd> で枝→トピックの順に伸ばす · <kbd>Enter</kbd> で同じ階層 · ドラッグで付け替え</span><button class="btn sm" id="coachKeys">ショートカット一覧</button><button class="ib2" id="coachX" aria-label="閉じる">✕</button></div>
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <button class="navb" id="navBack" hidden><span></span></button>
   <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
@@ -469,7 +469,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" id="zFit" aria-label="全体を表示" title="全体を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
   <div id="bar" hidden>
-    <button class="btn" data-m="子を追加" data-a="child" title="子トピックを追加 (Tab)">＋ 子トピック</button>
+    <button class="btn" data-m="子を追加" data-a="child" title="子トピックを追加(枝なしで直接つなぐ)">＋ 子トピック</button>
     <button class="btn" data-m="同じ階層" data-a="sib" title="同じ階層に追加 (Enter)">＋ 同じ階層</button>
     <button class="btn ov" data-a="ins" title="このトピックと親の間にトピックを挿入">＋ 間に追加</button>
     <button class="btn ov" data-m="編集" data-a="edit" title="文字を編集 (F2)">編集</button>
@@ -1341,7 +1341,8 @@ function openDoc(root,id,isSample,imgs){if(curId&&doc&&maps.some(x=>x.id===curId
 /* ---------- operations ---------- */
 function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.slice(0,10).find(c=>!used.includes(c))||PAL[p.children.length%10]}
 window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
-function tabAdd(n){if(isR(n))return addBranchHere(n);return addChild(n)}
+// Tab grows the next lego piece: from a topic (or a centre) a branch to name, from a branch a topic to write
+function tabAdd(n){if(!isJ(n)&&!isG(n))return addBranchHere(n);return addChild(n)}
 function addBranchHere(p){
  if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');p.collapsed=false;p.children.push(j);sel=j.id;render();ensureVisible(j);startEdit(j,true);
 }
@@ -2596,8 +2597,8 @@ function openTerms(){
 }
 function openKeys(){
  const M=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl',A=M==='⌘'?'⌥':'Alt';
- const G=[['文字の編集',[['そのまま文字を打つ','選んだトピックの文字を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して子トピックを追加'],['Esc(編集中)','編集をやめて元に戻す']]],
-  ['トピックを足す・消す',[['Tab','子トピックを追加'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
+ const G=[['文字の編集',[['そのまま文字を打つ','選んだトピックの文字を書き換える(日本語入力もOK)'],['F2 / Space / ダブルクリック','文字を編集'],['Enter','編集を確定'],['Tab(編集中)','確定して次をつなぐ(トピックの後は枝、枝の後はトピック)'],['Esc(編集中)','編集をやめて元に戻す']]],
+  ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['F2(枝を選んで)','枝の説明を書く'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
   ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
