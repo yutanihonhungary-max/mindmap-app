@@ -735,7 +735,8 @@ const CST=[null,{fs:22,wt:800,icon:24,pad:14,h:48},{fs:18,wt:700,icon:20,pad:12,
 const cst=d=>CST[Math.min(Math.max(d,1),CST.length-1)];
 function cardSize(n,d){
  const s=cst(d);n._st=s;
- if(isG(n)){const a=n.children.length?12:0;n._bw=a;n._bh=a;return}
+ if(isG(n)){if(!n.children.length){n._bw=n._bh=0;return}const ms=(n.members||[]).map(id=>index[id]).filter(m=>m&&m._bw!=null);
+  if(layMode()==='down'){n._bw=12;n._bh=Math.max(12,...ms.map(m=>m._bh))}else{n._bw=Math.max(12,...ms.map(m=>m._bw));n._bh=12}return}
  if(n._th){n._tw=0;n._bw=n._bh=18;n._cim=null;return}
  if(isJ(n)){const lw=elW(n.text,d);n._tw=lw;if(layMode()==='down'){n._bw=Math.max(24,lw*2+28);n._bh=40}else{n._bw=Math.max(44,lw+28);n._bh=26}n._cim=null;return}
  mc.font=`${s.wt} ${s.fs}px ${FONT}`;const tw0=n.text?mc.measureText(n.text).width:0;n._tw=tw0;
@@ -773,7 +774,8 @@ function cardLayout(){
  // label anchor points for arrows, highlights and masks: a line through the text
  walk(doc,n=>{if(isR(n)||!n._lb)return;const b=n._lb,ty=n._cim?b.y+b.h-(n._st.h)/2:b.y+b.h/2,tx0=b.x+b.w/2-(n._tw||40)/2,tx1=b.x+b.w/2+(n._tw||40)/2;
   n._mk=[{x:tx0,y:ty},{x:(tx0+tx1)/2,y:ty},{x:tx1,y:ty}];n._pts=[{x:b.x,y:b.y,w:0},{x:b.x+b.w,y:b.y+b.h,w:0}];n._lab=null;
-  if(isG(n)){const ms=n.members.map(id=>index[id]).filter(m=>m&&m._lb);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(!n.children.length&&ms.length){x0=y0=1e9;x1=y1=-1e9}ms.forEach(m=>{if(!m._lb)return;x0=Math.min(x0,m._lb.x);y0=Math.min(y0,m._lb.y);x1=Math.max(x1,m._lb.x+m._lb.w);y1=Math.max(y1,m._lb.y+m._lb.h)});n._fb={x0:x0-10,y0:y0-10,x1:x1+10,y1:y1+10};n._hb={x:x0-10,y:y0-10,w:x1-x0+20,h:y1-y0+20}}});
+  if(isG(n)){const ms=n.members.map(id=>index[id]).filter(m=>m&&m._lb);let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(!n.children.length&&ms.length){x0=y0=1e9;x1=y1=-1e9}ms.forEach(m=>{if(!m._lb)return;x0=Math.min(x0,m._lb.x);y0=Math.min(y0,m._lb.y);x1=Math.max(x1,m._lb.x+m._lb.w);y1=Math.max(y1,m._lb.y+m._lb.h)});n._fb={x0:x0-10,y0:y0-10,x1:x1+10,y1:y1+10};n._hb={x:x0-10,y:y0-10,w:x1-x0+20,h:y1-y0+20};
+   if(n.children.length&&n._P2)n._P2=layMode()==='down'?{x:n._P2.x,y:y1+10}:{x:x1+10,y:(y0+y1)/2}}});
 }
 function cardConn(p,n){
  // connector from the parent's edge to the child's edge, squared off with rounded corners
@@ -828,12 +830,12 @@ function drawBranchPiece(n,c,dark,withSel,it,lab,ext){
 }
 function drawCard(n,c,dark,withSel,bgc,it,lab,hls,gr,ext){
  const s=n._st,b=n._lb,bgx=bgc||(dark?'#17181a':'#ffffff'),p=n._p,CON=conMode()&&!isG(n);
- if(p&&(p._P2)&&!(isG(n)&&!n.children.length)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else{const dd=cardConn(isG(p)?p:p,n);n._ld=dd;it.push({t:'ln',d:dd,c,w:n._d<=1?3.2:2.2})}}
+ if(p&&(p._P2)&&!isG(n)){if(CON)conConn(p,n,c,dark,withSel,it,lab,ext);else{const dd=cardConn(isG(p)?p:p,n);n._ld=dd;it.push({t:'ln',d:dd,c,w:n._d<=1?3.2:2.2})}}
  if(isJ(n)){drawBranchPiece(n,c,dark,withSel,it,lab,ext);return}
  if(n._th){const P={x:b.x+b.w/2,y:b.y+b.h/2};foldedDot(n,P,c,dark,withSel,lab);ext(P.x-60,P.y-34,P.x+60,P.y+12);
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)});ext(bx-14,by-14,bx+14,by+14)}return}
  if(isG(n)){const f=n._fb;gr.push({t:'frm',x:f.x0,y:f.y0,w:f.x1-f.x0,h:f.y1-f.y0,c:mix(c,bgx,.5),f:mix(c,bgx,dark?.92:.96),sw:1.5});ext(f.x0-4,f.y0-4,f.x1+4,f.y1+4);
-  if(n.children.length)lab.push({t:'p',d:`M${(b.x+b.w/2-4.5).toFixed(1)} ${(b.y+b.h/2).toFixed(1)}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z`,f:c});
+  if(n.children.length&&!n.collapsed){const P=n._P2;lab.push({t:'p',d:`M${(P.x-4.5).toFixed(1)} ${P.y.toFixed(1)}a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0Z`,f:c})}
   if(n.text)groupTag(lab,n,f,c,dark,bgx,1);
   if(withSel&&sel===n.id)lab.push({t:'fsel',x:f.x0-6,y:f.y0-6,w:f.x1-f.x0+12,h:f.y1-f.y0+12,c,rx:18});
   if(n.collapsed&&n.children.length){const bx=n._P2.x+n._ed.x*18,by=n._P2.y+n._ed.y*18;lab.push({t:'bd',x:bx,y:by,c,n:descCount(n)})}return}
@@ -1358,7 +1360,7 @@ function openDoc(root,id,isSample,imgs){if(curId&&doc&&maps.some(x=>x.id===curId
 function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.slice(0,10).find(c=>!used.includes(c))||PAL[p.children.length%10]}
 window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmSetLn=id=>{sel=null;selLn=id;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
 // Tab grows the next lego piece: from a topic (or a centre) a branch to name, from a branch a topic to write
-function tabAdd(n){if(!isJ(n)&&!isG(n))return addBranchHere(n);return addChild(n)}
+function tabAdd(n){if(!isJ(n))return addBranchHere(n);return addChild(n)}
 // Enter on a branch: a new branch beside it from the same place (Shift: before it), ready to be named
 function addBranchSib(c,before){
  const p=c&&c._p;if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');
@@ -1366,7 +1368,7 @@ function addBranchSib(c,before){
  const at=p.children.indexOf(c);p.children.splice(before?at:at+1,0,j);sel=j.id;selLn=null;render();ensureVisible(j);startEdit(j,true);
 }
 function addBranchHere(p){
- if(!p||isG(p))return;if(editing)commit();push();const j=newBranch(p,'');p.collapsed=false;p.children.push(j);sel=j.id;render();ensureVisible(j);startEdit(j,true);
+ if(!p)return;if(editing)commit();push();const j=newBranch(p,'');p.collapsed=false;p.children.push(j);sel=j.id;render();ensureVisible(j);startEdit(j,true);
 }
 function addChild(p){
  if(editing)commit();push();const n=N('');
@@ -3197,6 +3199,7 @@ function updateBar(){
  q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);{const has=hasTopicBelow(n);q('tfold').hidden=!has&&!n.tfold;q('tfold').textContent=n.tfold?'トピックを開く':'枝を残してたたむ';q('tfold').classList.toggle('on',!!n.tfold)}
  if(G){q('photo').hidden=true}
+ q('child').textContent=G?'⑂ 枠から枝を出す':'＋ 子トピック';q('child').title=G?'グループの枠から枝を出して名前を書く (Tab)':'子トピックを追加(枝なしで直接つなぐ)';
  if(isJ(n)){['icon','hl','url','photo','ins'].forEach(a=>{const b=q(a);if(b)b.hidden=true})}
  if(G){['sib','icon','hl','url','side'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';q('del').textContent='枠ごと削除'}else if(isJ(n)){q('edit').textContent='説明';q('del').textContent='枝を外す'}else{q('edit').textContent='編集';q('del').textContent='削除'}$('#hlDot').style.background=n.hl||'transparent';
  $('#curDot').style.background=isR(n)?(n.color||ROOTC):col(n);
@@ -3235,7 +3238,7 @@ $('#cInherit').addEventListener('click',()=>{const n=index[sel];if(!n)return;pus
 $('#ics').addEventListener('click',e=>{const b=e.target.closest('.ic');const n=index[sel];if(!b||!n)return;push();if(b.dataset.k)n.icon=b.dataset.k;else delete n.icon;render();queueSave();closePops()});
 bar.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;
- if(a==='tfold')setTFold(n,!n.tfold);else if(a==='child')addChild(n);else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
+ if(a==='tfold')setTFold(n,!n.tfold);else if(a==='child'){if(isG(n))addBranchHere(n);else addChild(n)}else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
  else if(a==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n)}
  else if(a==='fold')toggleFold(n,e.ctrlKey||e.metaKey);
  else if(a==='color'){markColors();openPop($('#popColor'),b,true)}
@@ -3726,7 +3729,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v49';
+const APPV='mindmap-v50';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
