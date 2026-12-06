@@ -2568,10 +2568,21 @@ function stGo(){
  for(let p=n._p;p;p=p._p)if(p.collapsed)p.collapsed=false;
  sel=n.id;selLn=null;render();stCam(n);stPaint();if(OL.on)olRender(true);
 }
+// every card is shown the same way: the same zoom each time, the card in the middle of the space above the panel.
+// Zooming by hand during the session sets the zoom used from then on.
+// just the topic's own words (in the free layout a topic's box would otherwise take in its whole curve)
+const cardBox=n=>n&&n._lb&&!isR(n)?{x0:n._lb.x,y0:n._lb.y,x1:n._lb.x+n._lb.w,y1:n._lb.y+n._lb.h}:presBox([n.id]);
 function stCam(n){
- if(OL.on&&OL.only)return;const narrow=stage.clientWidth<700,ids=[n.id];if(n._p){ids.push(n._p.id);if(!narrow){kidsOf(n._p).forEach(k=>ids.push(k.id));if(n._p._p)ids.push(n._p._p.id)}}
- const rb=($('#memQ').offsetHeight||220)+40,rr=stage.clientWidth<700?62:70;presCam({all:true,show:new Set(ids),rb,rr},true);
+ if(OL.on&&OL.only)return;const b=cardBox(n);if(!b)return;
+ const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700,RB=($('#memQ').offsetHeight||220)+28,RR=narrow?62:72;
+ if(!ST.k)ST.k=narrow?.95:1.15;else if(ST.kSet&&Math.abs(view.k-ST.kSet)>ST.kSet*.02)ST.k=clamp(view.k,.25,3);
+ const k=ST.k;ST.kSet=k;const cx1=(b.x0+b.x1)/2,cy1=(b.y0+b.y1)/2,ax=(W-RR)/2,ay=Math.max(90,(H-RB)/2);
+ const f={k:view.k,x:view.x,y:view.y},cx0=(ax-f.x)/f.k,cy0=(ay-f.y)/f.k,t0=performance.now(),D=420,id=++presCam.n;
+ const step=now=>{if(id!==presCam.n)return;const u=Math.min(1,(now-t0)/D),e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  view.k=Math.exp(Math.log(f.k)+(Math.log(k)-Math.log(f.k))*e);const cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e;view.x=ax-view.k*cx;view.y=ay-view.k*cy;applyView();if(u<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
 }
+
 function stEditCard(what){if(!ST||!ST.cur)return;const n=index[ST.cur];if(!n)return;ST.shown=true;ST.ret=true;sel=n.id;selLn=null;render();
  if(what==='q'){if(n._p&&isJ(n._p)&&!n.el){sel=n._p.id;render();startEdit(n._p)}else if(conMode())startElEdit(n);else lineLabel(n)}else startEdit(n)}
 function stMaskEdit(){if(!ST)return;memEditSet(true);stPaint()}
@@ -2652,7 +2663,7 @@ window.addEventListener('keydown',e=>{
  if(used){e.preventDefault();e.stopPropagation()}
 },true);
 function mqMarks(){
- if(!ST||!ST.cur)return'';const n=index[ST.cur];const b=n&&presBox([n.id]);if(!b)return'';
+ if(!ST||!ST.cur)return'';const n=index[ST.cur];const b=n&&cardBox(n);if(!b)return'';
  const k=view.k||1,u=1/Math.max(.35,Math.min(k,1.6)),pd=9*u,x=b.x0-pd,y=b.y0-pd,w=b.x1-b.x0+pd*2,h=b.y1-b.y0+pd*2,c=ST.shown?'#3BA55D':'#E8455B',r=Math.min(16*u,h/2);
  return`<g class="mqm"><rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" fill="${c}" fill-opacity=".12"/><rect class="r1" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${r.toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(3*u).toFixed(1)}"/></g>`;
 }
@@ -3054,7 +3065,7 @@ function presCam(sl,anim){
   // zoom in log space so it feels even
   view.k=Math.exp(Math.log(f.k)+(Math.log(k)-Math.log(f.k))*e);const kk=view.k;
   const cx0=((W-RR)/2-f.x)/f.k,cy0=((H-RB)/2-f.y)/f.k,cx1=((W-RR)/2-tx)/k,cy1=((H-RB)/2-ty)/k,cx=cx0+(cx1-cx0)*e,cy=cy0+(cy1-cy0)*e;
-  view.x=(W-RR)/2-kk*cx;view.y=(H-80)/2-kk*cy;applyView();if(u<1)requestAnimationFrame(step)};
+  view.x=(W-RR)/2-kk*cx;view.y=(H-RB)/2-kk*cy;applyView();if(u<1)requestAnimationFrame(step)};
  requestAnimationFrame(step);
 }
 presCam.n=0;
@@ -4025,7 +4036,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v60';
+const APPV='mindmap-v61';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
