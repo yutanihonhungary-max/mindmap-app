@@ -506,6 +506,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" data-a="url" title="URLを貼る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/></svg><span id="urlLbl">リンク</span></button>
     <button class="btn ov" data-a="side" title="左右を入れ替え">左右入替</button>
     <button class="btn" data-a="fold">折りたたむ</button>
+    <button class="btn ov" data-a="conv" title="トピックを枝に / 枝をトピックに変える">⇄ 枝にする</button>
     <button class="btn ov" data-a="mask" title="このトピックにマスクを付けて暗記カードにする">▬ マスク</button>
     <button class="btn ov" data-a="tfold" title="枝と枝の説明は残して、この先のトピックだけをたたむ(点になります)">枝を残してたたむ</button>
     <button class="btn" data-m="その他" data-a="more" title="そのほかの操作(移植・コピー・グループ・関連線など)">⋯ その他</button>
@@ -1941,6 +1942,20 @@ function removeBranch(j){
  const out=floatOut(j,{x:j._x||0,y:j._y||0});sel=(out[0]||p).id;selLn=null;render();nudgeFloats(out);queueSave();
  toast(out.length?`枝を消しました。先の${out.length}個のトピックは離れたまま残っています`:'枝を消しました');
 }
+// turning a topic into a branch piece (its words become the branch's words) and back: what hangs on it stays where it is
+function convToBranch(n){
+ if(!n||isR(n)||isG(n)||isJ(n))return;if(editing)commit();const p=n._p;if(!p)return;push();const at=p.children.indexOf(n);
+ const lost=[n.img&&'写真',n.icon&&'アイコン',n.url&&'リンク',n.ml&&'マップへのリンク',n.mk===1&&'マスク'].filter(Boolean);
+ const j={id:n.id,kind:'j',text:String(n.text||'').slice(0,40),children:n.children};if(n.collapsed)j.collapsed=true;
+ if(isR(p)){j.side=n.side===-1?-1:1;j.color=n.color||freeColor(p)}else if(n.color)j.color=n.color;
+ let top=j;if(n.el){top={id:uid(),kind:'j',text:n.el,children:[j]};if(isR(p)){top.side=j.side;top.color=j.color;delete j.side;delete j.color}}
+ (p.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id));p.children.splice(at,1,top);
+ sel=j.id;selLn=null;render();queueSave();toast(`「${j.text||'(無題)'}」を枝にしました${n.el?'(線の説明は手前の枝になりました)':''}${lost.length?' · '+lost.join('・')+'は外れました':''}`);
+}
+function convToTopic(j){
+ if(!j||!isJ(j))return;if(editing)commit();push();delete j.kind;j.collapsed=!!j.collapsed&&j.children.length>0;if(!j.collapsed)delete j.collapsed;
+ sel=j.id;selLn=null;render();queueSave();if(!j.text){startEdit(j);toast('枝をトピックにしました。トピックの文字を書いてください')}else toast(`「${j.text}」をトピックにしました`);
+}
 function topicToBranch(n){
  // taking a topic away: its line and its branches stay; they now meet in a bare branch (the fork)
  const p=n._p,at=p.children.indexOf(n),j={id:uid(),kind:'j',text:'',children:n.children};
@@ -1955,7 +1970,8 @@ function openMore(n,btn){
  if(!R0&&!G)it.push(['dup','複製','Ctrl+D']);if(!R0&&!G&&!isJ(n))it.push(['center','◎ このトピックを中心にする',''],['detach','◎ 独立した中心にする','']);
  const J=isJ(n);
  if(!G)it.unshift(['branch','⑂ 枝を伸ばす…','Shift+Tab']);
- if(J)it.unshift(['jtxt','✎ 枝の説明を書く','F2'],['unbranch','枝を外す','先のトピックは親へ']);
+ if(J)it.unshift(['jtxt','✎ 枝の説明を書く','F2'],['tot','⇄ この枝をトピックにする','先のトピックはそのまま'],['unbranch','枝を外す','先のトピックは親へ']);
+ if(!J&&!R0&&!G)it.push(['tob','⇄ このトピックを枝にする','文字が枝の説明に']);
  if(!R0&&!G)it.push(['bundle',msel.size>1?'⑂ 選んだものを1本の枝にまとめる…':'⑂ 枝を間に入れる…',M8()+'+B']);
  if(conMode()&&!G&&!R0&&!J)it.push(['el','✎ 線に説明を書く','L']);
  if(R0&&!G&&n.fl)it.push(['r2b','↪ 別のトピックや枝につなぐ…','つなぐ先をクリック(ドラッグでもOK)'],['unfl','◎ 中心トピックにする','大きな図形に']);
@@ -1968,6 +1984,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
+ if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='unfl'){push();delete n.fl;render();queueSave()}else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
@@ -3476,6 +3493,7 @@ function updateBar(){
  q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);{const has=hasTopicBelow(n);q('tfold').hidden=!has&&!n.tfold;q('tfold').textContent=n.tfold?'トピックを開く':'枝を残してたたむ';q('tfold').classList.toggle('on',!!n.tfold)}
  if(G){q('photo').hidden=true}
+ q('conv').hidden=isR(n)||G;q('conv').textContent=isJ(n)?'⇄ トピックにする':'⇄ 枝にする';q('conv').title=isJ(n)?'この枝をトピックに変える(先のトピックはそのまま)':'このトピックを枝に変える(文字が枝の説明になり、先のトピックはそのまま)';
  q('mask').hidden=!maskable(n);q('mask').textContent=n.mk===1?'▬ マスクを外す':'▬ マスク';q('mask').classList.toggle('on',n.mk===1);
  q('child').textContent=G?'⑂ 枠から枝を出す':'＋ 子トピック';q('child').title=G?'グループの枠から枝を出して名前を書く (Tab)':'子トピックを追加(枝なしで直接つなぐ)';
  if(isJ(n)){['icon','hl','url','photo','ins'].forEach(a=>{const b=q(a);if(b)b.hidden=true})}
@@ -3516,7 +3534,7 @@ $('#cInherit').addEventListener('click',()=>{const n=index[sel];if(!n)return;pus
 $('#ics').addEventListener('click',e=>{const b=e.target.closest('.ic');const n=index[sel];if(!b||!n)return;push();if(b.dataset.k)n.icon=b.dataset.k;else delete n.icon;render();queueSave();closePops()});
 bar.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;
- if(a==='mask'){memMark(n,false);toast(n.mk===1?'マスクを付けました(暗記カードになりました)':'マスクを外しました');if(OL.on)olRender(true)}else if(a==='tfold')setTFold(n,!n.tfold);else if(a==='child'){if(isG(n))addBranchHere(n);else addChild(n)}else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
+ if(a==='conv'){isJ(n)?convToTopic(n):convToBranch(n);if(OL.on)olRender(true)}else if(a==='mask'){memMark(n,false);toast(n.mk===1?'マスクを付けました(暗記カードになりました)':'マスクを外しました');if(OL.on)olRender(true)}else if(a==='tfold')setTFold(n,!n.tfold);else if(a==='child'){if(isG(n))addBranchHere(n);else addChild(n)}else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
  else if(a==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n)}
  else if(a==='fold')toggleFold(n,e.ctrlKey||e.metaKey);
  else if(a==='color'){markColors();openPop($('#popColor'),b,true)}
@@ -4007,7 +4025,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v59';
+const APPV='mindmap-v60';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
