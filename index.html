@@ -2581,7 +2581,7 @@ const mqTime=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${Strin
 // the question for a card: the path to it, and the words on its line (or on the branch it hangs from)
 function cardQ(n){
  const path=[];for(let p=n._p;p;p=p._p){if(isG(p)||isJ(p))continue;path.unshift(p.text||'(写真)')}
- const q=n.el||(n._p&&isJ(n._p)&&n._p.text)||'';return{path,q,sibs:(n._p?kidsOf(n._p):[]).filter(k=>k!==n&&!isG(k)&&!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text),kids:n.children.filter(k=>!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text)};
+ const qs=[];if(n.el)qs.push(n.el);for(let p=n._p;p&&isJ(p);p=p._p)if(p.text)qs.unshift(p.text);const q=qs.join(' › ');return{path,q,qs,sibs:(n._p?kidsOf(n._p):[]).filter(k=>k!==n&&!isG(k)&&!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text),kids:n.children.filter(k=>!isJ(k)&&(k.text||'').trim()).map(k=>memHidden(k)?'■■':k.text)};
 }
 function stPaint(){
  const box=$('#memQ');if(!ST){box.hidden=true;return}box.hidden=false;
@@ -4007,7 +4007,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v58';
+const APPV='mindmap-v59';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
