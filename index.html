@@ -197,6 +197,7 @@ body.presenting .navb{display:none}
 #svg .msk.pk{opacity:.5}body.mempick #svg .topic,body.mempick #svg [data-id]{cursor:copy}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
 #ht{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#ht[hidden]{display:none}#ht .htbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px;flex-wrap:wrap}#ht .htnow{font-weight:700;color:var(--acc);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ht .hthint{font-size:12px;color:var(--mute)}#ht .grow{flex:1}#htSvg{flex:1;width:100%;touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;font-family:var(--ff0)}#htSvg:active{cursor:grabbing}@media(max-width:700px){#ht .hthint{display:none}#ht .htbar{flex-wrap:nowrap;gap:6px;padding:8px 10px}#htGo kbd,#htGo .lg{display:none}#ht .htbar b{white-space:nowrap}}
 #mqBox{position:fixed;z-index:30;display:none;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:4px;pointer-events:none}#mqBox span{position:absolute;right:4px;bottom:2px;font:700 11px/1.2 var(--ff0);color:var(--acc)}#world .boxon{fill:color-mix(in srgb,var(--acc) 22%,transparent)!important;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
+body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLock[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}#world .lifted{stroke:var(--acc)!important;stroke-width:4!important;fill:color-mix(in srgb,var(--acc) 15%,transparent)!important}
 body.memon .srch{top:66px}body.memon #bar [data-a=mask]:not([hidden]){display:inline-flex!important}.mtap{display:inline-flex;gap:0;margin-right:6px}.mtap .btn{border-radius:0}.mtap .btn:first-child{border-radius:10px 0 0 10px}.mtap .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}#memQ{user-select:none;-webkit-user-select:none}#memQ .mqhelp{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0 8px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
@@ -227,8 +228,6 @@ body.memq #toast{top:74px;bottom:auto}
 .mqgr{display:grid;grid-template-columns:repeat(4,1fr)}.mqgr .g{min-width:0;padding:0 4px}
 .mqgr .g1{border-color:#E0457B}.mqgr .g2{border-color:#E0A030}.mqgr .g3{border-color:#3BA55D}.mqgr .g4{border-color:#3B82F6}
 .mqsum .g1{background:color-mix(in srgb,#E0457B 14%,transparent);color:#c0305f}.mqsum .g2{background:color-mix(in srgb,#E0A030 16%,transparent);color:#9a6b10}.mqsum .g3{background:color-mix(in srgb,#3BA55D 16%,transparent);color:#2f8f4e}.mqsum .g4{background:color-mix(in srgb,#3B82F6 14%,transparent);color:#2a62c4}
-#memGr{padding:5px 6px 5px 12px;gap:5px}#memGr button{width:auto;height:auto;border-radius:12px;padding:4px 9px;display:flex;flex-direction:column;align-items:center;line-height:1.15}#memGr button b{font-size:12px}#memGr button small{font-size:10.5px;font-weight:700;color:var(--mute)}
-#memGr .g1{border-color:#E0457B;color:#c0305f}#memGr .g2{border-color:#E0A030;color:#9a6b10}#memGr .g3{border-color:#3BA55D;color:#2f8f4e}#memGr .g4{border-color:#3B82F6;color:#2a62c4}
 .mfld{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:13px}.mfld span{flex:1}.mfld input{width:84px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;font:inherit;font-size:13px;text-align:right}.mfld input[type=text]{width:110px;text-align:left}.mfld small{width:22px;color:var(--mute)}
 .mfld.wide{padding:8px 0}.mfld.wide input{flex:2;width:auto;text-align:left;height:38px;font-size:15px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 0;cursor:pointer}.chk input{width:18px;height:18px}
@@ -467,6 +466,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bPres" title="スライド形式で順番に見せる(矢印キーで進む・Escで終了)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10.5 8.2v5.6l4.6-2.8z" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span class="lbl">スライド</span></button>
   <div hidden aria-hidden="true">  <button class="btn" id="bOutl" aria-pressed="false" title="アウトライン(箇条書き)で表示・編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1M9 6h11M7 12h1M12 12h8M7 18h1M12 18h8"/></svg><span class="lbl">アウトライン</span></button>  <button class="btn" id="bMem" aria-pressed="false" title="暗記モード: トピックの文字を隠してめくって覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6" stroke-width="3.2" opacity=".55"/></svg><span class="lbl">暗記</span></button>  <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button></div>
+  <button class="btn ib" id="bLock" aria-pressed="false" title="閲覧モードにする(手が滑っても書き換わらない)">🔓</button>
   <button class="btn" id="bUndo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
@@ -482,7 +482,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
   <div class="memb" id="memBar" hidden><b>暗記</b><span class="mcnt" id="memCnt" title="新規・学習中・復習(今日)"></span><button class="btn sm pri" id="memGo" title="今日のカード(学習中・復習・新規)を Anki と同じ順で出題します">▶ 学習する</button><button class="btn sm" id="memEd" aria-pressed="false">✎ マスクを編集</button><span class="mpk" id="memEdT" hidden><span class="mtap" role="group" aria-label="タップしたとき"><button class="btn sm" data-tap="mask" title="トピックをタップするとマスクを付け外し">▬ タップでマスク</button><button class="btn sm" data-tap="edit" title="ふつうのマップと同じように何でも編集(追加・移植・削除・枝・写真…)。マスクは下のバーの「▬ マスク」か Alt+M">✏ 自由に編集</button></span><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックしたトピックの下(子・孫…)もまとめて付け外し。Shift/Ctrl/⌘+クリックでも同じ">子孫もまとめて</button><button class="btn sm pri" id="memAllMk" title="中心と枝以外のトピックをすべてマスク">全部マスク</button><button class="btn sm" id="memLeaf" title="子のない末端のトピックだけをすべてマスク">末端だけマスク</button><button class="btn sm" id="memClr">全部外す</button></span><button class="btn sm" id="memOrd" aria-pressed="false" title="出題の順番をランダムにする">🔀 ランダム</button><button class="btn sm" id="memFree" title="記録を変えずに、マスクを全部順番に練習">自由練習</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><span class="srn" id="memN"></span><button class="btn sm" id="memAnki" title="Anki 用に書き出す(.apkg / テキスト)">⇩ Anki</button><button class="ib2" id="memCfg" aria-label="暗記の設定と記録" title="設定(Anki と同じ)・記録">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
   <div class="mqc" id="memQ" hidden></div>
-  <div class="mgr" id="memGr" hidden></div>
   <div class="zoom">
     <button class="btn" id="zFind" aria-label="マップ内を検索" title="マップ内を検索 (Ctrl+F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
@@ -1558,24 +1557,27 @@ function ensureVisible(n){
 }
 /* ---------- editing ---------- */
 let edOld='',edNew=false;
-function startEdit(n,isNew,keep){
+function startEdit(n,isNew,keep){if(LOCK.on){locked();return}
  if(OL.on&&OL.only&&!document.body.classList.contains('presenting')){sel=n.id;olRender(true);olEdit(n.id);return}
  if(isG(n)){closePops();askText('グループ名',n.text,v=>{if(v===(n.text||''))return;push();n.text=v;render();queueSave()},'例:信頼関係(空欄で名前なし)');return}
  closePops();editing=n;edOld=n.text||'';edNew=isNew==='ins'?'ins':!!isNew;if(!keep)ed.value=n.text||'';ed.placeholder=isR(n)?'中心のテーマ':isJ(n)?'枝の名前(空でもOK)':'トピック';
  render();ed.style.display='block';posEditor();if(!keep){ed.focus();ed.select()}
 }
 // typing on a selected branch: words on the line itself (concept map), on its branch piece, or a new branch piece around the line
-function typeOnLine(c,keep){
+function typeOnLine(c,keep){if(LOCK.on){locked();return}
  if(isJ(c)){sel=c.id;selLn=null;startEdit(c,false,keep);return}
  if(conMode()){startElEdit(c,keep);return}
  const p=c._p;if(!p)return;push();const at=p.children.indexOf(c),j=newBranch(p,'');if(isR(p)){j.side=c.side===-1?-1:1;j.color=c.color||j.color;delete c.side;delete c.color}
  p.children.splice(at,1,j);j.children.push(c);sel=j.id;selLn=null;render();startEdit(j,'ins',keep);
 }
 let edArmed=false,edBegin=false;
+const LOCK={on:(()=>{try{return localStorage.getItem('mm.lock')==='1'}catch(e){return false}})()};
+let lockT=0;function locked(){if(!LOCK.on)return false;const now=Date.now();if(now-lockT>2500){lockT=now;toast('🔒 閲覧モード中は編集できません。右上の 🔒 で解除できます')}return true}
+function lockSet(v){LOCK.on=v==null?!LOCK.on:!!v;try{localStorage.setItem('mm.lock',LOCK.on?'1':'0')}catch(e){}if(LOCK.on&&editing)commit();document.body.classList.toggle('locked',LOCK.on);const b=$('#bLock');if(b){b.setAttribute('aria-pressed',LOCK.on);b.innerHTML=LOCK.on?'🔒':'🔓';b.title=LOCK.on?'閲覧モード中(タップで編集できるように戻す)':'閲覧モードにする(手が滑っても書き換わらない)'}render();if(OL.on)olRender(true);toast(LOCK.on?'🔒 閲覧モード: 見る・選ぶ・暗記はできますが、書き換え・移動・削除はしません':'🔓 編集できるように戻しました')}
 const FINEPTR=(()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 function armTarget(){if(!sel&&selLn&&index[selLn])return{line:index[selLn]};const n=index[sel];return n&&!isG(n)?{n}:null}
 function armEd(){
- if(edBegin)return;if(!FINEPTR||editing||PRES||(ST&&ST.cur&&!MEM.edit&&sel===ST.cur&&!selLn)||multi||msel.size>1||!$('#modal').hidden||document.body.classList.contains('presenting')){disarm();return}
+ if(edBegin)return;if(LOCK.on||!FINEPTR||editing||PRES||(ST&&ST.cur&&!MEM.edit&&sel===ST.cur&&!selLn)||multi||msel.size>1||!$('#modal').hidden||document.body.classList.contains('presenting')){disarm();return}
  const t=armTarget();if(!t){disarm();return}
  const a=document.activeElement;if(a&&a!==ed&&a!==document.body&&a!==svg&&a.matches&&a.matches('input,textarea,select,[contenteditable],[contenteditable] *'))return;
  if(!edArmed)ed.value='';edArmed=true;Object.assign(ed.style,{display:'block',opacity:'0',pointerEvents:'none'});placeArmed();
@@ -1591,7 +1593,7 @@ function beginArmed(){
  const t=armTarget();edArmed=false;ed.style.opacity='';ed.style.pointerEvents='';if(!t){ed.style.display='none';return}
  edBegin=true;try{if(t.line)typeOnLine(t.line,true);else startEdit(t.n,false,true)}finally{edBegin=false}
 }
-function startElEdit(n,keep){
+function startElEdit(n,keep){if(LOCK.on){locked();return}
  if(!n||isR(n)||isJ(n))return;closePops();if(editing)commit();sel=null;selLn=n.id;editing=n;edEl=true;edOld=n.el||'';edNew=false;if(!keep)ed.value=n.el||'';else if(ed.value)n.el=ed.value;ed.placeholder='線に書く説明';
  render();ed.style.display='block';posEditor();if(!keep){ed.focus();ed.select()}
 }
@@ -1676,7 +1678,8 @@ svg.addEventListener('pointerdown',e=>{
  closePops();if(editing)commit();
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
- const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,lt:lnE?lineT(lnE,e.clientX,e.clientY):null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+ const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,lt:lnE?lineT(lnE,e.clientX,e.clientY):null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false,touch:e.pointerType!=='mouse'};
+ if(down.touch&&(el||lnE)&&!LOCK.on){const D=down;D.lpT=setTimeout(()=>{if(down!==D||D.moved)return;D.lift=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}const t=el||lnE;t.classList.add('lifted');toast('持ち上げました。そのまま動かすと移植できます')},450)}
  if(!el&&!lk&&!ew&&!lnE&&!linkFrom&&!moveFrom&&!rootOp&&e.pointerType!=='touch'&&!PRES){const mod=e.shiftKey||e.ctrlKey||e.metaKey;if(BOX.on?e.button===0:(e.button===2||e.button===0&&mod))down.box={add:mod,base:new Set(msel.size?msel:(sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel])?[sel]:[]))};else if(BOX.on&&(e.button===2||e.button===1))down.pan=true}
 });
 function hoverFold(e){if(hovRaf)return;const cx=e.clientX,cy=e.clientY;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const w=toWorld(cx,cy),n=hitNode(w);let id=n&&!isR(n)&&n.children.length&&!n.collapsed?n.id:null;
@@ -1687,7 +1690,7 @@ svg.addEventListener('pointermove',e=>{
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
  if(down.box){if(!down.moved&&Math.hypot(dx,dy)>4)down.moved=true;if(down.moved)boxMove(down,e);return}
- if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
+ if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;clearTimeout(down.lpT);if(LOCK.on||down.touch&&!down.lift){down.id=null;down.line=null}const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
   const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);rdrag.l=!T&&rdrag.n!==doc?lineAt(e.clientX,e.clientY,x=>topRoot(x)===rdrag.n):null;let h='';
@@ -1707,7 +1710,7 @@ svg.addEventListener('pointermove',e=>{
 });
 function endPtr(e){
  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;down=null;return}
- if(!down)return;const d=down;down=null;stage.classList.remove('panning');
+ if(!down)return;const d=down;down=null;clearTimeout(d.lpT);stage.classList.remove('panning');
  if(d.box){boxEnd(d);if(!d.moved){if(!d.box.add&&!multi){msel.clear();sel=null;selLn=null;render()}}return}
  if(rdrag){const R=rdrag;rdrag=null;over.innerHTML='';
   if(R.l&&!R.t&&d.moved){if(R.p0)R.n.pos=R.p0;attachToLine(R.n,R.l,R.l._lt,true);return}
@@ -1719,7 +1722,7 @@ function endPtr(e){
   if(linkFrom){const from=linkFrom;stopLink();if(d.id&&d.id!==from){if((doc.links||[]).some(l=>l.a===from&&l.b===d.id))toast('すでにつながっています');else{push();const l={id:uid(),a:from,b:d.id};(doc.links=doc.links||[]).push(l);selLink=l.id;sel=null;queueSave();toast('関連線を引きました')}}render();return}
   if(d.ew){const n=index[d.ew.id];if(n){const now=Date.now(),key=d.ew.id+d.ew.k;
    // a "＋ 説明" placeholder opens at once; written words open on a second tap
-   if(!(d.ew.k==='j'?n.text:n[d.ew.k])||(lastTap.id===key&&now-lastTap.t<380)){lastTap={id:null,t:0};sel=n.id;render();editEdge(n,d.ew.k);return}
+   if(!(d.ew.k==='j'?n.text:n[d.ew.k])&&(!d.touch||sel===n.id)||(lastTap.id===key&&now-lastTap.t<380)){lastTap={id:null,t:0};sel=n.id;render();editEdge(n,d.ew.k);return}
    lastTap={id:key,t:now};sel=n.id;msel.clear();render();return}}
   if(d.line&&!d.id&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
    // a branch piece is its line: clicking it selects the piece; any other line is selected as a line of its own
@@ -1752,11 +1755,12 @@ svg.addEventListener('pointermove',e=>{
 function startLink(n){closePops();linkFrom=n.id;stage.classList.add('linking');$('#linkHint').hidden=false;updateBar()}
 function stopLink(){linkFrom=null;stage.classList.remove('linking');$('#linkHint').hidden=true;over.innerHTML='';updateBar()}
 $('#linkCancel').onclick=()=>{stopLink();render()};
+$('#bLock').onclick=()=>lockSet();if(LOCK.on){document.body.classList.add('locked');$('#bLock').setAttribute('aria-pressed','true');$('#bLock').textContent='🔒';$('#bLock').title='閲覧モード中(タップで編集できるように戻す)'}
 const curLink=()=>(doc.links||[]).find(l=>l.id===selLink);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!$('#modal').hidden){const b=$('#mcard [data-close]');if(b){e.preventDefault();e.stopPropagation();b.click()}}},true);
 function askText(title,val,cb,ph,max){modal(`<h3>${esc(title)}</h3><input id="atx" class="atx" maxlength="${max||40}" autocomplete="off"${max?' inputmode="url" spellcheck="false"':''}><div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="atok">OK</button></div>`,c=>{const i=c.querySelector('#atx');i.value=val||'';i.placeholder=ph||'';setTimeout(()=>{i.focus();i.select()},30);const ok=()=>{const v=i.value.trim();$('#modal').hidden=true;c.innerHTML='';cb(v)};c.querySelector('#atok').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ok()}})})}
 function editUrl(n){closePops();askText(n.url?'リンクを編集':'リンクを貼る',n.url||'',v=>{const u=normUrl(v);if(u===null){toast('URLの形が正しくありません');return}if((u||'')===(n.url||''))return;push();if(u)n.url=u;else delete n.url;render();queueSave();toast(u?'🔗 リンクを付けました':'リンクを外しました')},'https://… を貼り付け(空欄でリンクを外す)',200)}
-function linkLabel(){const l=curLink();if(!l)return;askText('関連線のラベル',l.t,v=>{push();if(v)l.t=v;else delete l.t;render();queueSave()},'例:影響する、参考 など(空欄でラベルなし)')}
+function linkLabel(){if(LOCK.on){locked();return}const l=curLink();if(!l)return;askText('関連線のラベル',l.t,v=>{push();if(v)l.t=v;else delete l.t;render();queueSave()},'例:影響する、参考 など(空欄でラベルなし)')}
 function delLink(){const l=curLink();if(!l)return;push();doc.links=doc.links.filter(x=>x!==l);selLink=null;render();queueSave()}
 /* ---------- photos ---------- */
 async function loadPhoto(file){
@@ -1907,7 +1911,7 @@ function addSibBefore(n){
  p.children.splice(p.children.indexOf(n),0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
 function delMany(){const ns=topSel(),rs=[...msel].map(i=>index[i]).filter(n=>n&&isR(n));if(!ns.length&&!rs.length)return;push();const p=ns.length?ns[0]._p:doc;ns.forEach(n=>{if(isJ(n)){const q=n._p;q.children.splice(q.children.indexOf(n),1);floatOut(n,{x:n._x||0,y:n._y||0})}else topicToBranch(n)});let kr=0;const fo0=new Set(doc.roots||[]);rs.sort((a,b)=>(a===doc)-(b===doc)).forEach(r=>{if(r===doc||doc.roots&&doc.roots.includes(r)){if(delRoot(r,true))kr++}});const fo=(doc.roots||[]).filter(r=>!fo0.has(r));msel.clear();setMulti(false);sel=index[p.id]&&p!==doc||!kr?p.id:doc.id;if(!index[sel]&&!JSON.stringify(doc).includes(`"${sel}"`))sel=doc.id;render();if(fo.length)packFloats(fo);queueSave();toast(`${ns.length+kr}個を消しました(枝と、その先のものは残しています)`)}
-function editEdge(n,k){
+function editEdge(n,k){if(LOCK.on){locked();return}
  if(!n)return;
  if(k==='j'||isJ(n)){askText('枝に書く説明(空でもOK)',n.text||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.text||''))return;push();n.text=v;sel=n.id;render();queueSave()},'例:4つの部分、場所、原因');return}
  askText('このトピックへ入る線に書く説明',n.el||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.el||''))return;push();if(v)n.el=v;else delete n.el;sel=n.id;render();queueSave()},'例:頭部にある臓器、上のやつ');
@@ -1932,7 +1936,7 @@ function forkLine(c,before){
  if(!c||!c._p||isR(c)||isG(c))return;if(isJ(c)&&!before){selLn=null;sel=c.id;addChild(c);return}
  push();const j=forkSpot(c,!!before),m=N('');j.children.push(m);selLn=null;sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
-function lineLabel(c){
+function lineLabel(c){if(LOCK.on){locked();return}
  if(!c||isR(c))return;if(isJ(c)){editEdge(c,'j');return}
  if(conMode()){editEdge(c,'el');return}
  // in the other layouts words live on branch pieces: the line becomes one
@@ -2577,7 +2581,7 @@ function memPaint(){
  $('#memN').textContent=MEM.edit?`マスク ${allTopics().filter(isCard).length} 個 · ${MEM.tap==='edit'?'マスクは下のバーか Alt+M':'クリックで付け外し'}`:!L.length?'マスクがありません — ✎ で付けます':`カード ${L.length} 枚${MEM.scope==='sel'&&scopeTop()?'(選んだ所の下)':''}`;
 }
 const memTap={undo:null};
-function memPlace(){const host=OL.on&&OL.only?$('#outl'):stage;['#memBar','#memQ','#memGr','#popMemo'].forEach(q=>{const e=$(q);if(e&&e.parentNode!==host)host.appendChild(e)})}
+function memPlace(){const host=OL.on&&OL.only?$('#outl'):stage;['#memBar','#memQ','#popMemo'].forEach(q=>{const e=$(q);if(e&&e.parentNode!==host)host.appendChild(e)})}
 function memToggle(v){
  MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.peek.clear();MEM.edit=!allTopics().some(isCard)}else{if(ST)stEnd(true);memGrHide();MEM.edit=false}
  memPlace();document.body.classList.toggle('mempick',MEM.on&&MEM.edit&&MEM.tap!=='edit');$('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);
@@ -2590,22 +2594,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(
 function memEditSet(v){MEM.edit=v;MEM.peek.clear();memGrHide();document.body.classList.toggle('mempick',MEM.on&&v&&MEM.tap!=='edit');render();memPaint();if(OL.on)olRender(true);
  if(v)toast('トピックをクリックでマスクを付け外し。Shift/Ctrl+クリックか「子孫もまとめて」で、その下ぜんぶ');if(ST)stPaint()}
 /* -- peeking by hand (outside a study session): the card can be rated right there -- */
-function memPeek(n,fromOl){const was=MEM.peek.has(n.id);was?MEM.peek.delete(n.id):MEM.peek.add(n.id);render();if(OL.on)olRender(true);if(!was)memGrShow(n,fromOl);else memGrHide()}
-function memGrShow(n,fromOl){
- const g=$('#memGr'),now=Date.now();g.dataset.id=n.id;g.innerHTML=`<span>どうだった？</span>${[1,2,3,4].map(k=>`<button data-g="${k}" class="g${k}"><b>${['もう一度','難しい','正解','簡単'][k-1]}</b><small>${srsLabel(srsNext(n.sr,k,now,true),now)}</small></button>`).join('')}`;
- const row=(fromOl||OL.only)&&OL.on&&$(`#olList .olr[data-id="${n.id}"]`);
- if(row){memPlace();const host=g.parentNode,hr=host.getBoundingClientRect(),rr=row.getBoundingClientRect();g.hidden=false;g.style.left=Math.max(8,Math.min(rr.left-hr.left+40,hr.width-g.offsetWidth-8))+'px';g.style.top=(rr.bottom-hr.top+4)+'px';clearTimeout(memGrShow.t);memGrShow.t=setTimeout(memGrHide,8000);return}
- const b=presBox([n.id]);if(!b){g.hidden=true;return}g.hidden=false;
- const W=stage.clientWidth,x=b.x1*view.k+view.x+10,y=(b.y0+b.y1)/2*view.k+view.y-g.offsetHeight/2;
- g.style.left=Math.max(8,Math.min(x,W-g.offsetWidth-8))+'px';g.style.top=Math.max(8,y)+'px';clearTimeout(memGrShow.t);memGrShow.t=setTimeout(memGrHide,8000);
-}
-function memGrHide(){const g=$('#memGr');if(g)g.hidden=true}
+function memPeek(n,fromOl){const was=MEM.peek.has(n.id);was?MEM.peek.delete(n.id):MEM.peek.add(n.id);render();if(OL.on)olRender(true)}
+function memGrHide(){}
 function memJump(from,dir){const L=cardList(scopeTop());if(!L.length)return null;let i=L.findIndex(x=>x.id===(from&&from.id));
  for(let k=0;k<L.length;k++){i=(i+(dir<0?-1:1)+L.length)%L.length;const m=L[i];if(memHidden(m)||k===L.length-1){for(let p=m._p;p;p=p._p)if(p.collapsed)p.collapsed=false;sel=m.id;selLn=null;render();ensureVisible(m);if(OL.on)olRender(true);return m}}return null}
-$('#memGr').addEventListener('click',e=>{const b=e.target.closest('[data-g]'),n=index[$('#memGr').dataset.id];if(!b||!n)return;const g=+b.dataset.g;
- n.sr=srsNext(n.sr,g,Date.now());queueSave();memGrHide();toast(`「${n.text}」→ ${srsLabel(n.sr,Date.now())}後にまた出ます`);memPaint();if(!memJump(n,1)){render();if(OL.on)olRender(true)}});
-stage.addEventListener('pointerdown',e=>{if(!e.target.closest('#memGr'))memGrHide()},true);
-stage.addEventListener('wheel',memGrHide,{passive:true});
 /* -- a study session: Anki's order (learning cards when due, then reviews and new cards), one card at a time -- */
 function stStart(free){
  if(MEM.edit)memEditSet(false);const now=Date.now(),today=srsDay(now),top=scopeTop(),L=cardList(top);
@@ -2659,7 +2651,7 @@ function stMaskDone(){if(!ST)return;memEditSet(false);const now=Date.now(),today
  cardList(scopeTop()).forEach(n=>{if(!ST.ids.has(n.id)){ST.ids.add(n.id);if(ST.free||qOf(n)==='n'||isDueNow(n,now,today))ST.list.push(n.id)}});
  const c=ST.cur&&index[ST.cur];if(ST.cur&&!isCard(c)){ST.cur=null;stGo();return}if(c){sel=c.id;render();stCam(c)}stPaint();if(OL.on)olRender(true)}
 function stBack(){if(!ST||!ST.cur)return;const n=index[ST.cur];if(!n){stGo();return}if(editing)commit();sel=n.id;selLn=null;msel.clear();render();stCam(n);stPaint();if(OL.on)olRender(true)}
-function stReveal(){if(!ST||ST.shown||!ST.cur)return;ST.shown=true;render();stPaint();if(OL.on)olRender(true)}
+function stReveal(){if(!ST||ST.shown||!ST.cur)return;ST.shown=true;ST.shownAt=Date.now();render();stPaint();if(OL.on)olRender(true)}
 function stAnswer(g){
  if(!ST||!ST.shown)return;const n=index[ST.cur];if(!n){stGo();return}
  ST.undo.push({id:n.id,sr:n.sr?{...n.sr}:null,list:[...ST.list],again:[...ST.again],res:{...ST.res},done:ST.done});
@@ -2717,7 +2709,7 @@ function stPaint(){
  box.innerHTML=h;
 }
 $('#memQ').addEventListener('click',e=>{if(!ST)return;const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
- if(b.dataset.g){stAnswer(+b.dataset.g);return}
+ if(b.dataset.g){if(Date.now()-(ST&&ST.shownAt||0)<450)return;stAnswer(+b.dataset.g);return}
  if(q==='eda')stEditCard('a');else if(q==='edq')stEditCard('q');else if(q==='mkedit')stMaskEdit();else if(q==='mkdone')stMaskDone();else if(q==='mkall')memMarkAll();else if(q==='mkleaf')memMarkLeaves();else if(q==='mkclr')memClearMasks();else if(q==='back')stBack();else if(q==='show')stReveal();else if(q==='undo')stUndo();else if(q==='stop'){if(ST.done)stDone();else stEnd()}else if(q==='end')stEnd();
  else if(q==='more'){const f=ST.free;stEnd(true);stStart(f)}else if(q==='free'){stEnd(true);stStart(true)}});
 window.addEventListener('keydown',e=>{
@@ -3691,7 +3683,7 @@ let dragDepth=0;
 stage.addEventListener('dragenter',e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files')){dragDepth++;$('#dropCue').hidden=false}});
 stage.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('#dropCue').hidden=true}});
 stage.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files'))e.preventDefault()});
-stage.addEventListener('drop',async e=>{dragDepth=0;$('#dropCue').hidden=true;const dfs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/\.(json|md|markdown|txt)$/i.test(f.name));if(dfs.length){e.preventDefault();for(const f of dfs){try{await importFile(f)}catch(err){toast(f.name+' は読み込めませんでした')}}return}const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();
+stage.addEventListener('drop',async e=>{dragDepth=0;$('#dropCue').hidden=true;if(LOCK.on){e.preventDefault();locked();return}const dfs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/\.(json|md|markdown|txt)$/i.test(f.name));if(dfs.length){e.preventDefault();for(const f of dfs){try{await importFile(f)}catch(err){toast(f.name+' は読み込めませんでした')}}return}const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();
  const t=hitNode(toWorld(e.clientX,e.clientY),null)||index[sel]||doc;for(const f of fs.slice(0,8)){try{addPhotoChild(t,await loadPhoto(f))}catch(err){toast('読み込めない画像がありました')}}});
 /* ---------- copying a photo: to the computer's clipboard (as an image) and, always, inside the app ---------- */
 let PHCLIP=null,LASTCOPY=null;
@@ -3706,7 +3698,7 @@ const phClipFresh=()=>LASTCOPY==='photo'&&PHCLIP;addEventListener('blur',()=>{if
 function pastePhClip(n,mode){const p=n||index[sel]||doc;if(!phClipFresh())return false;const ph={...PHCLIP};
  if(mode)putPhotos(p,[ph],mode);else if(!isR(p)&&!isG(p)&&(isJ(p)||p.img&&IMGS[p.img])&&!(p.img2&&IMGS[p.img2]))putPhotos(p,[ph],'auto');else addPhotoChild(p,ph);return true}
 let pasteT=null;
-document.addEventListener('paste',async e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
+document.addEventListener('paste',async e=>{if(LOCK.on&&!e.target.matches('input,textarea')){e.preventDefault();locked();return}if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
  if(g&&phClipFresh()&&!PHCLIP.sys){e.preventDefault();pastePhClip();return}
  if(!g){e.preventDefault();if(pastePhClip())return;const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
  const p=index[sel]||doc,phs=await grabPhotos(g);if(!phs.length){toast(PASTE_FAIL);return}
@@ -3756,6 +3748,7 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingCli
 document.addEventListener('keydown',e=>{
  if(editing||!$('#modal').hidden||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed)))return;
  const n=index[sel];const mod=e.ctrlKey||e.metaKey,armed=e.target===ed&&edArmed;
+ if(LOCK.on&&!(e.key.startsWith('Arrow')||['Escape','PageUp','PageDown','Home','End','Shift','Control','Alt','Meta','CapsLock'].includes(e.key)||mod&&['f','c','o','s','p','=','+','-','0'].includes(e.key.toLowerCase())||e.altKey&&['KeyF','KeyA','KeyH','KeyC'].includes(e.code)||e.key===' '&&MEM.on||e.key==='?'||/^F\d/.test(e.key)&&e.key!=='F2')){if(e.key.length===1||['Enter','Tab','Delete','Backspace','F2'].includes(e.key)||mod){e.preventDefault();locked()}return}
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
   if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
   if(e.key==='F2'){e.preventDefault();lineLabel(c);return}
@@ -4397,7 +4390,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v72';
+const APPV='mindmap-v73';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
