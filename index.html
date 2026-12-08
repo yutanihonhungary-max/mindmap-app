@@ -512,7 +512,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn ov" data-a="mask" title="このトピックにマスクを付けて暗記カードにする">▬ マスク</button>
     <button class="btn ov" data-a="tfold" title="枝と枝の説明は残して、この先のトピックだけをたたむ(点になります)">枝を残してたたむ</button>
     <button class="btn" data-m="その他" data-a="more" title="そのほかの操作(移植・コピー・グループ・関連線など)">⋯ その他</button>
-    <button class="btn danger ic1" data-a="del" title="削除 (Delete)" aria-label="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
+    <button class="btn danger ic1" data-a="del" title="削除 (Delete)・Shift+クリックで下もまとめて削除" aria-label="削除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button>
   </div>
   <div id="mbar" hidden>
     <span class="lbt" id="mCount"></span>
@@ -520,7 +520,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" id="mIns">間に追加</button>
     <button class="btn" id="mMove">移植…</button>
     <button class="btn" id="mCopy">コピー</button>
-    <button class="btn danger" id="mDel">削除</button>
+    <button class="btn" id="mSend" title="選んだものを新しいマップ(か今あるマップ)へ移す・コピーする">📤 別のマップへ</button>
+    <button class="btn danger" id="mDel" title="消す(枝と、その先のものは残す)">削除</button>
+    <button class="btn danger" id="mDelAll" title="選んだものと、その下のものをまとめて消す (Shift+Delete)">下もまとめて削除</button>
     <button class="btn" id="mCancel">やめる</button>
   </div>
   <div id="nbar" hidden>
@@ -1460,9 +1462,24 @@ function makeGroup(ids){
 function ungroup(g,keepKids){
  const p=g._p;if(!p)return;push();p.groups=(p.groups||[]).filter(x=>x!==g);if(keepKids)p.children.push(...g.children);sel=g.members[0]||p.id;render();queueSave();
 }
+// remove a centre topic; what grew from it stays, as loose topics. The main centre hands its place to another centre (or to the first of those loose topics).
+const DOCK=['links','layout','cbox','roots'];
+function delRoot(n,quiet){
+ if(!n||!isR(n))return false;
+ if(n===doc&&!(doc.roots||[]).length&&!doc.children.length){if(!quiet)toast('マップに中心トピックが1つしかないので消せません(マップごと消すときは「ファイル」から)');return false}
+ if(!quiet)push();const at={x:n._ox||0,y:n._oy||0},out=[];
+ if(n!==doc)doc.roots=doc.roots.filter(x=>x!==n);
+ n.children.slice().forEach(c=>out.push(...floatOut(c,at)));n.children=[];delete n.groups;
+ if(n===doc){const rs=doc.roots||[],nx=rs.find(r=>!r.fl)||rs[0];
+  const nd=nx;nd.roots=rs.filter(r=>r!==nx);DOCK.forEach(k=>{if(k!=='roots'&&doc[k]!==undefined)nd[k]=doc[k]});Object.keys(doc).forEach(k=>{if(!(k in nd)&&!['id','text','children','groups','icon','color','shape','img','img2','imgS','pos','kind','fl','mk','sr','url','ml','hl','collapsed','tfold','roots'].includes(k)&&k[0]!=='_')nd[k]=doc[k]});
+  delete nd.kind;if(nd.fl){delete nd.fl;nd.color=nd.color||ROOTC}if(n.pos||at)nd.pos={x:Math.round(at.x),y:Math.round(at.y)};if(!nd.roots.length)delete nd.roots;doc=nd}
+ msel.delete(n.id);sel=(out[0]||doc).id;selLn=null;
+ if(!quiet){render();packFloats(out);queueSave();toast(out.length?`中心トピックを消しました。つながっていた${out.length}個は離れたまま残っています(元に戻せます)`:'中心トピックを消しました(元に戻せます)')}
+ return true;
+}
 function setMulti(v){multi=v;if(v){const n=index[sel];if(n&&!isR(n)&&!isG(n))msel.add(n.id)}else if(msel.size<2)msel.clear();updateBar()}
 function del(n){
- if(!n||n===doc)return;if(isG(n))return ungroup(n,false);if(isJ(n))return removeBranch(n);if(n.kind==='r'){push();doc.roots=doc.roots.filter(x=>x!==n);const out=[];n.children.slice().forEach(c=>out.push(...floatOut(c,{x:n._ox,y:n._oy})));sel=(out[0]||doc).id;render();nudgeFloats(out);queueSave();toast(out.length?`消しました。つながっていた${out.length}個のトピックは離れたまま残っています`:'消しました(元に戻せます)');return}push();const j=topicToBranch(n);sel=j.id;render();queueSave();toast('トピックを消しました(枝は残しています。枝も消すときは枝を選んで Delete)');
+ if(!n)return;if(isR(n)){if(delRoot(n))render(),queueSave();return}if(isG(n))return ungroup(n,false);if(isJ(n))return removeBranch(n);push();const j=topicToBranch(n);sel=j.id;render();queueSave();toast('トピックを消しました(枝は残しています。枝も消すときは枝を選んで Delete)');
 }
 function moveSib(n,dir){
  if(!n||isR(n)||isG(n))return;const p=n._p,arr=p.children;let i=arr.indexOf(n),j=i+dir;
@@ -1863,7 +1880,7 @@ function addSibBefore(n){
  if(isR(n)||isG(n))return addChild(n);if(editing)commit();push();const p=n._p,m=N('');if(isR(p)){m.side=n.side;m.color=freeColor(p)}if(n.st)m.st=n.st;
  p.children.splice(p.children.indexOf(n),0,m);sel=m.id;render();ensureVisible(m);startEdit(m,true);
 }
-function delMany(){const ns=topSel();if(!ns.length)return;push();const p=ns[0]._p;ns.forEach(n=>{if(isJ(n)){const q=n._p;q.children.splice(q.children.indexOf(n),1);floatOut(n,{x:n._x||0,y:n._y||0})}else topicToBranch(n)});msel.clear();setMulti(false);sel=p.id;render();queueSave();toast(`${ns.length}個を消しました(枝と、その先のものは残しています)`)}
+function delMany(){const ns=topSel(),rs=[...msel].map(i=>index[i]).filter(n=>n&&isR(n));if(!ns.length&&!rs.length)return;push();const p=ns.length?ns[0]._p:doc;ns.forEach(n=>{if(isJ(n)){const q=n._p;q.children.splice(q.children.indexOf(n),1);floatOut(n,{x:n._x||0,y:n._y||0})}else topicToBranch(n)});let kr=0;const fo0=new Set(doc.roots||[]);rs.sort((a,b)=>(a===doc)-(b===doc)).forEach(r=>{if(r===doc||doc.roots&&doc.roots.includes(r)){if(delRoot(r,true))kr++}});const fo=(doc.roots||[]).filter(r=>!fo0.has(r));msel.clear();setMulti(false);sel=index[p.id]&&p!==doc||!kr?p.id:doc.id;if(!index[sel]&&!JSON.stringify(doc).includes(`"${sel}"`))sel=doc.id;render();if(fo.length)packFloats(fo);queueSave();toast(`${ns.length+kr}個を消しました(枝と、その先のものは残しています)`)}
 function editEdge(n,k){
  if(!n)return;
  if(k==='j'||isJ(n)){askText('枝に書く説明(空でもOK)',n.text||'',v=>{v=(v||'').trim().slice(0,40);if(v===(n.text||''))return;push();n.text=v;sel=n.id;render();queueSave()},'例:4つの部分、場所、原因');return}
@@ -1908,6 +1925,16 @@ function floatOut(n,at){
  (doc.roots=doc.roots||[]).push(n);return[n];
 }
 // loose topics are moved aside until they no longer sit on top of anything
+// lay loose topics (with what grows from them) out in rows under everything else, so nothing overlaps
+function packFloats(list){
+ list=(list||[]).filter(r=>r&&r.pos&&(doc.roots||[]).includes(r));if(!list.length)return;layout();
+ const tree=r=>{const ids=[];walk(r,x=>{if(x===r||!isR(x))ids.push(x.id)});return presBox(ids)},others=[doc,...(doc.roots||[])].filter(r=>!list.includes(r));
+ let U=null;others.forEach(r=>{const b=tree(r);if(!b)return;U=U?{x0:Math.min(U.x0,b.x0),y0:Math.min(U.y0,b.y0),x1:Math.max(U.x1,b.x1),y1:Math.max(U.y1,b.y1)}:b});if(!U)return;
+ const maxW=Math.max(U.x1-U.x0,900);let x=U.x0,y=U.y1+70,rowH=0;
+ list.forEach(r=>{const b=tree(r);if(!b)return;const w=b.x1-b.x0,h=b.y1-b.y0;if(x>U.x0&&x+w>U.x0+maxW){x=U.x0;y+=rowH+50;rowH=0}
+  r.pos={x:Math.round(r.pos.x+(x-b.x0)),y:Math.round(r.pos.y+(y-b.y0))};x+=w+60;rowH=Math.max(rowH,h)});
+ render();
+}
 function nudgeFloats(list){
  if(!list||!list.length)return;let moved=false;
  list.forEach(r=>{if(!r.fl||!r.pos)return;const mine=new Set();walk(r,x=>mine.add(x.id));
@@ -1989,7 +2016,7 @@ function openMore(n,btn){
  if(conMode()&&!G&&!R0&&!J)it.push(['el','✎ 線に説明を書く','L']);
  if(R0&&!G&&n.fl)it.push(['r2b','↪ 別のトピックや枝につなぐ…','つなぐ先をクリック(ドラッグでもOK)'],['unfl','◎ 中心トピックにする','大きな図形に']);
  else if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
- it.push(['root','＋ 中心トピックを追加','']);
+ it.push(['root','＋ 中心トピックを追加',''],['send','📤 別のマップへ送る…','新しいマップ・今あるマップ'],['delall','🗑 下もまとめて削除','Shift+Delete']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
  const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋'};
  const ovH=ovs.length?'<div class="mh">このトピック</div><div class="ovg">'+ovs.map(b=>`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||'•'}</i>`}<span>${esc((b.textContent||'').trim()||b.getAttribute('aria-label')||b.title)}</span></button>`).join('')+'</div><div class="mh">操作</div>':'';
@@ -1997,7 +2024,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
- if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}
+ if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}if(k==='send'){openSend();return}if(k==='delall'){delTree();return}
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='unfl'){push();delete n.fl;render();queueSave()}else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
@@ -2924,16 +2951,98 @@ function voiceBranches(n){
 }
 $('#vchipX').onclick=()=>voiceStop();
 voiceUI();
+/* ---------- delete everything at once / send the chosen ones to another map ---------- */
+// what is chosen right now: topics and branch pieces (top-most only) and centre topics
+function chosen(){const ts=topSel(),rs=(msel.size?[...msel]:(sel?[sel]:[])).map(i=>index[i]).filter(n=>n&&isR(n));return{ts,rs}}
+// remove the chosen ones together with everything that grows from them
+function delTree(){
+ const {ts,rs}=chosen();if(!ts.length&&!rs.length){toast('消すものを選んでください');return}
+ let k=0;const cnt=n=>{let c=0;walk(n,m=>{if(!isG(m))c++});return c};push();const p=ts.length?ts[0]._p:null;
+ ts.forEach(n=>{const q=n._p;if(!q)return;k+=cnt(n);q.children.splice(q.children.indexOf(n),1);(q.groups||[]).forEach(g=>g.members=g.members.filter(id=>id!==n.id))});
+ let keptOnly=false;rs.sort((a,b)=>(a===doc)-(b===doc)).forEach(r=>{const c=cnt(r);if(r===doc&&!(doc.roots||[]).length){k+=c-1;doc.children=[];delete doc.groups;keptOnly=true;return}r.children=[];delete r.groups;if(delRoot(r,true))k+=c});
+ msel.clear();setMulti(false);selLn=null;sel=p&&p!==doc&&!ts.includes(p)?p.id:doc.id;render();queueSave();
+ toast(`${k}個をまとめて消しました(元に戻せます)`+(keptOnly?'。最後の中心トピックは残しています':''));
+}
+// copy of a subtree, ready to live in another map
+function sendClone(n){const c=plain(n);delete c.kind;delete c.fl;delete c.pos;delete c.roots;delete c.collapsed;return c}
+const rawCol=n=>{for(let x=n;x;x=x._p)if(x.color)return x.color;return ROOTC};
+function sendBuild(ts,rs,name){
+ // one topic (or one centre) becomes the centre of the new map; several hang from a new centre
+ const one=ts.length+rs.length===1?(ts[0]||rs[0]):null;let root;
+ if(one&&!isJ(one)){root=sendClone(one);delete root.side;delete root.el;if(!isR(one))root.color=ROOTC;if(name)root.text=name;root.children.forEach(c=>{if(!c.color)c.color=rawCol(one)})}
+ else{root=N(name||'新しいマップ',{color:ROOTC});[...rs,...ts].forEach(n=>{const c=sendClone(n);delete c.el;if(isR(n)){c.color=n.fl?(n.color||PAL[0]):(n.color&&n.color!==ROOTC?n.color:freeColor(root))}else c.color=n.color||rawCol(n);root.children.push(c)})}
+ root.children.forEach((c,i)=>{c.side=i%2?-1:1;delete c.st});
+ if(doc.layout)root.layout=doc.layout;if(doc.cbox)root.cbox=doc.cbox;
+ const ids=new Set();walk(root,m=>ids.add(m.id));const ln=(doc.links||[]).filter(l=>ids.has(l.a)&&ids.has(l.b)).map(l=>({...l}));if(ln.length)root.links=ln;
+ const ims={};walk(root,m=>imgKeys(m).forEach(k=>{if(IMGS[k])ims[k]=IMGS[k]}));
+ return{root,ims};
+}
+function sendRemove(ts,rs,id,name,keepLink){
+ // take them out of this map; optionally leave a topic that opens where they went
+ let anchor=null;
+ if(ts.length){const n0=ts[0],q=n0._p,i=q.children.indexOf(n0);anchor={q,i,side:n0.side,color:n0.color,el:n0.el}}
+ ts.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1);(q.groups||[]).forEach(g=>g.members=g.members.filter(x=>x!==n.id))});
+ rs.forEach(r=>{if(r===doc&&!(doc.roots||[]).length){doc.children=[];delete doc.groups;doc.text=name;doc.ml=id;return}r.children=[];delRoot(r,true)});
+ if(keepLink&&anchor){const t=N(name,{ml:id});if(isR(anchor.q)){t.side=anchor.side;t.color=anchor.color||freeColor(anchor.q)}if(anchor.el)t.el=anchor.el;anchor.q.children.splice(Math.min(anchor.i,anchor.q.children.length),0,t);sel=t.id}
+ else sel=anchor&&index[anchor.q.id]?anchor.q.id:doc.id;
+}
+function openSend(){
+ if(editing)commit();const {ts,rs}=chosen();if(!ts.length&&!rs.length){toast('送るトピックを選んでください');return}closePops();
+ const k=ts.length+rs.length,one=k===1?(ts[0]||rs[0]):null,par=ts.length&&ts.every(n=>n._p===ts[0]._p)?ts[0]._p:null;
+ const def=(one&&!isJ(one)?one.text:par&&!isJ(par)?par.text:'')||'新しいマップ';
+ const st={dest:'new',how:'move',to:null,link:true,open:true};
+ modal(`<h3>📤 選んだ ${k} 個を別のマップへ</h3>
+  <div class="fld"><span>送り先</span><div class="seg" id="sdDest"><button class="opt" data-v="new">＋ 新しいマップ</button><button class="opt" data-v="old">今あるマップ</button></div></div>
+  <div id="sdNew"><input id="sdName" type="text" maxlength="60" value="${esc(def.slice(0,60))}" placeholder="新しいマップの中心トピック"><p class="note">${one&&!isJ(one)?'選んだトピックがそのまま新しいマップの中心になります。':'この名前の中心トピックの下に、選んだものが並びます。'}</p></div>
+  <div id="sdOld" hidden><input id="sdQ" type="search" placeholder="マップ名で絞り込み" autocomplete="off"><div class="pml" id="sdL"></div><p class="note">送り先の中心トピックの下に加わります。</p></div>
+  <div class="fld"><span>送り方</span><div class="seg" id="sdHow"><button class="opt" data-v="move">移す(ここからは消す)</button><button class="opt" data-v="copy">コピー(ここにも残す)</button></div></div>
+  <label class="chk" id="sdLinkL"><input type="checkbox" id="sdLink" checked> 元の場所に、送り先を開くトピックを残す</label>
+  <label class="chk"><input type="checkbox" id="sdOpen" checked> 送ったら送り先のマップを開く</label>
+  <div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="sdGo">送る</button></div>`,c=>{
+  const q=s=>c.querySelector(s),paint=()=>{c.querySelectorAll('#sdDest .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dest));c.querySelectorAll('#sdHow .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.how));
+   q('#sdNew').hidden=st.dest!=='new';q('#sdOld').hidden=st.dest!=='old';q('#sdLinkL').hidden=st.how!=='move';q('#sdGo').disabled=st.dest==='old'&&!st.to};
+  const list=()=>{const f=normQ(q('#sdQ').value),L=liveMaps().filter(m=>m.id!==curId).sort((a,b)=>(b.t||0)-(a.t||0)).filter(m=>!f||normQ(mapName(m)).includes(f));
+   q('#sdL').innerHTML=L.length?L.map(m=>`<button class="pmi${m.id===st.to?' on':''}" data-id="${m.id}"><b>${esc(mapName(m))}</b><small>${m.count?m.count+' トピック · ':''}${m.t?new Date(m.t).toLocaleDateString():''}</small></button>`).join(''):'<p class="note">ほかのマップがありません。</p>'};
+  q('#sdDest').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.dest=b.dataset.v;if(st.dest==='old')list();paint()};
+  q('#sdHow').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.how=b.dataset.v;paint()};
+  q('#sdQ').addEventListener('input',list);q('#sdL').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;st.to=b.dataset.id;list();paint()};
+  q('#sdName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();q('#sdGo').click()}});
+  q('#sdGo').onclick=()=>{st.link=q('#sdLink').checked;st.open=q('#sdOpen').checked;const name=(q('#sdName').value||'').trim().slice(0,60)||def;$('#modal').hidden=true;c.innerHTML='';sendGo(ts,rs,st,name)};
+  paint();setTimeout(()=>{q('#sdName').focus();q('#sdName').select()},40);
+ });
+}
+function sendGo(ts,rs,st,name){
+ const move=st.how==='move';let id,title;
+ if(st.dest==='new'){
+  const {root,ims}=sendBuild(ts,rs,name);id=uid();title=root.text;
+  if(Object.keys(ims).length)imgSave(id,ims);
+  maps.push({id,data:JSON.stringify(root),name:root.text,title:'',t:Date.now(),created:Date.now(),count:countNodes(root)});
+ }else{
+  const m=mapById(st.to);if(!m){toast('送り先のマップが見つかりません');return}let d;try{d=JSON.parse(m.data)}catch(e){toast('送り先のマップを読めませんでした');return}
+  id=m.id;title=mapName(m);const {root,ims}=sendBuild(ts,rs,'');const add=one=>{const mp={};reid(one,mp);return mp};
+  const items=ts.length+rs.length===1&&!isJ(ts[0]||rs[0])?[(()=>{const c=sendClone(ts[0]||rs[0]);delete c.el;c.color=c.color||rawCol(ts[0]||rs[0]);if(c.color===ROOTC)c.color=PAL[d.children.length%10];return c})()]:root.children;
+  const mp={};items.forEach(c=>Object.assign(mp,add(c)));
+  items.forEach(c=>{const r=d.children.filter(x=>x.side!==-1).length;c.side=r<=d.children.length-r?1:-1;d.children.push(c)});
+  (root.links||[]).forEach(l=>{(d.links=d.links||[]).push({...l,id:uid(),a:mp[l.a]||l.a,b:mp[l.b]||l.b})});
+  if(Object.keys(ims).length)imgSave(id,{...(IMGC[id]||{}),...ims});
+  m.data=JSON.stringify(d);m.t=Date.now();m.count=countNodes(d);
+ }
+ if(typeof markDirty==='function')markDirty(id);persistMaps();
+ if(move){push();sendRemove(ts,rs,id,st.dest==='new'?name:title,st.link)}
+ msel.clear();setMulti(false);selLn=null;render();queueSave();saveNow();
+ const k=ts.length+rs.length,msg=`${k}個を「${title}」へ${move?'移しました':'コピーしました'}`;
+ if(st.open){openMapById(id);toast(msg+'。左上の ← で元のマップに戻れます')}else toast(msg);
+}
 /* ---------- box selection: drag a rectangle over empty space to choose many at once ---------- */
 const BOX={on:false};try{BOX.on=localStorage.getItem('mm.boxdrag')==='1'}catch(e){}
-function boxEls(){const out=[];for(const el of world.querySelectorAll('[data-id]')){const n=index[el.dataset.id];if(!n||isR(n)||isG(n))continue;out.push({n,r:el.getBoundingClientRect()})}return out}
+function boxEls(){const out=[];for(const el of world.querySelectorAll('[data-id]')){const n=index[el.dataset.id];if(!n||isG(n))continue;out.push({n,r:el.getBoundingClientRect()})}return out}
 function boxMove(d,e){
  let m=$('#mqBox');if(!m){m=document.createElement('div');m.id='mqBox';m.innerHTML='<span></span>';document.body.appendChild(m)}
  const x0=Math.min(d.x,e.clientX),y0=Math.min(d.y,e.clientY),x1=Math.max(d.x,e.clientX),y1=Math.max(d.y,e.clientY);
  Object.assign(m.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px',display:'block'});
  if(!d.els)d.els=boxEls();const hit=new Set();d.els.forEach(o=>{const r=o.r;if(r.right>=x0&&r.left<=x1&&r.bottom>=y0&&r.top<=y1)hit.add(o.n.id)});d.hit=hit;
  // light up what the box touches
- const ids=new Set([...(d.box.add?d.box.base:[]),...hit]);for(const el of world.querySelectorAll('[data-id]'))el.classList.toggle('boxon',ids.has(el.dataset.id)&&!!index[el.dataset.id]&&!isR(index[el.dataset.id])&&!isG(index[el.dataset.id]));
+ const ids=new Set([...(d.box.add?d.box.base:[]),...hit]);for(const el of world.querySelectorAll('[data-id]'))el.classList.toggle('boxon',ids.has(el.dataset.id)&&!!index[el.dataset.id]&&!isG(index[el.dataset.id]));
  const k=ids.size;m.firstChild.textContent=k?k+'個':'';
 }
 function boxEnd(d){const m=$('#mqBox');if(m)m.style.display='none';if(!d.moved)return;
@@ -3155,7 +3264,7 @@ function openKeys(){
   ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く(続けてもう一度 Tab で、トピックの代わりに枝が続く)'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
-  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
+  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],['Shift+Delete','選んだものを、その下ごとまとめて削除'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで子孫まで)'],['H','蛍光ペン']]],
   ['情報が多いとき',[[A+'+F','フォーカス表示(選んだ所を大きく、遠くを小さく薄く)'],[A+'+A','自動で畳む(選んだ所以外の枝をたたむ)'],[A+'+H','双曲ツリーで全体を見る(Enter でマップに戻る)']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
@@ -3584,7 +3693,7 @@ async function pasteFromClipboard(n,asChild){
 }
 $('#shps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,r=isR(index[sel])?index[sel]:doc;if((r.shape||'blob')!==k){push();if(k==='blob')delete r.shape;else r.shape=k;render();queueSave()}closePops()});
 $('#mGroup').onclick=()=>makeGroup(msel);
-$('#mIns').onclick=insertBetween;$('#mMove').onclick=startMove;$('#mCopy').onclick=()=>copySel(false);$('#mDel').onclick=delMany;
+$('#mIns').onclick=insertBetween;$('#mMove').onclick=startMove;$('#mCopy').onclick=()=>copySel(false);$('#mDel').onclick=delMany;$('#mDelAll').onclick=delTree;$('#mSend').onclick=openSend;
 $('#mCancel').onclick=()=>{msel.clear();setMulti(false);render()};
 $('#lbar').addEventListener('click',e=>{const b=e.target.closest('[data-l]'),l=curLink();if(!b||!l)return;const a=b.dataset.l;
  if(a==='label')linkLabel();else if(a==='del')delLink();
@@ -3631,6 +3740,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&(e.key==='/'||e.key==='?'||e.code==='Slash')){e.preventDefault();if(n&&canFold(n))toggleFold(n,e.shiftKey);return}
  if(e.key==='Escape'){closePops();if(moveFrom){stopMove();render();return}if(linkFrom){stopLink();render();return}if(msel.size||multi){msel.clear();setMulti(false);render();return}sel=null;selLink=null;render();return}
  if(selLink&&!sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delLink();return}
+ if(e.shiftKey&&(sel||msel.size)&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delTree();return}
  if(msel.size>1&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delMany();return}
  if(mod)return;
  if(!n){if(e.key.startsWith('Arrow')||e.key==='Tab'){e.preventDefault();sel=doc.id;render()}return}
@@ -3704,12 +3814,12 @@ $('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay
 const bar=$('#bar');
 const delTip=t=>{const b=$('#bar [data-a=del]');b.title=t;b.setAttribute('aria-label',t.replace(/ \(Delete\).*/,''))};
 function updateBar(){
- const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}個のトピックを選択中`:'まとめるトピックをタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel'].forEach(i=>$('#'+i).disabled=!msel.size);
+ const n=index[sel],mm=multi||msel.size>1;$('#mbar').hidden=!mm||!!linkFrom||!!moveFrom;$('#mCount').textContent=msel.size?`${msel.size}個のトピックを選択中`:'まとめるトピックをタップ';$('#mGroup').disabled=!msel.size;['mIns','mMove','mCopy','mDel','mDelAll','mSend'].forEach(i=>$('#'+i).disabled=!msel.size);
  $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;$('#nbar').hidden=!selLn||!index[selLn]||!!n||mm||!!linkFrom||!!moveFrom;{const c=index[selLn],w=c&&lineWords(c);$('#nbar [data-nl=fork]').hidden=!!w;$('#nbar [data-nl=forkA]').hidden=$('#nbar [data-nl=forkB]').hidden=!w}bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
  q('voice').hidden=!voiceOK();if(VOICE.on&&VOICE.mode==='br')q('voice').classList.add('on');else q('voice').classList.remove('on');
- q('side').hidden=!isR(n._p);q('del').hidden=n===doc;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
+ q('side').hidden=!isR(n._p);q('del').hidden=false;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
  q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);{const has=hasTopicBelow(n);q('tfold').hidden=!has&&!n.tfold;q('tfold').textContent=n.tfold?'トピックを開く':'枝を残してたたむ';q('tfold').classList.toggle('on',!!n.tfold)}
  if(G){q('photo').hidden=true}
@@ -3753,7 +3863,7 @@ $('#cCustom').addEventListener('change',e=>setColor(e.target.value));
 $('#cInherit').addEventListener('click',()=>{const n=index[sel];if(!n)return;push();delete n.color;render();queueSave();markColors()});
 $('#ics').addEventListener('click',e=>{const b=e.target.closest('.ic');const n=index[sel];if(!b||!n)return;push();if(b.dataset.k)n.icon=b.dataset.k;else delete n.icon;render();queueSave();closePops()});
 bar.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;
+ const b=e.target.closest('[data-a]');const n=index[sel];if(!b||!n)return;const a=b.dataset.a;if(a==='del'&&e.shiftKey){delTree();return}
  if(a==='conv'){isJ(n)?convToTopic(n):convToBranch(n);if(OL.on)olRender(true)}else if(a==='mask'){memMark(n,false);toast(n.mk===1?'マスクを付けました(暗記カードになりました)':'マスクを外しました');if(OL.on)olRender(true)}else if(a==='tfold')setTFold(n,!n.tfold);else if(a==='child'){if(isG(n))addBranchHere(n);else addChild(n)}else if(a==='sib')addSib(n);else if(a==='edit')startEdit(n);else if(a==='del')del(n);
  else if(a==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n)}
  else if(a==='fold')toggleFold(n,e.ctrlKey||e.metaKey);
@@ -4245,7 +4355,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v67';
+const APPV='mindmap-v68';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
