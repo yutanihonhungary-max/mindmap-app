@@ -2990,29 +2990,29 @@ function openSend(){
  if(editing)commit();const {ts,rs}=chosen();if(!ts.length&&!rs.length){toast('送るトピックを選んでください');return}closePops();
  const k=ts.length+rs.length,one=k===1?(ts[0]||rs[0]):null,par=ts.length&&ts.every(n=>n._p===ts[0]._p)?ts[0]._p:null;
  const def=(one&&!isJ(one)?one.text:par&&!isJ(par)?par.text:'')||'新しいマップ';
- const st={dest:'new',how:'move',to:null,link:true,open:true};
+ const st={dest:'new',how:'link',to:null,open:true};
  modal(`<h3>📤 選んだ ${k} 個を別のマップへ</h3>
   <div class="fld"><span>送り先</span><div class="seg" id="sdDest"><button class="opt" data-v="new">＋ 新しいマップ</button><button class="opt" data-v="old">今あるマップ</button></div></div>
   <div id="sdNew"><input id="sdName" type="text" maxlength="60" value="${esc(def.slice(0,60))}" placeholder="新しいマップの中心トピック"><p class="note">${one&&!isJ(one)?'選んだトピックがそのまま新しいマップの中心になります。':'この名前の中心トピックの下に、選んだものが並びます。'}</p></div>
   <div id="sdOld" hidden><input id="sdQ" type="search" placeholder="マップ名で絞り込み" autocomplete="off"><div class="pml" id="sdL"></div><p class="note">送り先の中心トピックの下に加わります。</p></div>
-  <div class="fld"><span>送り方</span><div class="seg" id="sdHow"><button class="opt" data-v="move">移す(ここからは消す)</button><button class="opt" data-v="copy">コピー(ここにも残す)</button></div></div>
-  <label class="chk" id="sdLinkL"><input type="checkbox" id="sdLink" checked> 元の場所に、送り先を開くトピックを残す</label>
+  <div class="fld"><span>送り方</span><div class="seg" id="sdHow"><button class="opt" data-v="move">移す(ここからは消す)</button><button class="opt" data-v="link">🗺 リンクだけ残す</button><button class="opt" data-v="copy">コピー(ここにも残す)</button></div></div>
+  <p class="note" id="sdHowN"></p>
   <label class="chk"><input type="checkbox" id="sdOpen" checked> 送ったら送り先のマップを開く</label>
   <div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="sdGo">送る</button></div>`,c=>{
   const q=s=>c.querySelector(s),paint=()=>{c.querySelectorAll('#sdDest .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.dest));c.querySelectorAll('#sdHow .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.how));
-   q('#sdNew').hidden=st.dest!=='new';q('#sdOld').hidden=st.dest!=='old';q('#sdLinkL').hidden=st.how!=='move';q('#sdGo').disabled=st.dest==='old'&&!st.to};
+   q('#sdNew').hidden=st.dest!=='new';q('#sdOld').hidden=st.dest!=='old';q('#sdHowN').textContent={move:'選んだものは、ここから消えます。',link:'選んだものは送り先へ移り、ここには送り先のマップを開くトピックが1つだけ残ります。',copy:'選んだものはここにも残り、送り先には同じものが入ります。'}[st.how];q('#sdGo').disabled=st.dest==='old'&&!st.to};
   const list=()=>{const f=normQ(q('#sdQ').value),L=liveMaps().filter(m=>m.id!==curId).sort((a,b)=>(b.t||0)-(a.t||0)).filter(m=>!f||normQ(mapName(m)).includes(f));
    q('#sdL').innerHTML=L.length?L.map(m=>`<button class="pmi${m.id===st.to?' on':''}" data-id="${m.id}"><b>${esc(mapName(m))}</b><small>${m.count?m.count+' トピック · ':''}${m.t?new Date(m.t).toLocaleDateString():''}</small></button>`).join(''):'<p class="note">ほかのマップがありません。</p>'};
   q('#sdDest').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.dest=b.dataset.v;if(st.dest==='old')list();paint()};
   q('#sdHow').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;st.how=b.dataset.v;paint()};
   q('#sdQ').addEventListener('input',list);q('#sdL').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;st.to=b.dataset.id;list();paint()};
   q('#sdName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();q('#sdGo').click()}});
-  q('#sdGo').onclick=()=>{st.link=q('#sdLink').checked;st.open=q('#sdOpen').checked;const name=(q('#sdName').value||'').trim().slice(0,60)||def;$('#modal').hidden=true;c.innerHTML='';sendGo(ts,rs,st,name)};
+  q('#sdGo').onclick=()=>{st.open=q('#sdOpen').checked;const name=(q('#sdName').value||'').trim().slice(0,60)||def;$('#modal').hidden=true;c.innerHTML='';sendGo(ts,rs,st,name)};
   paint();setTimeout(()=>{q('#sdName').focus();q('#sdName').select()},40);
  });
 }
 function sendGo(ts,rs,st,name){
- const move=st.how==='move';let id,title;
+ const move=st.how!=='copy';let id,title;
  if(st.dest==='new'){
   const {root,ims}=sendBuild(ts,rs,name);id=uid();title=root.text;
   if(Object.keys(ims).length)imgSave(id,ims);
@@ -3028,9 +3028,9 @@ function sendGo(ts,rs,st,name){
   m.data=JSON.stringify(d);m.t=Date.now();m.count=countNodes(d);
  }
  if(typeof markDirty==='function')markDirty(id);persistMaps();
- if(move){push();sendRemove(ts,rs,id,st.dest==='new'?name:title,st.link)}
+ if(move){push();sendRemove(ts,rs,id,st.dest==='new'?name:title,st.how==='link')}
  msel.clear();setMulti(false);selLn=null;render();queueSave();saveNow();
- const k=ts.length+rs.length,msg=`${k}個を「${title}」へ${move?'移しました':'コピーしました'}`;
+ const k=ts.length+rs.length,msg=`${k}個を「${title}」へ${st.how==='copy'?'コピーしました':st.how==='link'?'移して、ここにはリンクを残しました':'移しました'}`;
  if(st.open){openMapById(id);toast(msg+'。左上の ← で元のマップに戻れます')}else toast(msg);
 }
 /* ---------- box selection: drag a rectangle over empty space to choose many at once ---------- */
@@ -4355,7 +4355,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v68';
+const APPV='mindmap-v69';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
