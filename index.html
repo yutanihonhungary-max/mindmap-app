@@ -1837,7 +1837,7 @@ function clipOf(ns){const ims={};ns.forEach(n=>walk(n,m=>imgKeys(m).forEach(k=>{
  return{nodes:ns.map(plain),imgs:ims,text}}
 function copySel(cut){
  const ns=topSel();if(!ns.length){toast('コピーするトピックを選んでください');return}
- CLIP=clipOf(ns);if(!LS.set('mm.clip',JSON.stringify(CLIP)))LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{}}));
+ LASTCOPY='topics';CLIP=clipOf(ns);if(!LS.set('mm.clip',JSON.stringify(CLIP)))LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{}}));
  try{navigator.clipboard&&navigator.clipboard.writeText(CLIP.text).catch(()=>{})}catch(e){}
  if(cut){push();const p=ns[0]._p;ns.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1)});msel.clear();sel=p.id;render();queueSave();toast(`${ns.length}個のトピックを切り取りました`)}
  else toast(`${ns.length}個のトピックをコピーしました`);
@@ -1852,7 +1852,7 @@ function pasteNodes(cl,target,after){
   if(after){const i=t.children.indexOf(after);t.children.splice(i+1+added.length,0,n)}else{t.collapsed=false;t.children.push(n)}added.push(n)});
  msel.clear();if(added.length>1)added.forEach(n=>msel.add(n.id));sel=added[0].id;render();ensureVisible(added[0]);queueSave();toast(`${added.length}個のトピックを貼り付けました`);
 }
-function pasteClip(t){pasteNodes(CLIP,t)}
+function pasteClip(t){if(typeof pastePhClip==='function'&&pastePhClip(t))return;pasteNodes(CLIP,t)}
 function dupSel(){const ns=topSel();if(!ns.length)return;pasteNodes(clipOf(ns),null,ns[ns.length-1])}
 function pasteText(txt,t){const r=parseOutline('貼り付け\n'+txt.split(/\r?\n/).map(l=>'  '+l).join('\n'));if(!r||!r.children.length)return false;r.children.forEach(c=>{delete c.side;delete c.color});pasteNodes({nodes:r.children.map(plain),imgs:{}},t);return true}
 function insertBetween(){
@@ -3264,7 +3264,7 @@ function openKeys(){
   ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く(続けてもう一度 Tab で、トピックの代わりに枝が続く)'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
-  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],['Shift+Delete','選んだものを、その下ごとまとめて削除'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
+  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],['Shift+Delete','選んだものを、その下ごとまとめて削除'],[A+'+C / '+A+'+Shift+C','選んだトピックの写真(2枚目)をコピー'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで子孫まで)'],['H','蛍光ペン']]],
   ['情報が多いとき',[[A+'+F','フォーカス表示(選んだ所を大きく、遠くを小さく薄く)'],[A+'+A','自動で畳む(選んだ所以外の枝をたたむ)'],[A+'+H','双曲ツリーで全体を見る(Enter でマップに戻る)']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
@@ -3456,7 +3456,7 @@ function openPip(n,at,F){
  const k=pipN++%6,RW=R.width-(mob?8:70);let x=at?at.x-R.left+28:RW-W-20,y=(at?at.y-R.top-H/2:80)+k*22;
  if(at&&x+W>RW)x=at.x-R.left-W-28;x=clamp(x+k*22,8,Math.max(8,RW-W));y=clamp(y,8,Math.max(8,R.height-H-90));
  const el=document.createElement('div');el.className='pip';el.setAttribute('role','dialog');el.style.zIndex=++pipZ;
- el.innerHTML=`<div class="piph"><span class="pipt"></span><button class="pipb" data-p="zoom" title="等倍・全体表示を切り替え(ダブルクリックでも)" aria-label="拡大表示の切り替え">⤢</button>${'documentPictureInPicture' in window?'<button class="pipb" data-p="os" title="ほかのアプリより手前に出す小窓で開く" aria-label="最前面の小窓で開く">⧉</button>':''}<button class="pipb" data-p="edit" title="写真を編集" aria-label="写真を編集">✎</button><button class="pipb" data-p="x" title="閉じる" aria-label="閉じる">✕</button></div><div class="pipv"><img alt="" draggable="false"></div><div class="pipr" aria-hidden="true"></div>`;
+ el.innerHTML=`<div class="piph"><span class="pipt"></span><button class="pipb" data-p="zoom" title="等倍・全体表示を切り替え(ダブルクリックでも)" aria-label="拡大表示の切り替え">⤢</button>${'documentPictureInPicture' in window?'<button class="pipb" data-p="os" title="ほかのアプリより手前に出す小窓で開く" aria-label="最前面の小窓で開く">⧉</button>':''}<button class="pipb" data-p="copy" title="写真をコピー" aria-label="写真をコピー">📄</button><button class="pipb" data-p="edit" title="写真を編集" aria-label="写真を編集">✎</button><button class="pipb" data-p="x" title="閉じる" aria-label="閉じる">✕</button></div><div class="pipv"><img alt="" draggable="false"></div><div class="pipr" aria-hidden="true"></div>`;
  pipLayer().appendChild(el);
  const P={id:n.id,F,pk,key:n[F],el,img:el.querySelector('img'),v:el.querySelector('.pipv'),z:1,px:0,py:0};PIPS.set(pk,P);
  const place=(nx,ny,nw,nh)=>{const r=stage.getBoundingClientRect();nw=clamp(nw,160,r.width-8);nh=clamp(nh,120,r.height-8);nx=clamp(nx,4-nw+80,r.width-80);ny=clamp(ny,4,r.height-40);Object.assign(el.style,{left:nx+'px',top:ny+'px',width:nw+'px',height:nh+'px'});P.x=nx;P.y=ny;P.w=nw;P.h=nh};
@@ -3481,7 +3481,7 @@ function openPip(n,at,F){
  P.v.addEventListener('pointerup',pu);P.v.addEventListener('pointercancel',pu);
  P.v.addEventListener('dblclick',e=>{const r=P.v.getBoundingClientRect();pipZoom(P,P.z>1.01?1:2.5,e.clientX-r.left,e.clientY-r.top)});
  el.querySelector('.piph').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const k2=b.dataset.p,nn=index[P.id];
-  if(k2==='x')closePip(P);else if(k2==='zoom')pipZoom(P,P.z>1.01?1:2.5,P.w/2,(P.h-40)/2);else if(k2==='edit'&&nn)openPhotoEditor(nn);else if(k2==='os')pipToOS(P)});
+  if(k2==='x')closePip(P);else if(k2==='zoom')pipZoom(P,P.z>1.01?1:2.5,P.w/2,(P.h-40)/2);else if(k2==='edit'&&nn)openPhotoEditor(nn);else if(k2==='copy'&&nn)copyPhoto(nn,F);else if(k2==='os')pipToOS(P)});
  el.querySelector('.piph').addEventListener('dblclick',e=>{if(!e.target.closest('.pipb'))pipZoom(P,P.z>1.01?1:2.5,P.w/2,(P.h-40)/2)});
 }
 function pipZoom(P,z,cx,cy){
@@ -3644,13 +3644,14 @@ async function openPhotoEditor(n,F){
 }
 function openPhoto(n,btn){
  const has=!!(n.img&&IMGS[n.img]),has2=!!(n.img2&&IMGS[n.img2]),cur=n.imgS||'m',body=$('#phBody');
- body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真のトピックを追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button>'+(isR(n)?'':has2?'<button class="btn" id="phEdit2">✂ 2枚目を編集</button><button class="btn" id="phSet2">2枚目を変える</button><button class="btn" id="phOff2">2枚目を外す</button>':'<button class="btn pri" id="phSet2">＋ 2枚目の写真を付ける</button>'):''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 ${has?'コピーした画像で写真を変える':'コピーした画像を貼り付け'}</button>${has&&!isR(n)?`<button class="btn" id="phClip2">📋 コピーした画像を${has2?'2枚目と入れ替え':'2枚目に貼り付け'}</button>`:''}<p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
+ body.innerHTML=`<div class="phb">${isR(n)?'':'<button class="btn" id="phAdd">＋ 写真のトピックを追加</button>'}${has?'<button class="btn pri" id="phEdit">✂ 写真を編集(切り抜きなど)</button><button class="btn" id="phPip">⧉ 小窓で見る</button><button class="btn" id="phCopy">📄 写真をコピー</button>'+(has2?'<button class="btn" id="phCopy2">📄 2枚目をコピー</button>':'')+(isR(n)?'':has2?'<button class="btn" id="phEdit2">✂ 2枚目を編集</button><button class="btn" id="phSet2">2枚目を変える</button><button class="btn" id="phOff2">2枚目を外す</button>':'<button class="btn pri" id="phSet2">＋ 2枚目の写真を付ける</button>'):''}<button class="btn" id="phSet">${has?'写真を変える':(isR(n)?'中心に写真を入れる':'このトピックに写真を付ける')}</button><button class="btn" id="phClip">📋 ${has?'コピーした画像で写真を変える':'コピーした画像を貼り付け'}</button>${has&&!isR(n)?`<button class="btn" id="phClip2">📋 コピーした画像を${has2?'2枚目と入れ替え':'2枚目に貼り付け'}</button>`:''}<p class="note" style="margin:0">文字の入力中に Ctrl+V(スマホは長押し→ペースト)でも貼れます</p>${has&&!isR(n)?`<div><span class="note">大きさ</span><div class="seg" style="margin-top:6px">${[['s','小'],['m','中'],['l','大']].map(([k,v])=>`<button class="opt" data-sz="${k}" aria-pressed="${k===cur}">${v}</button>`).join('')}</div></div>`:''}${has?'<button class="btn danger" id="phOff">写真を外す</button>':''}</div>`;
  const q=id=>body.querySelector(id);
  q('#phAdd')&&(q('#phAdd').onclick=()=>pickPhoto('add',n.id));
  q('#phSet').onclick=()=>pickPhoto('set',n.id);
  q('#phClip').onclick=()=>{closePops();pasteFromClipboard(n,has?'set':'auto')};
  q('#phClip2')&&(q('#phClip2').onclick=()=>{closePops();pasteFromClipboard(n,'set2')});
  q('#phEdit')&&(q('#phEdit').onclick=()=>openPhotoEditor(n));
+ q('#phCopy')&&(q('#phCopy').onclick=()=>{closePops();copyPhoto(n,'img')});q('#phCopy2')&&(q('#phCopy2').onclick=()=>{closePops();copyPhoto(n,'img2')});
  q('#phPip')&&(q('#phPip').onclick=()=>{closePops();openPip(n);if(n.img2&&IMGS[n.img2])openPip(n,null,'img2')});
  q('#phSet2')&&(q('#phSet2').onclick=()=>pickPhoto('set2',n.id));
  q('#phEdit2')&&(q('#phEdit2').onclick=()=>openPhotoEditor(n,'img2'));
@@ -3666,9 +3667,22 @@ stage.addEventListener('dragleave',()=>{if(--dragDepth<=0){dragDepth=0;$('#dropC
 stage.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.types||[])].includes('Files'))e.preventDefault()});
 stage.addEventListener('drop',async e=>{dragDepth=0;$('#dropCue').hidden=true;const dfs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/\.(json|md|markdown|txt)$/i.test(f.name));if(dfs.length){e.preventDefault();for(const f of dfs){try{await importFile(f)}catch(err){toast(f.name+' は読み込めませんでした')}}return}const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/^image\//.test(f.type));if(!fs.length)return;e.preventDefault();
  const t=hitNode(toWorld(e.clientX,e.clientY),null)||index[sel]||doc;for(const f of fs.slice(0,8)){try{addPhotoChild(t,await loadPhoto(f))}catch(err){toast('読み込めない画像がありました')}}});
+/* ---------- copying a photo: to the computer's clipboard (as an image) and, always, inside the app ---------- */
+let PHCLIP=null,LASTCOPY=null;
+function phPng(d){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth||d.w;c.height=im.naturalHeight||d.h;c.getContext('2d').drawImage(im,0,0);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/png')}catch(e){rej(e)}};im.onerror=rej;im.src=d.s})}
+async function copyPhoto(n,F){
+ F=F==='img2'?'img2':'img';const d=n&&n[F]&&IMGS[n[F]];if(!d){toast('コピーする写真がありません');return}
+ PHCLIP={...d,sys:false};LASTCOPY='photo';const nm=F==='img2'?'2枚目の写真':'写真';
+ try{if(!navigator.clipboard||!window.ClipboardItem)throw new Error('api');await navigator.clipboard.write([new ClipboardItem({'image/png':phPng(d)})]);PHCLIP.sys=true;toast(`${nm}をコピーしました。Ctrl+V で別のトピックやほかのアプリに貼り付けられます`)}
+ catch(e){toast(`${nm}をコピーしました(このアプリの中で Ctrl+V や「📋 コピーした画像を貼り付け」で貼れます)`)}
+}
+const phClipFresh=()=>LASTCOPY==='photo'&&PHCLIP;addEventListener('blur',()=>{if(PHCLIP)PHCLIP.sys=true});
+function pastePhClip(n,mode){const p=n||index[sel]||doc;if(!phClipFresh())return false;const ph={...PHCLIP};
+ if(mode)putPhotos(p,[ph],mode);else if(!isR(p)&&!isG(p)&&(isJ(p)||p.img&&IMGS[p.img])&&!(p.img2&&IMGS[p.img2]))putPhotos(p,[ph],'auto');else addPhotoChild(p,ph);return true}
 let pasteT=null;
 document.addEventListener('paste',async e=>{if(editing||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed))||!$('#modal').hidden)return;clearTimeout(pasteT);const g=clipGrab(e.clipboardData);
- if(!g){e.preventDefault();const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
+ if(g&&phClipFresh()&&!PHCLIP.sys){e.preventDefault();pastePhClip();return}
+ if(!g){e.preventDefault();if(pastePhClip())return;const t=(e.clipboardData&&e.clipboardData.getData('text/plain')||'').trim();if(t&&(!CLIP||t!==CLIP.text.trim())&&pasteText(t,index[sel]||doc))return;pasteClip();return}e.preventDefault();
  const p=index[sel]||doc,phs=await grabPhotos(g);if(!phs.length){toast(PASTE_FAIL);return}
  if(!isR(p)&&!isG(p)&&(isJ(p)||p.img&&IMGS[p.img]&&!(p.img2&&IMGS[p.img2]))&&!(p.img2&&IMGS[p.img2])){putPhotos(p,phs,'auto');return}
  if(phs.length===1){addPhotoChild(p,phs[0]);return}
@@ -3686,10 +3700,10 @@ async function putPhotos(n,phs,mode){
 async function pasteFromClipboard(n,asChild){
  try{if(!navigator.clipboard||!navigator.clipboard.read)throw new Error('api');const items=await navigator.clipboard.read();const files=[];
   for(const it of items){const t=it.types.find(t=>/^image\//.test(t));if(t){const b=await it.getType(t);files.push(new File([b],'clip',{type:t}))}}
-  if(!files.length){toast('クリップボードに画像がありません。画像をコピーしてからもう一度押してください');return}
+  if(!files.length){if(phClipFresh()){putPhotos(n,[{...PHCLIP}],asChild==='auto'?'auto':asChild);return}toast('クリップボードに画像がありません。画像をコピーしてからもう一度押してください');return}
   const phs=await grabPhotos({files,srcs:[],text:''});if(!phs.length){toast(PASTE_FAIL);return}
   if(asChild===true)addPhotoChild(n,phs[0]);else putPhotos(n,phs,asChild||'auto')
- }catch(e){toast('クリップボードを読めませんでした。Ctrl+V(長押し→ペースト)で貼り付けるか、「写真」から選んでください')}
+ }catch(e){if(phClipFresh()){if(asChild===true)addPhotoChild(n,{...PHCLIP});else putPhotos(n,[{...PHCLIP}],asChild||'auto');return}toast('クリップボードを読めませんでした。Ctrl+V(長押し→ペースト)で貼り付けるか、「写真」から選んでください')}
 }
 $('#shps').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,r=isR(index[sel])?index[sel]:doc;if((r.shape||'blob')!==k){push();if(k==='blob')delete r.shape;else r.shape=k;render();queueSave()}closePops()});
 $('#mGroup').onclick=()=>makeGroup(msel);
@@ -3728,6 +3742,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow();refreshThumb();toast('保存しました');return}
  if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();openFiles('list');return}
  if(mod&&e.key.toLowerCase()==='f'){e.preventDefault();srOpen();return}
+ if(e.altKey&&!mod&&e.code==='KeyC'&&!editing&&index[sel]&&!(e.target.matches('input,textarea,[contenteditable]')&&!(e.target===ed&&edArmed))){e.preventDefault();copyPhoto(index[sel],e.shiftKey?'img2':'img');return}
  if(e.altKey&&!mod&&!e.shiftKey&&['KeyF','KeyA','KeyH'].includes(e.code)&&!(e.target.matches('input,textarea,[contenteditable]')&&!(e.target===ed&&edArmed))){e.preventDefault();if(e.code==='KeyF')feToggle();else if(e.code==='KeyA')afToggle();else htOpen();return}
  if(mod&&!e.shiftKey&&e.key.toLowerCase()==='c'&&topSel().length){e.preventDefault();copySel(false);return}
  if(mod&&e.key.toLowerCase()==='x'&&topSel().length){e.preventDefault();copySel(true);return}
@@ -4355,7 +4370,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v69';
+const APPV='mindmap-v70';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
