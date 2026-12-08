@@ -196,6 +196,7 @@ body.presenting .navb{display:none}
 .memb[hidden]{display:none}.mpk{display:flex;gap:6px;flex-wrap:wrap}.mpk[hidden]{display:none}#memSub[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 30%,var(--panel));border-color:#6FDDFF}
 #svg .msk.pk{opacity:.5}body.mempick #svg .topic,body.mempick #svg [data-id]{cursor:copy}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
 #ht{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#ht[hidden]{display:none}#ht .htbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px;flex-wrap:wrap}#ht .htnow{font-weight:700;color:var(--acc);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ht .hthint{font-size:12px;color:var(--mute)}#ht .grow{flex:1}#htSvg{flex:1;width:100%;touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;font-family:var(--ff0)}#htSvg:active{cursor:grabbing}@media(max-width:700px){#ht .hthint{display:none}#ht .htbar{flex-wrap:nowrap;gap:6px;padding:8px 10px}#htGo kbd,#htGo .lg{display:none}#ht .htbar b{white-space:nowrap}}
+#mqBox{position:fixed;z-index:30;display:none;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:4px;pointer-events:none}#mqBox span{position:absolute;right:4px;bottom:2px;font:700 11px/1.2 var(--ff0);color:var(--acc)}#world .boxon{fill:color-mix(in srgb,var(--acc) 22%,transparent)!important;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
 body.memon .srch{top:66px}body.memon #bar [data-a=mask]:not([hidden]){display:inline-flex!important}.mtap{display:inline-flex;gap:0;margin-right:6px}.mtap .btn{border-radius:0}.mtap .btn:first-child{border-radius:10px 0 0 10px}.mtap .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}#memQ{user-select:none;-webkit-user-select:none}#memQ .mqhelp{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0 8px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
@@ -1635,6 +1636,7 @@ svg.addEventListener('pointerdown',e=>{
  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};down=null;dragN=null;over.innerHTML='';return}
  const el=e.target.closest('[data-id]'),lk=e.target.closest('[data-link]'),ew=e.target.closest('[data-el]'),lnE=e.target.closest('[data-line]');down={mod:e.shiftKey||e.ctrlKey||e.metaKey,id:el?el.dataset.id:null,link:lk?lk.dataset.link:null,ew:ew?{id:ew.dataset.el,k:ew.dataset.k}:null,line:lnE?lnE.dataset.line:null,lt:lnE?lineT(lnE,e.clientX,e.clientY):null,x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,moved:false};
+ if(!el&&!lk&&!ew&&!lnE&&!linkFrom&&!moveFrom&&!rootOp&&e.pointerType!=='touch'&&!PRES){const mod=e.shiftKey||e.ctrlKey||e.metaKey;if(BOX.on?e.button===0:(e.button===2||e.button===0&&mod))down.box={add:mod,base:new Set(msel.size?msel:(sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel])?[sel]:[]))};else if(BOX.on&&(e.button===2||e.button===1))down.pan=true}
 });
 function hoverFold(e){if(hovRaf)return;const cx=e.clientX,cy=e.clientY;hovRaf=requestAnimationFrame(()=>{hovRaf=0;const w=toWorld(cx,cy),n=hitNode(w);let id=n&&!isR(n)&&n.children.length&&!n.collapsed?n.id:null;
  const r=20/Math.min(1,view.k);visible().forEach(m=>{if(isR(m)||m.collapsed||!m.children.length||!m._P2||!m._ed)return;const x=m._P2.x+m._ed.x*18,y=m._P2.y+(isG(m)?0:m._ed.y*18);if(Math.hypot(w.x-x,w.y-y)<r)id=m.id});if(id===hovF)return;
@@ -1643,6 +1645,7 @@ svg.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+ if(down.box){if(!down.moved&&Math.hypot(dx,dy)>4)down.moved=true;if(down.moved)boxMove(down,e);return}
  if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
@@ -1664,6 +1667,7 @@ svg.addEventListener('pointermove',e=>{
 function endPtr(e){
  ptrs.delete(e.pointerId);if(pinch){if(ptrs.size<2)pinch=null;down=null;return}
  if(!down)return;const d=down;down=null;stage.classList.remove('panning');
+ if(d.box){boxEnd(d);if(!d.moved){if(!d.box.add&&!multi){msel.clear();sel=null;selLn=null;render()}}return}
  if(rdrag){const R=rdrag;rdrag=null;over.innerHTML='';
   if(R.l&&!R.t&&d.moved){if(R.p0)R.n.pos=R.p0;attachToLine(R.n,R.l,R.l._lt,true);return}
   if(R.t&&d.moved){const r=R.n,t=R.t;if(R.p0)r.pos=R.p0;else delete r.pos;if(R.mg)mergeCentres(r,topRoot(t));else centreToBranch(r,t);return}
@@ -1696,7 +1700,7 @@ function endPtr(e){
  if(dragN){const w=toWorld(e.clientX,e.clientY),L=dragN._dl;dragN._dl=null;if(L&&!dropT)attachToLine(dragN,L,L._lt,true);else dropOn(dragN,w,dropT);dragN=null;dropT=null;over.innerHTML=''}
 }
 svg.addEventListener('pointerup',endPtr);
-svg.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fold]'))e.preventDefault()});
+svg.addEventListener('contextmenu',e=>{if(e.target.closest('[data-fold]')||!e.target.closest('[data-id],[data-line],[data-link],[data-el]'))e.preventDefault()});
 svg.addEventListener('pointerleave',()=>{if(hovF&&hovF!==sel){const o=world.querySelector(`.fdt[data-fold="${hovF}"]`);if(o)o.classList.remove('on')}hovF=null});
 svg.addEventListener('pointermove',e=>{
  if(moveFrom&&!ptrs.size){const w=toWorld(e.clientX,e.clientY),T=hitNode(w,null);let h='';if(T&&!moveFrom.includes(T.id)){const c=col(T);if(isR(T))h=`<ellipse cx="${T._ox}" cy="${T._oy}" rx="${T._rx+10}" ry="${T._ry+10}" fill="none" stroke="${c}" stroke-width="4"/>`;else{const b=T._lb;h=`<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="12" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="3"/>`}}over.innerHTML=h;return}
@@ -2920,6 +2924,25 @@ function voiceBranches(n){
 }
 $('#vchipX').onclick=()=>voiceStop();
 voiceUI();
+/* ---------- box selection: drag a rectangle over empty space to choose many at once ---------- */
+const BOX={on:false};try{BOX.on=localStorage.getItem('mm.boxdrag')==='1'}catch(e){}
+function boxEls(){const out=[];for(const el of world.querySelectorAll('[data-id]')){const n=index[el.dataset.id];if(!n||isR(n)||isG(n))continue;out.push({n,r:el.getBoundingClientRect()})}return out}
+function boxMove(d,e){
+ let m=$('#mqBox');if(!m){m=document.createElement('div');m.id='mqBox';m.innerHTML='<span></span>';document.body.appendChild(m)}
+ const x0=Math.min(d.x,e.clientX),y0=Math.min(d.y,e.clientY),x1=Math.max(d.x,e.clientX),y1=Math.max(d.y,e.clientY);
+ Object.assign(m.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px',display:'block'});
+ if(!d.els)d.els=boxEls();const hit=new Set();d.els.forEach(o=>{const r=o.r;if(r.right>=x0&&r.left<=x1&&r.bottom>=y0&&r.top<=y1)hit.add(o.n.id)});d.hit=hit;
+ // light up what the box touches
+ const ids=new Set([...(d.box.add?d.box.base:[]),...hit]);for(const el of world.querySelectorAll('[data-id]'))el.classList.toggle('boxon',ids.has(el.dataset.id)&&!!index[el.dataset.id]&&!isR(index[el.dataset.id])&&!isG(index[el.dataset.id]));
+ const k=ids.size;m.firstChild.textContent=k?k+'個':'';
+}
+function boxEnd(d){const m=$('#mqBox');if(m)m.style.display='none';if(!d.moved)return;
+ const ids=new Set([...(d.box.add?d.box.base:[]),...(d.hit||[])]);msel.clear();selLn=null;selLink=null;
+ if(ids.size>1){ids.forEach(id=>msel.add(id));sel=[...ids].pop();setMulti(true);render();toast(`${ids.size}個を選びました(Shift+クリックで足す・外す)`)}
+ else if(ids.size===1){sel=[...ids][0];render()}else{render()}
+}
+function boxToggle(v){BOX.on=v==null?!BOX.on:!!v;try{localStorage.setItem('mm.boxdrag',BOX.on?'1':'0')}catch(e){}
+ toast(BOX.on?'空白をドラッグで範囲選択します。画面の移動は右ドラッグ・ホイール':'空白のドラッグは画面の移動に戻しました。範囲選択は Shift+ドラッグか右ドラッグ')}
 /* ---------- focus + context: fisheye view, auto-fold, hyperbolic tree ---------- */
 // 1) フォーカス表示: the drawn map is bent around the item in focus: near it things keep their size, further out they shrink (logarithmically) and fade.
 //    Only the picture is bent; the layout stays as it is, and pointer positions are bent back, so editing works as usual.
@@ -3097,7 +3120,8 @@ function openView(btn){
   <button class="mi" data-v="fe">${FE.on?'☑':'☐'} ◎ フォーカス表示<small>選んだ所を大きく、遠くを小さく薄く · Alt+F</small></button>
   ${FE.on?`<div class="fseg" style="margin:2px 0 6px 28px">${[[1,'弱'],[2,'中'],[3,'強']].map(([k,v])=>`<button data-felv="${k}" aria-pressed="${FE.lv===k}" style="${FE.lv===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
   <button class="mi" data-v="af">${AF.on?'☑':'☐'} ⑂ 自動で畳む<small>選んだ所以外の枝をたたむ · Alt+A</small></button>
-  <button class="mi" data-v="ht">🌐 双曲ツリーで全体を見る<small>何千あっても1画面に · Alt+H</small></button></div><div>
+  <button class="mi" data-v="ht">🌐 双曲ツリーで全体を見る<small>何千あっても1画面に · Alt+H</small></button>
+  <button class="mi" data-v="box">${BOX.on?'☑':'☐'} ⬚ 空白ドラッグで範囲選択<small>${BOX.on?'移動は右ドラッグ':'オフでも Shift+ドラッグ・右ドラッグで選べます'}</small></button></div><div>
   <div class="mh">レイアウト</div>${layTiles(lm)}
   ${lm==='concept'?`<div class="mh">枠の形(コンセプトマップ)</div><div class="fseg">${[['square','四角'],['round','角丸'],['sketch','はみ出し線']].map(([k,v])=>`<button data-cbox="${k}" aria-pressed="${(doc.cbox||'square')===k}" style="${(doc.cbox||'square')===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
   <div class="mh">表示する階層</div>${foldSeg()}
@@ -3105,7 +3129,7 @@ function openView(btn){
  openPop($('#popView'),btn);
 }
 $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const fl=e.target.closest('[data-felv]');if(fl){feLevel(+fl.dataset.felv);openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
- if(k==='fe'){feToggle();return}if(k==='af'){afToggle();return}if(k==='ht'){htOpen();return}
+ if(k==='fe'){feToggle();return}if(k==='af'){afToggle();return}if(k==='ht'){htOpen();return}if(k==='box'){boxToggle();return}
  if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='terms')openTerms();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openTerms(){
@@ -3131,7 +3155,7 @@ function openKeys(){
   ['トピックを足す・消す',[['Tab','トピックや中心からは枝を伸ばして名前を書く・枝からはトピックを足して中身を書く(続けてもう一度 Tab で、トピックの代わりに枝が続く)'],['Enter','同じ階層に追加(下)'],['Shift+Enter','同じ階層に追加(上)'],[M+'+Enter','親トピックを間に挿入'],['Delete / Backspace','削除'],[M+'+D','複製']]],
   ['並べ替え・階層',[[A+'+↑ / ↓','同じ階層の中で上下に移動'],[A+'+→ / ←','1段下げる(上の兄弟の子に)/ 1段上げる']]],
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
-  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
+  ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで子孫まで)'],['H','蛍光ペン']]],
   ['情報が多いとき',[[A+'+F','フォーカス表示(選んだ所を大きく、遠くを小さく薄く)'],[A+'+A','自動で畳む(選んだ所以外の枝をたたむ)'],[A+'+H','双曲ツリーで全体を見る(Enter でマップに戻る)']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
@@ -4221,7 +4245,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v66';
+const APPV='mindmap-v67';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
