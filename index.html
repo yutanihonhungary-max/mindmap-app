@@ -1416,15 +1416,39 @@ function usedImgs(r){const u={};walk(r,n=>imgKeys(n).forEach(k=>{if(IMGS[k])u[k]
 function getIM(key){const d=IMGS[key];if(!d)return null;let im=IMC[key];if(!im||im._s!==d.s){im=new Image();im._s=d.s;im.onload=()=>render();im.src=d.s;IMC[key]=im}return im}
 const imgsReady=()=>Promise.all(Object.keys(usedImgs(doc)).map(k=>{const im=getIM(k);return im&&im.decode?im.decode().catch(()=>{}):0}));
 let maps=[];try{maps=JSON.parse(LS.get('mm.maps')||'[]');if(!Array.isArray(maps))maps=[]}catch(e){maps=[]}
+/* maps are kept in IndexedDB (room for hundreds of MB). localStorage (about 5 MB) keeps only a light list plus the open map, so the app starts at once. */
+let MAPSREADY=false,MAPLOADING=false,mapsIdbT=null;
+const liteMaps=()=>maps.map(m=>m.id===curId?m:(({data,thumb,...r})=>({...r,lite:1}))(m));
+function mapsToIdb(now){clearTimeout(mapsIdbT);const go=()=>IDB.put('maps',maps.map(m=>({...m}))).then(ok=>{if(!ok)warnFull('maps')});if(now)return go();mapsIdbT=setTimeout(go,250)}
+function persistMaps(){
+ if(!(IDB.ok&&MAPSREADY))return LS.set('mm.maps',JSON.stringify(maps));
+ mapsToIdb();if(LS.set('mm.maps',JSON.stringify(liteMaps())))return true;
+ // even the light list does not fit (a huge open map): keep only the list
+ LS.set('mm.maps',JSON.stringify(maps.map(({data,thumb,...r})=>({...r,lite:1}))));return true;
+}
+async function bootMaps(){
+ await IDB.ready;if(!IDB.ok){MAPSREADY=true;return}
+ let stored=await IDB.get('maps');
+ if(!Array.isArray(stored)){MAPSREADY=true;if(await IDB.put('maps',maps.map(m=>({...m}))))persistMaps();return} // first run: move everything over, then make localStorage light
+ const by=new Map(stored.map(m=>[m.id,m])),out=[],seen=new Set();
+ maps.forEach(m=>{const s=by.get(m.id);seen.add(m.id);
+  if(!s){if(m.data!=null&&!m.lite)out.push(m);return}
+  if(m.lite||m.data==null||(s.t||0)>(m.t||0)){const keep=m.id===curId&&!MAPLOADING&&m.data!=null&&!m.lite;out.push(keep?m:{...s,...(m.lite?{pin:m.pin,title:m.title,del:m.del}:{})})}else out.push({...s,...m,thumb:m.thumb||s.thumb})});
+ stored.forEach(s=>{if(!seen.has(s.id))out.push(s)});
+ out.forEach(m=>{delete m.lite;if(m.title===undefined)delete m.title;if(m.del===undefined)delete m.del});
+ maps.length=0;out.filter(m=>!(m.del&&Date.now()-m.del>30*DAY)).forEach(m=>maps.push(m));MAPSREADY=true;persistMaps();
+}
+const MAPSP=bootMaps();
+addEventListener('pagehide',()=>{if(mapsIdbT&&MAPSREADY)mapsToIdb(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mapsIdbT&&MAPSREADY)mapsToIdb(true)});
 let saveT=null;
-function saveNow(){clearTimeout(saveT);let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
- const ok1=IMGREADY?imgSave(curId,usedImgs(doc)):true,ok2=LS.set('mm.maps',JSON.stringify(maps));LS.set('mm.cur',curId);
+function saveNow(){clearTimeout(saveT);if(MAPLOADING)return;let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
+ const ok1=IMGREADY?imgSave(curId,usedImgs(doc)):true,ok2=persistMaps();LS.set('mm.cur',curId);
  if(!ok2)warnFull('maps');else if(!ok1)warnFull('photo')
  const st=$('#saveState');if(st)st.textContent=ok2?'保存済み '+fmtDate(Date.now()).split(' ')[1]:'保存できませんでした'}
 function queueSave(){clearTimeout(saveT);const st=$('#saveState');if(st)st.textContent='保存中…';saveT=setTimeout(saveNow,400)}
 function markSample(v){const m=maps.find(x=>x.id===curId);if(m&&m.sample!==v&&v===false){m.sample=false}$('#sampleChip').hidden=!(m?m.sample:v)}
 function openDoc(root,id,isSample,imgs){if(curId&&doc&&maps.some(x=>x.id===curId)){saveNow();refreshThumb()}IMGS=imgs||(id?loadImgs(id):{});msel.clear();multi=false;selLink=null;if(linkFrom)stopLink();doc=root;try{[root,...(root.roots||[])].forEach(memMigrate)}catch(e){}if(typeof ST!=='undefined'&&ST)stEnd(true);curId=id||uid();sel=doc.id;hist=[];fut=[];editing=null;ed.style.display='none';
- saveNow();if(typeof ensureImgs==='function')ensureImgs();const m=maps.find(x=>x.id===curId);if(isSample)m.sample=true;LS.set('mm.maps',JSON.stringify(maps));$('#sampleChip').hidden=!m.sample;render();fit()}
+ saveNow();if(typeof ensureImgs==='function')ensureImgs();const m=maps.find(x=>x.id===curId);if(isSample)m.sample=true;persistMaps();$('#sampleChip').hidden=!m.sample;render();fit()}
 /* ---------- operations ---------- */
 function freeColor(p){p=p||doc;const used=p.children.map(c=>c.color);return PAL.slice(0,10).find(c=>!used.includes(c))||PAL[p.children.length%10]}
 window.__mmSel=()=>sel;window.__mmLn=()=>selLn;window.__mmSet=id=>{sel=id;selLn=null;render()};window.__mmSetLn=id=>{sel=null;selLn=id;render()};window.__mmVis=()=>visible().filter(n=>!isG(n)).map(n=>n.id+":"+(n.kind==="j"?"⑂"+(n.text||""):n.text));
@@ -1831,13 +1855,15 @@ function moveTo(ids,t){
  if(!ns.length){toast('そこには移せません');return}push();ns.forEach(n=>reparent(n,t));msel.clear();sel=ns[0].id;render();ensureVisible(ns[0]);queueSave();toast(`${ns.length}個のトピックを「${t.text||'写真'}」へ移植しました`);
 }
 let CLIP=null;try{CLIP=JSON.parse(LS.get('mm.clip')||'null')}catch(e){}
+if(CLIP&&CLIP.idb)IDB.ready.then(async()=>{const c=await IDB.get('clip');if(c&&CLIP&&c.text===CLIP.text)CLIP=c});
+else if(CLIP&&CLIP.imgs&&Object.keys(CLIP.imgs).length)IDB.ready.then(async()=>{if(IDB.ok&&await IDB.put('clip',CLIP)){LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{},idb:1}))}});
 const plain=n=>JSON.parse(JSON.stringify(n,(k,v)=>k[0]==='_'?undefined:v));
 function clipOf(ns){const ims={};ns.forEach(n=>walk(n,m=>imgKeys(m).forEach(k=>{if(IMGS[k])ims[k]=IMGS[k]})));
  const text=ns.map(n=>{const o=[],f=(m,d)=>{o.push('  '.repeat(d)+'- '+(isJ(m)?'⑂ '+(m.text||''):(m.el?`[${m.el}] `:'')+(m.text||'写真')));m.children.forEach(c=>f(c,d+1))};f(n,0);return o.join('\n')}).join('\n');
  return{nodes:ns.map(plain),imgs:ims,text}}
 function copySel(cut){
  const ns=topSel();if(!ns.length){toast('コピーするトピックを選んでください');return}
- LASTCOPY='topics';CLIP=clipOf(ns);if(!LS.set('mm.clip',JSON.stringify(CLIP)))LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{}}));
+ LASTCOPY='topics';CLIP=clipOf(ns);if(IDB.ok&&Object.keys(CLIP.imgs||{}).length){IDB.put('clip',CLIP);LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{},idb:1}))}else if(!LS.set('mm.clip',JSON.stringify(CLIP)))LS.set('mm.clip',JSON.stringify({...CLIP,imgs:{}}));
  try{navigator.clipboard&&navigator.clipboard.writeText(CLIP.text).catch(()=>{})}catch(e){}
  if(cut){push();const p=ns[0]._p;ns.forEach(n=>{const q=n._p;q.children.splice(q.children.indexOf(n),1)});msel.clear();sel=p.id;render();queueSave();toast(`${ns.length}個のトピックを切り取りました`)}
  else toast(`${ns.length}個のトピックをコピーしました`);
@@ -3909,7 +3935,6 @@ const DAY=864e5;
 const live=()=>maps.filter(m=>!m.del);
 const mapName=m=>m&&(m.title||m.name)||'無題';
 const curMap=()=>maps.find(x=>x.id===curId);
-function persistMaps(){return LS.set('mm.maps',JSON.stringify(maps))}
 function countNodes(r){let k=0;walk(r,n=>{if(!isG(n))k++});return k}
 function imgsOfMap(m){let r;try{r=JSON.parse(m.data)}catch(e){return{}}const all=m.id===curId?IMGS:loadImgs(m.id),u={};walk(r,n=>{if(n.img2&&all[n.img2])u[n.img2]=all[n.img2];if(n.img&&all[n.img])u[n.img]=all[n.img]});return u}
 function thumbOf(root,imgs,opt){
@@ -3930,7 +3955,8 @@ function thumbOf(root,imgs,opt){
 }
 function refreshThumb(){const m=curMap();if(m){const t=thumbOf(doc,IMGS);if(t!==m.thumb){m.thumb=t;markDirty(m.id)}persistMaps()}}
 function storageUse(){let b=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('mm.'))b+=(k.length+(localStorage.getItem(k)||'').length)*2}}catch(e){}return b}
-const fmtMB=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+async function storageInfo(){const ls=storageUse();if(IDB.ok){try{const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;if(e&&e.quota)return{idb:true,used:Math.max(e.usage||0,ls),quota:e.quota}}catch(x){}}return{idb:false,used:ls,quota:5*1048576}}
+const fmtMB=b=>b>=1073741824?(b/1073741824).toFixed(1)+' GB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
 function trashMap(m){m.del=Date.now();m.pin=false;touch(m);persistMaps();if(m.id===curId){const nx=live().sort((a,b)=>(b.t||0)-(a.t||0))[0];curId=null;if(nx)openDoc(JSON.parse(nx.data),nx.id);else openDoc(sample(),null,true)}toast('ゴミ箱へ移しました(30日間は元に戻せます)')}
 function purgeMap(m){maps=maps.filter(z=>z!==m);imgDel(m.id);persistMaps();markDirty(m.id)}
 function dupMap(m){if(m.id===curId)saveNow();const c={...m,id:uid(),title:mapName(m)+' のコピー',t:Date.now(),created:Date.now(),pin:false,sample:false};delete c.del;const im=imgsOfMap(m);if(Object.keys(im).length)imgSave(c.id,(im));maps.unshift(c);persistMaps();markDirty(c.id);toast('複製しました');return c}
@@ -3985,7 +4011,7 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
   const draw=()=>{
    const tc=maps.filter(m=>m.del).length;
    c.querySelector('#fmTabs').innerHTML=[['list','マップ一覧'],['new','新規作成'],['io','読み込み・バックアップ'],['trash','ゴミ箱'+(tc?` (${tc})`:'')]].map(([k,v])=>`<button class="opt" role="tab" data-tab="${k}" aria-pressed="${k===fmTab}">${v}</button>`).join('');
-   const use=storageUse();c.querySelector('#fmUse').textContent=`保存容量 ${fmtMB(use)} / 約5 MB`;
+   const use=storageUse();c.querySelector('#fmUse').textContent=IDB.ok?'':`保存容量 ${fmtMB(use)} / 約5 MB`;storageInfo().then(u=>{const e=c.querySelector('#fmUse');if(e&&u.idb)e.textContent=`使用量 ${fmtMB(u.used)} / 約${fmtMB(u.quota)}`});
    const B=c.querySelector('#fmBody');
    if(fmTab==='list'){
     const q=fmQ.trim().toLowerCase();let L=live().filter(m=>!q||mapName(m).toLowerCase().includes(q)||(m.data||'').toLowerCase().includes(q));
@@ -4011,7 +4037,8 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
      ${syncSection()}
      ${appSection()}
      <section class="fms"><h4>バックアップ</h4><p class="note">すべてのマップ(写真を含む)を1つのファイルに保存し、別の端末やブラウザで復元できます。復元すると、今あるマップに追加されます。</p><div class="prow"><button class="btn pri" id="fmBackup">すべてのマップを書き出す(${live().length}件)</button><button class="btn" id="fmRestore">バックアップから復元</button></div>
-     <div class="meter" aria-label="保存容量"><i style="width:${Math.min(100,use/52428.8).toFixed(1)}%"></i></div><p class="note">このブラウザの保存容量 ${fmtMB(use)} / 約5 MB。写真が多いと早く埋まります。</p></section>`;
+     <div class="meter" aria-label="保存容量"><i id="fmMeter" style="width:0%"></i></div><p class="note" id="fmMeterT">保存容量を調べています…</p></section>`;
+    storageInfo().then(u=>{const i=B.querySelector('#fmMeter'),t=B.querySelector('#fmMeterT');if(!i||!t)return;i.style.width=Math.min(100,u.used/u.quota*100).toFixed(1)+'%';t.textContent=u.idb?`このブラウザでの使用量 ${fmtMB(u.used)} / 使える量 約${fmtMB(u.quota)}(マップと写真はブラウザのデータベースに保存しています)`:`このブラウザの保存容量 ${fmtMB(u.used)} / 約5 MB。写真が多いと早く埋まります。`});
     bindSync(B,draw);const fa=B.querySelector('#fmApp');if(fa)fa.onclick=appAction;
     B.querySelector('#fmImport').onclick=()=>$('#fileIn').click();
     B.querySelector('#fmRestore').onclick=()=>$('#fileIn').click();
@@ -4370,7 +4397,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v70';
+const APPV='mindmap-v72';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
@@ -4397,9 +4424,10 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>ren
 let ro=new ResizeObserver(()=>applyView());ro.observe(stage);
 maps.filter(m=>m.del&&Date.now()-m.del>30*DAY).forEach(m=>imgDel(m.id));maps=maps.filter(m=>!(m.del&&Date.now()-m.del>30*DAY));
 const curSaved=LS.get('mm.cur');const start=live().find(m=>m.id===curSaved)||live()[0];
-let ok=false;if(start){try{doc=JSON.parse(start.data);curId=start.id;sel=doc.id;IMGS=loadImgs(curId);ok=true}catch(e){}}
+let ok=false;if(start&&start.data==null){MAPLOADING=true;doc=N(start.name||'読み込み中…',{color:ROOTC});curId=start.id;sel=doc.id;ok=true;MAPSP.then(()=>{MAPLOADING=false;const m=maps.find(x=>x.id===start.id);if(m&&m.data!=null){try{curId=null;openDoc(JSON.parse(m.data),m.id)}catch(e){}}})}
+else if(start){try{doc=JSON.parse(start.data);curId=start.id;sel=doc.id;IMGS=loadImgs(curId);ok=true}catch(e){}}
 if(!ok){openDoc(sample(),null,true);let w=0;try{w=localStorage.getItem('mm.welcomed')}catch(e){}if(!w){try{localStorage.setItem('mm.welcomed','1')}catch(e){}setTimeout(()=>openStart(true),400)}}else{$('#sampleChip').hidden=!start.sample;render();fit()}
-initCloud();initPWA();bootImgs();
+initPWA();bootImgs();MAPSP.finally(()=>initCloud());
 if(document.fonts){let first=true;const T0=Date.now();document.fonts.addEventListener('loadingdone',()=>{render();if(first){first=false;if(Date.now()-T0<2500)fit()}});
  const txt=[];walk(doc,n=>txt.push(n.text));document.fonts.load(`800 34px "M PLUS Rounded 1c"`,txt.join('')+'あいうえおトピック').then(()=>{render();fit()}).catch(()=>{})}
 }
