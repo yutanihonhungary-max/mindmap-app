@@ -177,12 +177,7 @@ kbd{display:inline-block;padding:1px 6px;border:1px solid var(--line);border-bot
  .coach{left:8px;right:8px;bottom:84px;max-width:none}
 }
 @keyframes shup{from{transform:translateY(30px);opacity:.4}}
-.vmic[hidden]{display:none!important}
-#edMic{position:absolute;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 3px 10px rgb(0 0 0/.15)}#edMic svg{width:18px;height:18px}
-#edMic.on,.vmic.on{background:#e0457b;color:#fff;border-color:#e0457b;animation:vpul 1.2s ease-in-out infinite}
 @keyframes vpul{50%{box-shadow:0 0 0 8px rgb(224 69 123/.18)}}
-.vchip{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:7;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:16px;background:var(--panel);border:1px solid #e0457b;box-shadow:0 8px 24px rgb(0 0 0/.18);max-width:calc(100% - 100px)}
-.vchip[hidden]{display:none}.vchip b{display:block;font-size:13px}.vchip #vchipP{display:block;font-size:13px;color:var(--mute);min-height:1.2em}
 .vdot{width:12px;height:12px;border-radius:50%;background:#e0457b;flex:none;animation:vpul 1.2s ease-in-out infinite}
 
 @media(max-width:1100px){#bAI .lbl{display:none}}
@@ -195,7 +190,6 @@ body.presenting .navb{display:none}
 .memb{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:max-content;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);max-width:calc(100% - 90px)}
 .memb[hidden]{display:none}.mpk{display:flex;gap:6px;flex-wrap:wrap}.mpk[hidden]{display:none}#memSub[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 30%,var(--panel));border-color:#6FDDFF}
 #svg .msk.pk{opacity:.5}body.mempick #svg .topic,body.mempick #svg [data-id]{cursor:copy}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
-#ht{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}#ht[hidden]{display:none}#ht .htbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:14px;flex-wrap:wrap}#ht .htnow{font-weight:700;color:var(--acc);max-width:30vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ht .hthint{font-size:12px;color:var(--mute)}#ht .grow{flex:1}#htSvg{flex:1;width:100%;touch-action:none;cursor:grab;outline:none;user-select:none;-webkit-user-select:none;font-family:var(--ff0)}#htSvg:active{cursor:grabbing}@media(max-width:700px){#ht .hthint{display:none}#ht .htbar{flex-wrap:nowrap;gap:6px;padding:8px 10px}#htGo kbd,#htGo .lg{display:none}#ht .htbar b{white-space:nowrap}}
 #mqBox{position:fixed;z-index:30;display:none;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:4px;pointer-events:none}#mqBox span{position:absolute;right:4px;bottom:2px;font:700 11px/1.2 var(--ff0);color:var(--acc)}#world .boxon{fill:color-mix(in srgb,var(--acc) 22%,transparent)!important;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
 body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLock[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}#world .lifted{stroke:var(--acc)!important;stroke-width:4!important;fill:color-mix(in srgb,var(--acc) 15%,transparent)!important}
 body.memon .srch{top:66px}body.memon #bar [data-a=mask]:not([hidden]){display:inline-flex!important}.mtap{display:inline-flex;gap:0;margin-right:6px}.mtap .btn{border-radius:0}.mtap .btn:first-child{border-radius:10px 0 0 10px}.mtap .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}#memQ{user-select:none;-webkit-user-select:none}#memQ .mqhelp{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0 8px}
@@ -474,8 +468,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <div id="row"><aside id="outl" hidden aria-label="アウトライン"><div class="olrz" id="olRz" title="ドラッグで幅を変える"></div><div class="olh"><b>アウトライン</b><span class="olcnt" id="olCnt"></span><button class="olbk" id="olBack" title="マップも表示する">🗺 マップに戻る</button><span class="olsp"></span><button class="ib2" id="olFade" title="編集中のトピックの周り以外を薄くする" aria-label="編集中のトピックの周り以外を薄くする" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="8" stroke-dasharray="2.5 3"/></svg></button><button class="ib2" id="olFull" title="アウトラインだけを表示" aria-label="アウトラインだけを表示" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="ib2" id="olSide" title="左右を入れ替える" aria-label="パネルを反対側に移す">⇄</button><button class="ib2" id="olCopy" title="箇条書きでコピー" aria-label="箇条書きでコピー">⧉</button><button class="ib2" id="olX" aria-label="アウトラインを閉じる">✕</button></div><div class="oll" id="olList"></div><div class="olft"><div class="olpath" id="olPath"></div><div class="olkeys" id="olKeys">クリックで選ぶ · もう一度クリック(ダブルクリック)で編集</div></div></aside>
 <main id="stage">
   <svg id="svg" role="application" aria-label="マインドマップのキャンバス"><defs><filter id="mmpc" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.5 1.45" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.4"/></filter><filter id="mmbr" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="2" seed="9" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter><filter id="mmch" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -3 2.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="g"/><feDisplacementMap in="g" in2="n" scale="1.2"/></filter><filter id="mmhl" filterUnits="userSpaceOnUse" x="-50000" y="-50000" width="100000" height="100000"><feGaussianBlur stdDeviation="1.4"/></filter></defs><g id="cam"><g id="world"></g><g id="over"></g></g></svg>
-  <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off"><button class="vmic" id="edMic" hidden aria-label="声で入力" title="声で入力"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
-  <div class="vchip" id="vchip" hidden><span class="vdot"></span><div><b id="vchipT"></b><span id="vchipP"></span></div><button class="btn sm" id="vchipX">止める</button></div>
+  <input id="ed" type="text" aria-label="トピックの文字" autocomplete="off">
   <div class="coach" id="coach" hidden><b>はじめての方へ</b><span>ダブルクリックで文字を編集 · <kbd>Tab</kbd> で枝→トピックの順に伸ばす · <kbd>Enter</kbd> で同じ階層 · ドラッグで付け替え</span><button class="btn sm" id="coachKeys">ショートカット一覧</button><button class="ib2" id="coachX" aria-label="閉じる">✕</button></div>
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <button class="navb" id="navBack" hidden><span></span></button>
@@ -493,7 +486,6 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div id="bar" hidden>
     <button class="btn" data-m="子を追加" data-a="child" title="子トピックを追加(枝なしで直接つなぐ)">＋ 子トピック</button>
     <button class="btn" data-m="同じ階層" data-a="sib" title="同じ階層に追加 (Enter)">＋ 同じ階層</button>
-    <button class="btn ov" data-a="ins" title="このトピックと親の間にトピックを挿入">＋ 間に追加</button>
     <button class="btn ov" data-m="編集" data-a="edit" title="文字を編集 (F2)">編集</button>
     <button class="btn" data-m="色" data-a="color"><span class="dotc" id="curDot"></span>色</button>
     <button class="btn" data-a="shape">形</button>
@@ -502,10 +494,8 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn ov" data-a="group" title="複数のトピックを選んで枠で囲む (Shift+クリックでも選択)">グループ化</button>
     <button class="btn ov" data-a="ungroup" title="枠を外す(中のトピックは残す)">枠を外す</button>
     <button class="btn ov" data-a="link" title="別のトピックへ関連線を引く">→ 関連線</button>
-    <button class="btn ov" data-a="voice" hidden title="話した言葉を子トピックとして次々に追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>音声で追加</button>
     <button class="btn" data-a="photo" title="写真を付ける・写真のトピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><circle cx="9" cy="10.5" r="1.8"/><path d="M20.5 15.5l-5-4.5-8 7.5"/></svg>写真</button>
     <button class="btn" data-a="url" title="URLを貼る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.2 13.8a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1.1 1.1M13.8 10.2a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1.1-1.1"/></svg><span id="urlLbl">リンク</span></button>
-    <button class="btn ov" data-a="side" title="左右を入れ替え">左右入替</button>
     <button class="btn" data-a="fold">折りたたむ</button>
     <button class="btn ov" data-a="conv" title="トピックを枝に / 枝をトピックに変える">⇄ 枝にする</button>
     <button class="btn ov" data-a="mask" title="このトピックにマスクを付けて暗記カードにする">▬ マスク</button>
@@ -1354,7 +1344,7 @@ function render(){
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
  document.body.classList.toggle('memqed',!!(typeof ST!=='undefined'&&ST&&ST.cur&&(MEM.edit||editing||sel&&sel!==ST.cur||!sel&&selLn)));
- feApply();armEd();
+ armEd();
  if(typeof ST!=='undefined'&&ST&&!stPaint.busy){stPaint.busy=1;try{stPaint()}finally{stPaint.busy=0}}
 }
 function applyView(){
@@ -1364,13 +1354,13 @@ function applyView(){
  posEditor();
 }
 function fit(){
- if(!S)return;const W=stage.clientWidth,H=stage.clientHeight;let b=S.bb;if(FE.shown&&feLive()){const q={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};for(let i=0;i<=16;i++){const t=i/16;[[S.bb.x0+(S.bb.x1-S.bb.x0)*t,S.bb.y0],[S.bb.x0+(S.bb.x1-S.bb.x0)*t,S.bb.y1],[S.bb.x0,S.bb.y0+(S.bb.y1-S.bb.y0)*t],[S.bb.x1,S.bb.y0+(S.bb.y1-S.bb.y0)*t]].forEach(([x,y])=>{const m=feMap(FE.shown,x,y);q.x0=Math.min(q.x0,m.x);q.y0=Math.min(q.y0,m.y);q.x1=Math.max(q.x1,m.x);q.y1=Math.max(q.y1,m.y)})}b=q}const bw=b.x1-b.x0,bh=b.y1-b.y0;
+ if(!S)return;const W=stage.clientWidth,H=stage.clientHeight;const b=S.bb;const bw=b.x1-b.x0,bh=b.y1-b.y0;
  let k=clamp(Math.min((W-140)/bw,(H-150)/bh),.15,1.4),cx=b.x0+bw/2;
  if(W<600){k=clamp(Math.min((H-170)/bh,((W-40)/bw)*2.4),.22,.8);cx=doc._ox||0}
  view.k=k;view.x=(W-60)/2-k*cx;view.y=(H-60)/2-k*(b.y0+bh/2);applyView();
 }
 function zoomAt(cx,cy,f){const k2=clamp(view.k*f,.15,4);const wx=(cx-view.x)/view.k,wy=(cy-view.y)/view.k;view.k=k2;view.x=cx-wx*k2;view.y=cy-wy*k2;applyView()}
-const toWorld=(cx,cy)=>{const r=stage.getBoundingClientRect(),x=(cx-r.left-view.x)/view.k,y=(cy-r.top-view.y)/view.k;return typeof FWI==='function'?FWI(x,y):{x,y}};
+const toWorld=(cx,cy)=>{const r=stage.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.k,y:(cy-r.top-view.y)/view.k}};
 /* ---------- history & storage ---------- */
 function push(){hist.push(ser());if(hist.length>150)hist.shift();fut=[];markSample(false)}
 function restore(js){doc=JSON.parse(js);msel.clear();if(selLink&&!(doc.links||[]).some(l=>l.id===selLink))selLink=null;if(!sel||!JSON.stringify(doc).includes(`"${sel}"`))sel=doc.id;render();queueSave()}
@@ -1551,7 +1541,7 @@ function navLine(c,k){
 function ensureVisible(n){
  if(OL.on&&OL.only)return;
  const W=stage.clientWidth,H=stage.clientHeight;const b=isR(n)?{x:n._ox-n._rx,y:n._oy-n._ry,w:2*n._rx,h:2*n._ry}:n._hb;if(!b)return;
- const mc0=FW(b.x+b.w/2,b.y+b.h/2),bw=b.w*mc0.s,bh=b.h*mc0.s,x0=view.x+(mc0.x-bw/2)*view.k,x1=x0+bw*view.k,y0=view.y+(mc0.y-bh/2)*view.k,y1=y0+bh*view.k;
+ const x0=view.x+b.x*view.k,x1=x0+b.w*view.k,y0=view.y+b.y*view.k,y1=y0+b.h*view.k;
  let dx=0,dy=0;if(x0<20)dx=20-x0;else if(x1>W-70)dx=W-70-x1;if(y0<20)dy=20-y0;else if(y1>H-90)dy=H-90-y1;
  if(dx||dy){view.x+=dx;view.y+=dy;applyView()}
 }
@@ -1587,7 +1577,7 @@ function disarm(){if(!edArmed)return;edArmed=false;ed.style.opacity='';ed.style.
 function placeArmed(){const t=armTarget();if(!t)return;const k=view.k;let x,y;
  if(t.line){const c=t.line,P=c._elP||(c._lb&&{x:c._lb.x-20,y:c._lb.y+c._lb.h/2});if(!P)return;x=P.x;y=P.y}
  else{const n=t.n;if(isR(n)){x=n._ox;y=n._oy}else if(n._lb){x=n._lb.x+n._lb.w/2;y=n._lb.y+n._lb.h/2}else return}
- {const m=FW(x,y);x=m.x;y=m.y}Object.assign(ed.style,{left:view.x+x*k-60+'px',top:view.y+y*k-14+'px',width:'120px',height:'28px'});
+ Object.assign(ed.style,{left:view.x+x*k-60+'px',top:view.y+y*k-14+'px',width:'120px',height:'28px'});
 }
 function beginArmed(){
  const t=armTarget();edArmed=false;ed.style.opacity='';ed.style.pointerEvents='';if(!t){ed.style.display='none';return}
@@ -1598,8 +1588,8 @@ function startElEdit(n,keep){if(LOCK.on){locked();return}
  render();ed.style.display='block';posEditor();if(!keep){ed.focus();ed.select()}
 }
 function posEditor(){
- if(!editing){$('#edMic').style.display='none';if(edArmed)placeArmed();return}setTimeout(()=>{const m=$('#edMic');if(!editing||m.hidden){m.style.display='none';return}m.style.display='';const nav=document.querySelector('.zoom'),lim=nav?nav.offsetLeft-6:stage.clientWidth-8,rx=ed.offsetLeft+ed.offsetWidth+6;m.style.left=(rx+40>lim?Math.max(4,ed.offsetLeft-46):rx)+'px';m.style.top=(ed.offsetTop+ed.offsetHeight/2-18)+'px'},0);const n=editing;let k=view.k;
- {const c=isR(n)?{x:n._ox,y:n._oy}:edEl&&n._elP?n._elP:n._lb?{x:n._lb.x+n._lb.w/2,y:n._lb.y+n._lb.h/2}:null;if(c&&FE.shown&&feLive()){const m=feMap(FE.shown,c.x,c.y);k*=m.s;posEditor.v={x:view.x+view.k*m.x-k*c.x,y:view.y+view.k*m.y-k*c.y}}else posEditor.v=view}const V=posEditor.v;
+ if(!editing){if(edArmed)placeArmed();return}const n=editing;let k=view.k;
+ const V=view;
  if(isR(n)){const S0=n.fl?n._st:RS,fs=S0.fs*k,w=Math.max(n._tw*k+50,n.fl?120:200);Object.assign(ed.style,{left:V.x+n._ox*k-w/2+'px',top:V.y+(n._oy+n._ty-S0.fs*1.02)*k-4+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:S0.wt||800,textAlign:'center',color:tcol(n.color||ROOTC,isDark())});return}
  if(edEl&&n._elP){const P=n._elP,fs=ELF(n._d)*k,w=Math.max(120,(elW(n.el||'',n._d)+36)*k);Object.assign(ed.style,{left:V.x+P.x*k-w/2+'px',top:V.y+P.y*k-(fs*1.35+8)/2+'px',width:w+'px',height:fs*1.35+8+'px',fontSize:fs+'px',fontWeight:700,textAlign:'center',color:tcol(col(n),isDark())});return}
  if(!n._st||!n._lb)return;const s=isJ(n)?{...n._st,fs:Math.max(ELF(n._d),n._st.fs*.85),wt:700}:n._st,fs=s.fs*k,b=n._lb,w=Math.max(b.w*k+30,isJ(n)?Math.max(200,fs*12):150),cx=V.x+(b.x+b.w/2)*k,cy=V.y+(b.y+b.h/2)*k;
@@ -1630,7 +1620,7 @@ ed.addEventListener('keydown',e=>{
  else if(e.key==='Tab'){e.preventDefault();const n=editing,wasEl=edEl;commit();if(index[n.id]){if(wasEl){sel=n.id;selLn=null;startEdit(n)}else tabAdd(n)}}
  e.stopPropagation();
 });
-ed.addEventListener('blur',()=>{if(editing&&!pastingImg&&!(VOICE.on&&VOICE.mode==='ed'))commit()});
+ed.addEventListener('blur',()=>{if(editing&&!pastingImg)commit()});
 const IMG_EXT=/\.(png|jpe?g|gif|webp|bmp|avif|svg|heic|heif)(\?|#|$)/i;
 const isImgFile=f=>f&&(/^image\//.test(f.type)||(!f.type&&IMG_EXT.test(f.name||'')));
 // read everything synchronously while the paste event is live; returns null when the clipboard holds no picture
@@ -2035,6 +2025,7 @@ function topicToBranch(n){
 const M8=()=>/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent)?'⌘':'Ctrl';
 function openMore(n,btn){
  const R0=isR(n),G=isG(n),hasClip=!!(CLIP&&CLIP.nodes&&CLIP.nodes.length),it=[];
+ if(!R0&&!G)it.push(['ins','＋ 親との間に追加','']);if(!R0&&isR(n._p))it.push(['side','⇆ 中心の反対側へ移す','']);
  if(!R0&&!G)it.push(['before','＋ 前に兄弟トピックを追加','Shift+Enter'],['move','↪ 別の場所へ移植…',''],['copy','コピー','Ctrl+C'],['cut','切り取り','Ctrl+X']);
  if(!G)it.push(['paste',hasClip?`貼り付け(${CLIP.nodes.length}本)`:'貼り付け','Ctrl+V']);
  if(!R0&&!G)it.push(['dup','複製','Ctrl+D']);if(!R0&&!G&&!isJ(n))it.push(['center','◎ このトピックを中心にする',''],['detach','◎ 独立した中心にする','']);
@@ -2055,6 +2046,7 @@ function openMore(n,btn){
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
  if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}if(k==='send'){openSend();return}if(k==='delall'){delTree();return}
+ if(k==='ins'){insertBetween();return}if(k==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n);return}
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='unfl'){push();delete n.fl;render();queueSave()}else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
 $('#bRoot').onclick=addRoot;
@@ -2266,7 +2258,7 @@ function openAI(){
  <p class="note" style="margin-top:-4px">講義ノート・教科書・記事などを貼り付けてください。スライドやノートの写真・スクショも読み取れます(貼り付け・ドロップ可)。</p>
  <div class="aiin"><textarea id="aiTx" placeholder="ここに文章を貼り付け(画像もここに貼り付けできます)"></textarea>
   <div class="aiimgs" id="aiImgs"></div>
-  <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><button class="btn vmic" id="aiMic" type="button" hidden>🎤 声で入力</button><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
+  <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
  <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだトピックの下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
  <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
  <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
@@ -2279,8 +2271,6 @@ function openAI(){
  <div class="row"><button class="btn" data-close id="aiClose">閉じる</button><button class="btn pri" id="aiGo">✨ マップにする</button></div>`,c=>{
   c.classList.add('wide');const tx=c.querySelector('#aiTx'),cnt=c.querySelector('#aiCnt'),box=c.querySelector('#aiImgs'),go=c.querySelector('#aiGo'),prog=c.querySelector('#aiProg'),msg=c.querySelector('#aiMsg');
   AI.images().then(ok=>{if(!ok){c.querySelector('#aiImgL').hidden=true;tx.placeholder='ここに文章を貼り付け'}});
-  {const mb=c.querySelector('#aiMic');mb.hidden=!voiceOK();let base='';mb.onclick=()=>{if(VOICE.on){voiceStop();return}base=tx.value+(tx.value&&!/\n$/.test(tx.value)?'\n':'');mb.textContent='■ 止める';mb.classList.add('on');
-   voiceStart({partial:t=>{tx.value=base+t;upd()},final:t=>{base+=t+'。';tx.value=base;upd()},stop:()=>{mb.textContent='🎤 声で入力';mb.classList.remove('on');tx.value=base;upd()}})}}
   const upd=()=>{const n=tx.value.length;cnt.textContent=(n?n.toLocaleString()+' 文字':'')+(imgs.length?` ・ 画像 ${imgs.length}枚`:'')+(n>60000?' (長すぎるため先頭6万字だけ使います)':'')};
   const drawImgs=()=>{box.innerHTML='';imgs.forEach((im,i)=>{const d=document.createElement('div');d.className='aith';const g=document.createElement('img');g.src=im.url;g.alt='';const x=document.createElement('button');x.type='button';x.textContent='✕';x.setAttribute('aria-label','この画像を外す');x.onclick=()=>{imgs.splice(i,1);drawImgs()};d.append(g,x);box.appendChild(d)});upd()};
   const addImgs=async fs=>{for(const f of fs){if(imgs.length>=6){toast('画像は6枚までです');break}try{imgs.push(await aiImageBlob(f))}catch(e){toast('読み込めない画像がありました')}}drawImgs()};
@@ -2931,44 +2921,6 @@ function pickMap(n){
  });
 }
 $('#navBack').onclick=navBack;
-/* ---------- voice input ---------- */
-// Claude's dictation where the page runs inside Claude, the browser's own speech recognition elsewhere
-const VOICE={dict:null,rec:null,on:false,mode:null,end:null};
-// the browser speech recognition is used here
-const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-const voiceOK=()=>!!(VOICE.dict||SRC);
-function voiceUI(){const ok=voiceOK();document.querySelectorAll('.vmic').forEach(b=>b.hidden=!ok);const a=$('[data-a="voice"]');if(a)a.hidden=!ok}
-function voiceStart(h){
- // h: {partial(text), final(text), stop()} — must be called straight from a click
- if(VOICE.on)voiceStop();VOICE.on=true;VOICE.h=h;
- if(VOICE.dict){const d=VOICE.dict;
-  if(!VOICE.bound){VOICE.bound=1;d.onPartial(({text})=>VOICE.h&&VOICE.h.partial&&VOICE.h.partial(text));d.onFinal(({text})=>VOICE.h&&VOICE.h.final&&VOICE.h.final(text));
-   d.onState(({state,reason})=>{if(state==='idle'&&VOICE.on){VOICE.on=false;const hh=VOICE.h;VOICE.h=null;hh&&hh.stop&&hh.stop(reason)}})}
-  d.start().catch(e=>{VOICE.on=false;const hh=VOICE.h;VOICE.h=null;toast(e&&e.code==='not_granted'?'マイクの利用が許可されませんでした':'音声入力を始められませんでした');hh&&hh.stop&&hh.stop('error')});return}
- const r=new SRC();VOICE.rec=r;r.lang=(navigator.language||'ja-JP').startsWith('ja')?'ja-JP':navigator.language;r.interimResults=true;r.continuous=true;
- r.onresult=ev=>{let part='';for(let i=ev.resultIndex;i<ev.results.length;i++){const x=ev.results[i];if(x.isFinal){VOICE.h&&VOICE.h.final&&VOICE.h.final(x[0].transcript)}else part+=x[0].transcript}VOICE.h&&VOICE.h.partial&&VOICE.h.partial(part)};
- r.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed')toast('マイクの利用が許可されませんでした');else if(ev.error==='no-speech')toast('声が聞き取れませんでした');else if(ev.error!=='aborted')toast('音声入力でエラーが起きました('+ev.error+')')};
- r.onend=()=>{if(VOICE.rec!==r)return;VOICE.rec=null;if(VOICE.on){VOICE.on=false;const hh=VOICE.h;VOICE.h=null;hh&&hh.stop&&hh.stop('end')}};
- try{r.start()}catch(e){VOICE.on=false;toast('音声入力を始められませんでした')}
-}
-function voiceStop(){if(!VOICE.on)return;VOICE.on=false;const hh=VOICE.h;VOICE.h=null;if(VOICE.dict){VOICE.dict.stop().catch(()=>{})}else if(VOICE.rec){try{VOICE.rec.stop()}catch(e){}VOICE.rec=null}hh&&hh.stop&&hh.stop('user')}
-// 1) mic next to the topic text box: speech goes into the text being edited
-{const b=$('#edMic');let base='';
- b.addEventListener('pointerdown',e=>e.preventDefault());
- b.addEventListener('click',()=>{if(VOICE.on&&VOICE.mode==='ed'){voiceStop();return}if(!editing)return;base=ed.value;VOICE.mode='ed';b.classList.add('on');
-  voiceStart({partial:t=>{if(editing)ed.value=(base+t).slice(0,200)},final:t=>{base=(base+t).slice(0,200);if(editing)ed.value=base},stop:()=>{b.classList.remove('on');VOICE.mode=null;if(editing){ed.value=base;ed.focus()}}});ed.focus()});
-}
-// 2) talk to grow branches: every phrase becomes a new child of the chosen topic
-function voiceBranches(n){
- if(!n)return;if(VOICE.on){voiceStop();return}if(editing)commit();const pid=n.id;let k=0;
- $('#vchip').hidden=false;$('#vchipT').textContent=`「${(n.text||'中心').slice(0,12)}」に話した言葉を子トピックとして足していきます`;$('#vchipP').textContent='';VOICE.mode='br';
- voiceStart({partial:t=>{$('#vchipP').textContent=t},
-  final:t=>{const p=index[pid];const v=String(t).replace(/[。、．,.\s]+$/,'').trim();$('#vchipP').textContent='';if(!p||!v)return;
-   push();const m=N(v.slice(0,80));if(isR(p)){m.side=balSide(p);m.color=freeColor(p)}p.collapsed=false;p.children.push(m);k++;render();ensureVisible(m);queueSave()},
-  stop:()=>{$('#vchip').hidden=true;VOICE.mode=null;if(k)toast(`音声で${k}個のトピックを足しました`)}});
-}
-$('#vchipX').onclick=()=>voiceStop();
-voiceUI();
 /* ---------- delete everything at once / send the chosen ones to another map ---------- */
 // what is chosen right now: topics and branch pieces (top-most only) and centre topics
 function chosen(){const ts=topSel(),rs=(msel.size?[...msel]:(sel?[sel]:[])).map(i=>index[i]).filter(n=>n&&isR(n));return{ts,rs}}
@@ -3070,81 +3022,9 @@ function boxEnd(d){const m=$('#mqBox');if(m)m.style.display='none';if(!d.moved)r
 }
 function boxToggle(v){BOX.on=v==null?!BOX.on:!!v;try{localStorage.setItem('mm.boxdrag',BOX.on?'1':'0')}catch(e){}
  toast(BOX.on?'空白をドラッグで範囲選択します。画面の移動は右ドラッグ・ホイール':'空白のドラッグは画面の移動に戻しました。範囲選択は Shift+ドラッグか右ドラッグ')}
-/* ---------- focus + context: fisheye view, auto-fold, hyperbolic tree ---------- */
-// 1) フォーカス表示: the drawn map is bent around the item in focus: near it things keep their size, further out they shrink (logarithmically) and fade.
-//    Only the picture is bent; the layout stays as it is, and pointer positions are bent back, so editing works as usual.
-const FE={on:false,lv:2,cur:null,shown:null,raf:0};
-try{const o=JSON.parse(localStorage.getItem('mm.fe')||'{}');FE.on=!!o.on;FE.lv=[1,2,3].includes(o.lv)?o.lv:2;AF.on=!!o.af}catch(e){}
-const feSave=()=>{try{localStorage.setItem('mm.fe',JSON.stringify({on:FE.on,lv:FE.lv,af:AF.on}))}catch(e){}};
-const FER=()=>[0,700,420,250][FE.lv];
-const feLive=()=>FE.on&&!PRES&&!(OL.on&&OL.only);
-function feMap(F,x,y){const dx=x-F.x,dy=y-F.y,r=Math.hypot(dx,dy);if(r<1e-6)return{x,y,s:1,r:0};const R=FER(),g=R*Math.log1p(r/R),k=g/r;return{x:F.x+dx*k,y:F.y+dy*k,s:Math.sqrt(k/(1+r/R)),r}}
-function feInv(F,x,y){const dx=x-F.x,dy=y-F.y,g=Math.hypot(dx,dy);if(g<1e-6)return{x,y};const R=FER(),k=R*Math.expm1(g/R)/g;return{x:F.x+dx*k,y:F.y+dy*k}}
-const feOp=r=>Math.max(.3,1/(1+(r/(FER()*2.4))**2));
-// world point -> where it is drawn now (identity when the view is off)
-const FW=(x,y)=>FE.shown&&feLive()?feMap(FE.shown,x,y):{x,y,s:1,r:0};
-const FWI=(x,y)=>FE.shown&&feLive()?feInv(FE.shown,x,y):{x,y};
-const NP={M:2,L:2,H:1,V:1,C:6,S:4,Q:4,T:2,A:7,Z:0};
-function feD(d,F){
- const tk=String(d).match(/[a-zA-Z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g)||[];let i=0,cmd='',x=0,y=0,sx=0,sy=0,lc=null,lq=null;const out=[];let ss=0,sn=0,rs=0;
- const P=(a,b)=>{const m=feMap(F,a,b);ss+=m.s;rs+=m.r;sn++;return m};const f=v=>v.toFixed(1);
- const line=(x1,y1)=>{const L=Math.hypot(x1-x,y1-y),k=Math.min(24,Math.ceil(L/50));for(let j=1;j<=k;j++){const m=P(x+(x1-x)*j/k,y+(y1-y)*j/k);out.push('L'+f(m.x)+' '+f(m.y))}};
- const cub=(x0,y0,a,b,c,e,x1,y1,dep)=>{const L=Math.hypot(x1-x0,y1-y0)+Math.hypot(a-x0,b-y0)*.3;if(dep<4&&L>140){const mx=(x0+3*a+3*c+x1)/8,my=(y0+3*b+3*e+y1)/8;cub(x0,y0,(x0+a)/2,(y0+b)/2,(x0+2*a+c)/4,(y0+2*b+e)/4,mx,my,dep+1);cub(mx,my,(a+2*c+x1)/4,(b+2*e+y1)/4,(c+x1)/2,(e+y1)/2,x1,y1,dep+1);return}
-  const p=P(a,b),q=P(c,e),r=P(x1,y1);out.push('C'+f(p.x)+' '+f(p.y)+' '+f(q.x)+' '+f(q.y)+' '+f(r.x)+' '+f(r.y))};
- while(i<tk.length){let t=tk[i];if(/[a-zA-Z]/.test(t)){cmd=t;i++;if(cmd==='z'||cmd==='Z'){if(x!==sx||y!==sy)line(sx,sy);out.push('Z');x=sx;y=sy;lc=lq=null;continue}}else if(!cmd)break;
-  const U=cmd.toUpperCase(),rel=cmd!==U,n=NP[U];if(n==null||i+n>tk.length)break;const a=tk.slice(i,i+n).map(Number);i+=n;
-  if(U==='M'){const X=rel?x+a[0]:a[0],Y=rel?y+a[1]:a[1];const m=P(X,Y);out.push('M'+f(m.x)+' '+f(m.y));x=sx=X;y=sy=Y;cmd=rel?'l':'L';lc=lq=null}
-  else if(U==='L'||U==='H'||U==='V'){const X=U==='V'?x:rel?x+a[0]:a[0],Y=U==='H'?y:U==='V'?(rel?y+a[0]:a[0]):rel?y+a[1]:a[1];line(X,Y);x=X;y=Y;lc=lq=null}
-  else if(U==='C'||U==='S'){let c1x,c1y,k=0;if(U==='C'){c1x=rel?x+a[0]:a[0];c1y=rel?y+a[1]:a[1];k=2}else{c1x=lc?2*x-lc.x:x;c1y=lc?2*y-lc.y:y}
-   const c2x=rel?x+a[k]:a[k],c2y=rel?y+a[k+1]:a[k+1],X=rel?x+a[k+2]:a[k+2],Y=rel?y+a[k+3]:a[k+3];cub(x,y,c1x,c1y,c2x,c2y,X,Y,0);lc={x:c2x,y:c2y};lq=null;x=X;y=Y}
-  else if(U==='Q'||U==='T'){let qx,qy,k=0;if(U==='Q'){qx=rel?x+a[0]:a[0];qy=rel?y+a[1]:a[1];k=2}else{qx=lq?2*x-lq.x:x;qy=lq?2*y-lq.y:y}
-   const X=rel?x+a[k]:a[k],Y=rel?y+a[k+1]:a[k+1];cub(x,y,x+2/3*(qx-x),y+2/3*(qy-y),X+2/3*(qx-X),Y+2/3*(qy-Y),X,Y,0);lq={x:qx,y:qy};lc=null;x=X;y=Y}
-  else if(U==='A'){const X=rel?x+a[5]:a[5],Y=rel?y+a[6]:a[6],m=P(X,Y),s0=feMap(F,x,y).s,k=(s0+m.s)/2;out.push('A'+f(a[0]*k)+' '+f(a[1]*k)+' '+a[2]+' '+(+a[3])+' '+(+a[4])+' '+f(m.x)+' '+f(m.y));x=X;y=Y;lc=lq=null}
- }
- return{d:out.join(''),s:sn?ss/sn:1,r:sn?rs/sn:0};
-}
-function feCentre(el,o){
- const T=o.tf&&/^\s*translate\(\s*([-\d.e]+)[ ,]+([-\d.e]+)/.exec(o.tf);if(T)return{x:+T[1],y:+T[2]};
- const R=o.tf&&/rotate\(\s*[-\d.e]+[ ,]+([-\d.e]+)[ ,]+([-\d.e]+)/.exec(o.tf);if(R)return{x:+R[1],y:+R[2]};
- const g=k=>+(el.getAttribute(k)||0),t=el.tagName;
- if(t==='rect'||t==='image'||t==='foreignObject')return{x:g('x')+g('width')/2,y:g('y')+g('height')/2};
- if(t==='circle'||t==='ellipse')return{x:g('cx'),y:g('cy')};if(t==='line')return{x:(g('x1')+g('x2'))/2,y:(g('y1')+g('y2'))/2};
- return{x:g('x'),y:g('y')};
-}
-function feEl(el,F,fade){
- const t=el.tagName;if(t==='title'||t==='defs'||t==='filter'||t==='desc')return;
- const o=el.__fe||(el.__fe={tf:el.getAttribute('transform'),d:t==='path'?el.getAttribute('d'):null,sw:el.getAttribute('stroke-width'),op:el.getAttribute('opacity')});
- if((t==='g'||t==='a')&&!o.tf){for(const c of el.children)feEl(c,F,fade);return}
- let r;
- if(t==='path'&&!o.tf){const q=feD(o.d,F);el.setAttribute('d',q.d);if(o.sw)el.setAttribute('stroke-width',(+o.sw*clamp(q.s,.3,1)).toFixed(2));r=q.r}
- else{const c=feCentre(el,o),m=feMap(F,c.x,c.y);el.setAttribute('transform',`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) scale(${m.s.toFixed(4)}) translate(${(-c.x).toFixed(1)} ${(-c.y).toFixed(1)})`+(o.tf?' '+o.tf:''));r=m.r}
- if(fade){const k=feOp(r);el.style.opacity=k<.995?(k*(o.op!=null?+o.op:1)).toFixed(3):''}
-}
-function feDraw(F){FE.shown=F;for(const el of world.children)feEl(el,F,true);for(const el of over.children)feEl(el,F,false)}
-function feTarget(){const n=editing||index[sel]||(selLn&&index[selLn]);if(!n)return null;if(isR(n))return{x:n._ox,y:n._oy};const b=n._lb||n._hb;if(b)return{x:b.x+b.w/2,y:b.y+b.h/2};return n._P2||null}
-function feApply(){
- if(!feLive()){FE.shown=null;return}
- if(FE.raf){cancelAnimationFrame(FE.raf);FE.raf=0;if(FE.end)FE.end()}
- const T=feTarget()||FE.cur||{x:doc._ox||0,y:doc._oy||0},C=FE.cur;
- if(!C||Math.hypot(T.x-C.x,T.y-C.y)<1||matchMedia('(prefers-reduced-motion: reduce)').matches||world.querySelectorAll('*').length>9000){
-  if(C&&Math.hypot(T.x-C.x,T.y-C.y)>=1){const d0=feMap(C,T.x,T.y);view.x+=view.k*(d0.x-T.x);view.y+=view.k*(d0.y-T.y);applyView()}
-  FE.cur=T;feDraw(T);return}
- // move the focus smoothly; the new focus stays still on screen while the map flows around it
- feDraw(C);let prev=feMap(C,T.x,T.y);const t0=performance.now(),D=320;
- const step=now=>{const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,3),F={x:C.x+(T.x-C.x)*e,y:C.y+(T.y-C.y)*e},p=feMap(F,T.x,T.y);
-  view.x+=view.k*(prev.x-p.x);view.y+=view.k*(prev.y-p.y);prev=p;applyView();feDraw(F);
-  if(u<1)FE.raf=requestAnimationFrame(step);else{FE.raf=0;FE.end=null;FE.cur=T}};
- FE.end=()=>{view.x+=view.k*(prev.x-T.x);view.y+=view.k*(prev.y-T.y);applyView();FE.cur=T;FE.end=null};
- FE.raf=requestAnimationFrame(step);
-}
-new MutationObserver(()=>{if(FE.shown&&feLive()){for(const el of over.children)if(!el.__fe)feEl(el,FE.shown,false)}}).observe(over,{childList:true});
-function feToggle(v){FE.on=v==null?!FE.on:!!v;feSave();if(!FE.on){if(FE.raf){cancelAnimationFrame(FE.raf);FE.raf=0;if(FE.end)FE.end()}const C=FE.shown;FE.cur=FE.shown=null;
-  // switching off: keep the item in focus where it is on screen
-  const T=feTarget();if(C&&T){const d=feMap(C,T.x,T.y);render();view.x+=view.k*(d.x-T.x);view.y+=view.k*(d.y-T.y);applyView()}else render()}
- else{render();fit()}
- toast(FE.on?'フォーカス表示: 選んだ所のまわりは大きく、遠い所は小さく薄く表示します(Alt+F で切り替え)':'フォーカス表示を終えました')}
-function feLevel(lv){FE.lv=lv;feSave();if(FE.on){FE.cur=null;FE.shown=null;render()}}
-
+/* ---------- auto-fold ---------- */
+try{const o=JSON.parse(localStorage.getItem('mm.fe')||'{}');AF.on=!!o.af}catch(e){}
+const feSave=()=>{try{localStorage.setItem('mm.fe',JSON.stringify({af:AF.on}))}catch(e){}};
 // 2) 自動で畳む: choosing something folds the other branches beside it (and beside each topic above it). These folds are only for viewing: they are not saved.
 function afApply(){
  const tgt=(editing&&editing.id)||sel||selLn;if(!tgt)return;
@@ -3158,82 +3038,6 @@ function afApply(){
 function afToggle(v){AF.on=v==null?!AF.on:!!v;feSave();if(!AF.on){walk(doc,n=>{if(AF.ids.has(n.id))n.collapsed=false});AF.ids.clear()}render();if(sel&&index[sel])ensureVisible(index[sel]);
  toast(AF.on?'自動で畳む: 選んだ所以外の枝をたたみます(保存はされません。Alt+A で切り替え)':'自動で畳むのをやめました')}
 
-// 3) 双曲ツリー: the whole map in a disc (Poincaré model). The centre is large; towards the rim things shrink without end, so even thousands of topics fit.
-//    Drag to slide the map through the disc, click to bring a topic to the centre.
-const HT={on:false,N:[],k:1,focus:null,raf:0};
-const cmul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],cdiv=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1]||1e-12;return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]};
-// the isometry that moves 0 to a (and so -a to 0)
-const mob=(a,z)=>cdiv([z[0]+a[0],z[1]+a[1]],[1+a[0]*z[0]+a[1]*z[1],a[0]*z[1]-a[1]*z[0]]);
-function htBuild(){
- const N=[],add=(n,p,dep,dash)=>{const o={n,p,kids:[],dep,dash,w:0};N.push(o);if(p)p.kids.push(o);
-  const ks=[];n.children.forEach(c=>ks.push(c));(n.groups||[]).forEach(g=>g.children.forEach(c=>ks.push(c)));ks.forEach(c=>add(c,o,dep+(isJ(c)?.6:1)));return o};
- const top=add(doc,null,0);(doc.roots||[]).forEach(r=>add(r,top,1.4,1));
- const wt=o=>o.w=o.kids.length?o.kids.reduce((a,k)=>a+wt(k),0)+.35:1;wt(top);
- const STEP=1.05,place=(o,a0,a1)=>{const th=(a0+a1)/2,rho=o.dep*STEP,r=Math.tanh(rho/2);o.z=o.p?[r*Math.cos(th),r*Math.sin(th)]:[0,0];
-  let a=a0;const span=a1-a0;o.kids.forEach(k=>{const s=span*k.w/(o.w-.35||1);place(k,a,a+s);a+=s})};
- place(top,-Math.PI,Math.PI);HT.N=N;HT.top=top;
-}
-function htFind(id){return HT.N.find(o=>o.n.id===id)}
-function htXf(f){HT.N.forEach(o=>{let z=f(o.z);const m=Math.hypot(z[0],z[1]);if(m>.999999)z=[z[0]*.999999/m,z[1]*.999999/m];o.z=z})}
-function htMove(p,q){htXf(z=>mob(q,mob([-p[0],-p[1]],z)))}
-function htGeo(){const box=$('#htSvg').getBoundingClientRect();return{cx:box.width/2,cy:box.height/2,R:Math.min(box.width,box.height)/2*.94*HT.k,box}}
-function htPt(e){const G=htGeo();let x=(e.clientX-G.box.left-G.cx)/G.R,y=(e.clientY-G.box.top-G.cy)/G.R;const m=Math.hypot(x,y);if(m>.985){x*=.985/m;y*=.985/m}return[x,y]}
-function htDraw(){
- const G=htGeo(),dark=mapDark(),bg=dark?'#17181a':'#ffffff',X=z=>(G.cx+z[0]*G.R).toFixed(1),Y=z=>(G.cy+z[1]*G.R).toFixed(1);
- let h=`<circle cx="${G.cx}" cy="${G.cy}" r="${G.R.toFixed(1)}" fill="${dark?'#1e1f22':'#fbfaf5'}" stroke="${dark?'#36373c':'#e4e2da'}" stroke-width="1.5"/>`;
- const cf=z=>Math.max(0,1-(z[0]*z[0]+z[1]*z[1]));
- // lines: geodesics (arcs that meet the rim at right angles)
- HT.N.forEach(o=>{if(!o.p)return;const p=o.p.z,q=o.z,f=cf(q),fp=cf(p);if(Math.max(f,fp)<.004)return;const c=col(o.n),w=Math.max(.5,(o.dep<=1?4:2.4)*Math.sqrt((f+fp)/2));
-  const cr=p[0]*q[1]-p[1]*q[0];let d;if(Math.abs(cr)<1e-6)d=`M${X(p)} ${Y(p)}L${X(q)} ${Y(q)}`;else{const b1=(p[0]*p[0]+p[1]*p[1]+1)/2,b2=(q[0]*q[0]+q[1]*q[1]+1)/2,cx=(b1*q[1]-b2*p[1])/cr,cy=(p[0]*b2-q[0]*b1)/cr,r=Math.sqrt(Math.max(0,cx*cx+cy*cy-1));d=`M${X(p)} ${Y(p)}A${(r*G.R).toFixed(1)} ${(r*G.R).toFixed(1)} 0 0 ${cr>0?0:1} ${X(q)} ${Y(q)}`}
-  h+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w.toFixed(2)}" stroke-linecap="round"${o.dash?' stroke-dasharray="6 5"':''} opacity="${(.35+.65*Math.sqrt(f)).toFixed(2)}"/>`});
- // topics, far ones first so the near ones sit on top
- [...HT.N].sort((a,b)=>cf(a.z)-cf(b.z)).forEach(o=>{const f=cf(o.z);if(f<.006)return;const n=o.n,c=isR(n)?thc(n.color||ROOTC):col(n),x=+X(o.z),y=+Y(o.z),root=o===HT.top||n.kind==='r',J=isJ(n);
-  const fs=(root?24:o.dep<=1?18:J?13:15)*f*Math.min(1.6,Math.max(.8,G.R/380)),on=HT.focus===o;
-  const txt=root?(n.text||'中心'):J?(n.text||''):(n.text||(n.img?'📷':'…'));
-  if(fs<5.5||J&&!txt){h+=`<circle data-ht="${n.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.5,(J?3:5)*f*1.2).toFixed(1)}" fill="${c}"${memHidden(n)?' opacity=".5"':''}/>`;return}
-  const s=txt.length>18?txt.slice(0,17)+'…':txt;mc.font=`700 ${fs}px ${FONT}`;const tw0=mc.measureText(s).width,pw=tw0+fs*1.1,ph=fs*1.7;
-  const hidden=MEM.on&&memHidden(n);
-  if(J)h+=`<g data-ht="${n.id}" style="cursor:pointer"><text x="${x.toFixed(1)}" y="${(y+fs*.35).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="700" fill="${tcol(c,dark)}" text-anchor="middle" stroke="${bg}" stroke-width="${(fs*.3).toFixed(1)}" paint-order="stroke" font-style="italic">${esc(s)}</text></g>`;
-  else h+=`<g data-ht="${n.id}" style="cursor:pointer"><rect x="${(x-pw/2).toFixed(1)}" y="${(y-ph/2).toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="${(ph/2).toFixed(1)}" fill="${root?mix(c,bg,dark?.75:.85):bg}" stroke="${c}" stroke-width="${(root?2.6:1.8)*Math.max(.5,f)}"${on?` stroke-dasharray="${(4*f+2).toFixed(1)} ${(3*f+2).toFixed(1)}"`:''}/>`+
-   (hidden?`<rect x="${(x-tw0/2).toFixed(1)}" y="${(y-fs*.45).toFixed(1)}" width="${tw0.toFixed(1)}" height="${(fs*.9).toFixed(1)}" rx="${(fs*.3).toFixed(1)}" fill="${mix(c,bg,.45)}"/>`:`<text x="${x.toFixed(1)}" y="${(y+fs*.36).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="${root?800:700}" fill="${tcol(c,dark)}" text-anchor="middle">${esc(s)}</text>`)+'</g>'});
- $('#htSvg').innerHTML=h;
- const f=HT.focus;$('#htNow').textContent=f?(isR(f.n)?(f.n.text||'中心'):f.n.text||(isJ(f.n)?'(枝)':'(トピック)')):'';
-}
-function htAnimTo(o,then){
- if(HT.raf)cancelAnimationFrame(HT.raf);HT.focus=o;const z0=o.z,m0=Math.hypot(z0[0],z0[1]);if(m0<1e-4){htDraw();if(then)then();return}
- const A=Math.atanh(Math.min(.9999,m0)),t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?1:420;
- const step=now=>{const u=Math.min(1,(now-t0)/D),e=1-Math.pow(1-u,3),r=Math.tanh((1-e)*A)/m0,tgt=[z0[0]*r,z0[1]*r];htMove(o.z,tgt);htDraw();if(u<1)HT.raf=requestAnimationFrame(step);else{HT.raf=0;if(then)then()}};
- HT.raf=requestAnimationFrame(step);
-}
-function htOpen(){
- if(editing)commit();closePops();layout();htBuild();HT.on=true;HT.k=1;$('#ht').hidden=false;document.body.classList.add('htOn');
- const s=htFind(sel)||htFind(selLn)||HT.top;HT.focus=HT.top;htDraw();if(s!==HT.top)setTimeout(()=>htAnimTo(s),60);try{$('#htSvg').focus({preventScroll:true})}catch(e){}
-}
-function htClose(go){
- if(!HT.on)return;if(HT.raf)cancelAnimationFrame(HT.raf);HT.on=false;$('#ht').hidden=true;document.body.classList.remove('htOn');
- const f=HT.focus;if(go&&f&&index[f.n.id]){const n=index[f.n.id];if(revealNode(n))queueSave();sel=n.id;selLn=null;render();htCentre(n)}else render();
-}
-function htCentre(n){n=index[n.id];if(!n)return;const W=stage.clientWidth,H=stage.clientHeight;let x,y;if(isR(n)){x=n._ox;y=n._oy}else if(n._lb){x=n._lb.x+n._lb.w/2;y=n._lb.y+n._lb.h/2}else return;const m=FW(x,y);view.x=W/2-m.x*view.k;view.y=H/2-m.y*view.k;applyView()}
-(()=>{
- const d=document.createElement('div');d.id='ht';d.hidden=true;d.innerHTML=`<div class="htbar"><b>🌐 双曲ツリー</b><span class="htnow" id="htNow"></span><span class="grow"></span><span class="hthint">ドラッグで動かす・クリックで中央へ・ダブルクリックでマップで開く・←→↑↓で移動</span><button class="btn sm" id="htGo">↩ <span class="lg">マップで</span>ここを開く <kbd>Enter</kbd></button><button class="ib2" id="htX" aria-label="閉じる">✕</button></div><svg id="htSvg" tabindex="0" role="img" aria-label="双曲ツリー"></svg>`;
- document.body.appendChild(d);
- const sv=d.querySelector('#htSvg');let drag=null,tapAt=0,tapId=null;
- sv.addEventListener('pointerdown',e=>{if(e.button)return;sv.setPointerCapture(e.pointerId);drag={p:htPt(e),x:e.clientX,y:e.clientY,moved:false,id:(e.target.closest('[data-ht]')||{}).dataset?.ht};if(HT.raf){cancelAnimationFrame(HT.raf);HT.raf=0}});
- sv.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const q=htPt(e);htMove(drag.p,q);drag.p=htPt(e);
-  // after a drag, the topic nearest the centre is in focus
-  let best=null,bm=9;HT.N.forEach(o=>{const m=Math.hypot(o.z[0],o.z[1]);if(m<bm){bm=m;best=o}});HT.focus=best;htDraw()});
- sv.addEventListener('pointerup',e=>{const D=drag;drag=null;if(!D||D.moved)return;const id=D.id;if(!id)return;const o=htFind(id);if(!o)return;const now=Date.now();
-  if(tapId===id&&now-tapAt<380){tapId=null;htAnimTo(o,()=>htClose(true));return}tapAt=now;tapId=id;htAnimTo(o)});
- sv.addEventListener('wheel',e=>{e.preventDefault();HT.k=clamp(HT.k*Math.exp(-e.deltaY*.0015),.6,3.5);htDraw()},{passive:false});
- d.querySelector('#htX').onclick=()=>htClose(false);d.querySelector('#htGo').onclick=()=>htClose(true);
- addEventListener('resize',()=>{if(HT.on)htDraw()});
- addEventListener('keydown',e=>{if(!HT.on)return;e.stopImmediatePropagation();const f=HT.focus||HT.top;let t=null;
-  if(e.key==='Escape'){e.preventDefault();htClose(false);return}if(e.key==='Enter'){e.preventDefault();htClose(true);return}
-  if(e.key==='+'||e.key==='='){HT.k=clamp(HT.k*1.2,.6,3.5);htDraw();return}if(e.key==='-'){HT.k=clamp(HT.k/1.2,.6,3.5);htDraw();return}
-  const sib=dir=>{if(!f.p)return null;const a=f.p.kids,i=a.indexOf(f);return a[(i+dir+a.length)%a.length]};
-  if(e.key==='ArrowLeft')t=f.p;else if(e.key==='ArrowRight')t=f.kids[Math.floor((f.kids.length-1)/2)]||null;else if(e.key==='ArrowUp')t=sib(-1);else if(e.key==='ArrowDown')t=sib(1);
-  if(t){e.preventDefault();htAnimTo(t)}},true);
-})();
 /* ---------- view menu, shortcuts, first-visit tips ---------- */
 function openView(btn){
  const lm=layMode(),T=TH();
@@ -3244,19 +3048,16 @@ function openView(btn){
   <button class="mi" data-v="find">🔍 マップ内を検索<small>Ctrl+F</small></button>
   <button class="mi" data-v="pres">▶ スライドで見せる<small>→ で進む</small></button>
   <div class="mh">情報が多いとき</div>
-  <button class="mi" data-v="fe">${FE.on?'☑':'☐'} ◎ フォーカス表示<small>選んだ所を大きく、遠くを小さく薄く · Alt+F</small></button>
-  ${FE.on?`<div class="fseg" style="margin:2px 0 6px 28px">${[[1,'弱'],[2,'中'],[3,'強']].map(([k,v])=>`<button data-felv="${k}" aria-pressed="${FE.lv===k}" style="${FE.lv===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
   <button class="mi" data-v="af">${AF.on?'☑':'☐'} ⑂ 自動で畳む<small>選んだ所以外の枝をたたむ · Alt+A</small></button>
-  <button class="mi" data-v="ht">🌐 双曲ツリーで全体を見る<small>何千あっても1画面に · Alt+H</small></button>
   <button class="mi" data-v="box">${BOX.on?'☑':'☐'} ⬚ 空白ドラッグで範囲選択<small>${BOX.on?'移動は右ドラッグ':'オフでも Shift+ドラッグ・右ドラッグで選べます'}</small></button></div><div>
   <div class="mh">レイアウト</div>${layTiles(lm)}
   ${lm==='concept'?`<div class="mh">枠の形(コンセプトマップ)</div><div class="fseg">${[['square','四角'],['round','角丸'],['sketch','はみ出し線']].map(([k,v])=>`<button data-cbox="${k}" aria-pressed="${(doc.cbox||'square')===k}" style="${(doc.cbox||'square')===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
   <div class="mh">表示する階層</div>${foldSeg()}
-  <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="root">＋ 中心トピックを追加<small>同じページに別のテーマ</small></button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">📖 用語の説明<small>中心トピック・トピック・枝</small></button></div></div>`;
+  <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">📖 用語の説明<small>中心トピック・トピック・枝</small></button></div></div>`;
  openPop($('#popView'),btn);
 }
-$('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const fl=e.target.closest('[data-felv]');if(fl){feLevel(+fl.dataset.felv);openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
- if(k==='fe'){feToggle();return}if(k==='af'){afToggle();return}if(k==='ht'){htOpen();return}if(k==='box'){boxToggle();return}
+$('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
+ if(k==='af'){afToggle();return}if(k==='box'){boxToggle();return}
  if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='terms')openTerms();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openTerms(){
@@ -3284,7 +3085,7 @@ function openKeys(){
   ['枝(部品)',[['Shift+Tab','選んだトピックや枝から、新しい枝を伸ばす'],[M+'+B','選んだものを1本の枝にまとめる(枝を間に入れる)'],['文字を打つ / F2(枝を選んで)','枝の説明を書く'],['Enter(枝を選んで)','同じ所から並んで分かれる枝を足して名前を書く(Shift+Enterで手前に)'],['Delete(枝を選んで)','枝を外す(先のトピックは親へ)'],['L(コンセプトマップ)','トピックへ入る線に説明を書く'],['説明をダブルクリック','説明を直す']]],
   ['選択・移動',[['矢印キー','となりのトピックへ'],['Home','中心へ'],['Shift+クリック','複数選択'],['Shift+ドラッグ / 右ドラッグ','空白から四角く囲んで、まとめて選ぶ'],['Shift+Delete','選んだものを、その下ごとまとめて削除'],[A+'+C / '+A+'+Shift+C','選んだトピックの写真(2枚目)をコピー'],[M+'+A','すべてのトピックを選択'],['Esc','選択を解除']]],
   ['まとめ・見た目',[[M+'+G','グループにする'],[M+'+/','折りたたみ(Shiftで子孫まで)'],['H','蛍光ペン']]],
-  ['情報が多いとき',[[A+'+F','フォーカス表示(選んだ所を大きく、遠くを小さく薄く)'],[A+'+A','自動で畳む(選んだ所以外の枝をたたむ)'],[A+'+H','双曲ツリーで全体を見る(Enter でマップに戻る)']]],
+  ['情報が多いとき',[[A+'+A','自動で畳む(選んだ所以外の枝をたたむ)']]],
   ['ファイル・そのほか',[[M+'+C / X / V','コピー・切り取り・貼り付け(画像の貼り付けも)'],[M+'+Z / '+M+'+Shift+Z','元に戻す / やり直す'],[M+'+S','保存'],[M+'+O','マップを開く'],[M+'+F','マップ内を検索'],['?','この一覧']]],
   ['画面',[['ホイール / ピンチ','拡大縮小'],['スペース+ドラッグ / 2本指','画面の移動']]],
   ['スライド',[['→ ← / Esc','スライドを進む・戻る・終わる']]],
@@ -3748,7 +3549,7 @@ svg.addEventListener('wheel',e=>{e.preventDefault();const r=stage.getBoundingCli
 document.addEventListener('keydown',e=>{
  if(editing||!$('#modal').hidden||(e.target.matches('input,textarea')&&!(e.target===ed&&edArmed)))return;
  const n=index[sel];const mod=e.ctrlKey||e.metaKey,armed=e.target===ed&&edArmed;
- if(LOCK.on&&!(e.key.startsWith('Arrow')||['Escape','PageUp','PageDown','Home','End','Shift','Control','Alt','Meta','CapsLock'].includes(e.key)||mod&&['f','c','o','s','p','=','+','-','0'].includes(e.key.toLowerCase())||e.altKey&&['KeyF','KeyA','KeyH','KeyC'].includes(e.code)||e.key===' '&&MEM.on||e.key==='?'||/^F\d/.test(e.key)&&e.key!=='F2')){if(e.key.length===1||['Enter','Tab','Delete','Backspace','F2'].includes(e.key)||mod){e.preventDefault();locked()}return}
+ if(LOCK.on&&!(e.key.startsWith('Arrow')||['Escape','PageUp','PageDown','Home','End','Shift','Control','Alt','Meta','CapsLock'].includes(e.key)||mod&&['f','c','o','s','p','=','+','-','0'].includes(e.key.toLowerCase())||e.altKey&&['KeyA','KeyC'].includes(e.code)||e.key===' '&&MEM.on||e.key==='?'||/^F\d/.test(e.key)&&e.key!=='F2')){if(e.key.length===1||['Enter','Tab','Delete','Backspace','F2'].includes(e.key)||mod){e.preventDefault();locked()}return}
  if(!n&&selLn&&index[selLn]&&!mod){const c=index[selLn];
   if(e.key==='Tab'){e.preventDefault();forkLine(c,lineWords(c)?selLnT<.5:false);return}
   if(e.key==='F2'){e.preventDefault();lineLabel(c);return}
@@ -3762,7 +3563,7 @@ document.addEventListener('keydown',e=>{
  if(mod&&e.key.toLowerCase()==='o'){e.preventDefault();openFiles('list');return}
  if(mod&&e.key.toLowerCase()==='f'){e.preventDefault();srOpen();return}
  if(e.altKey&&!mod&&e.code==='KeyC'&&!editing&&index[sel]&&!(e.target.matches('input,textarea,[contenteditable]')&&!(e.target===ed&&edArmed))){e.preventDefault();copyPhoto(index[sel],e.shiftKey?'img2':'img');return}
- if(e.altKey&&!mod&&!e.shiftKey&&['KeyF','KeyA','KeyH'].includes(e.code)&&!(e.target.matches('input,textarea,[contenteditable]')&&!(e.target===ed&&edArmed))){e.preventDefault();if(e.code==='KeyF')feToggle();else if(e.code==='KeyA')afToggle();else htOpen();return}
+ if(e.altKey&&!mod&&!e.shiftKey&&e.code==='KeyA'&&!(e.target.matches('input,textarea,[contenteditable]')&&!(e.target===ed&&edArmed))){e.preventDefault();afToggle();return}
  if(mod&&!e.shiftKey&&e.key.toLowerCase()==='c'&&topSel().length){e.preventDefault();copySel(false);return}
  if(mod&&e.key.toLowerCase()==='x'&&topSel().length){e.preventDefault();copySel(true);return}
  if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dupSel();return}
@@ -3852,8 +3653,8 @@ function updateBar(){
  $('#lbar').hidden=!selLink||!!linkFrom||!!n||mm;$('#nbar').hidden=!selLn||!index[selLn]||!!n||mm||!!linkFrom||!!moveFrom;{const c=index[selLn],w=c&&lineWords(c);$('#nbar [data-nl=fork]').hidden=!!w;$('#nbar [data-nl=forkA]').hidden=$('#nbar [data-nl=forkB]').hidden=!w}bar.hidden=!n||!!dragN||!!linkFrom||!!moveFrom||mm;if(!n)return;
  const G=isG(n);bar.querySelectorAll('[data-a]').forEach(x=>x.hidden=false);
  const q=a=>bar.querySelector(`[data-a=${a}]`);
- q('voice').hidden=!voiceOK();if(VOICE.on&&VOICE.mode==='br')q('voice').classList.add('on');else q('voice').classList.remove('on');
- q('side').hidden=!isR(n._p);q('del').hidden=false;q('sib').hidden=isR(n);q('ins').hidden=isR(n)||G;
+
+ q('del').hidden=false;q('sib').hidden=isR(n);
  q('fold').hidden=isR(n)||!n.children.length;q('fold').innerHTML=n.collapsed?`展開する<small class="fcnt">${descCount(n)}</small>`:'折りたたむ';q('fold').title=n.collapsed?'展開する (Ctrl+/)・Ctrl+クリックでこの先もすべて展開':'折りたたむ (Ctrl+/)・Ctrl+クリックでこの先もすべてたたむ';q('group').hidden=isR(n)||G;q('ungroup').hidden=!G;$('#urlLbl').textContent=n.url?'リンクを編集':'リンク';
  q('shape').hidden=!isR(n);{const has=hasTopicBelow(n);q('tfold').hidden=!has&&!n.tfold;q('tfold').textContent=n.tfold?'トピックを開く':'枝を残してたたむ';q('tfold').classList.toggle('on',!!n.tfold)}
  if(G){q('photo').hidden=true}
@@ -3911,7 +3712,7 @@ bar.addEventListener('click',e=>{
  else if(a==='ins')insertBetween();
  else if(a==='more')openMore(n,b);
  else if(a==='photo')openPhoto(n,b);
- else if(a==='voice')voiceBranches(n);
+
  else if(a==='icon'){document.querySelectorAll('.ic').forEach(x=>x.classList.toggle('on',(x.dataset.k||'')===(n.icon||'')));openPop($('#popIcon'),b,true)}
 });
 /* ---------- file & export ---------- */
@@ -4390,7 +4191,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v73';
+const APPV='mindmap-v74';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
