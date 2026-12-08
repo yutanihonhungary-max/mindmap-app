@@ -195,7 +195,7 @@ body.presenting .navb{display:none}
 .memb{position:absolute;top:12px;left:0;right:0;margin:0 auto;width:max-content;z-index:6;display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 8px 6px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgb(0 0 0/.16);max-width:calc(100% - 90px)}
 .memb[hidden]{display:none}.mpk{display:flex;gap:6px;flex-wrap:wrap}.mpk[hidden]{display:none}#memSub[aria-pressed=true]{background:color-mix(in srgb,#6FDDFF 30%,var(--panel));border-color:#6FDDFF}
 #svg .msk.pk{opacity:.5}body.mempick #svg .topic,body.mempick #svg [data-id]{cursor:copy}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
-body.memon .srch{top:66px}
+body.memon .srch{top:66px}body.memon #bar [data-a=mask]:not([hidden]){display:inline-flex!important}.mtap{display:inline-flex;gap:0;margin-right:6px}.mtap .btn{border-radius:0}.mtap .btn:first-child{border-radius:10px 0 0 10px}.mtap .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}#memQ{user-select:none;-webkit-user-select:none}#memQ .mqhelp{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0 8px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
 .memdue{margin-left:5px;font-size:10.5px;font-weight:800;background:#E0457B;color:#fff;border-radius:999px;padding:0 6px}.memdue:empty{display:none}
@@ -478,7 +478,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <div class="chip" id="sampleChip" hidden>サンプルのマップです。白紙やテンプレートからは「ファイル › 新規作成」</div>
   <button class="navb" id="navBack" hidden><span></span></button>
   <div class="srch" id="srch" hidden role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="srIn" type="search" placeholder="マップ内を検索(Enterで次へ)" aria-label="マップ内を検索" autocomplete="off"><span class="srn" id="srN"></span><button class="ib2" id="srUp" aria-label="前の一致">↑</button><button class="ib2" id="srDn" aria-label="次の一致">↓</button><button class="ib2" id="srX" aria-label="検索を閉じる">✕</button></div>
-  <div class="memb" id="memBar" hidden><b>暗記</b><span class="mcnt" id="memCnt" title="新規・学習中・復習(今日)"></span><button class="btn sm pri" id="memGo" title="今日のカード(学習中・復習・新規)を Anki と同じ順で出題します">▶ 学習する</button><button class="btn sm" id="memEd" aria-pressed="false">✎ マスクを編集</button><span class="mpk" id="memEdT" hidden><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックしたトピックの下(子・孫…)もまとめて付け外し。Shift/Ctrl/⌘+クリックでも同じ">子孫もまとめて</button><button class="btn sm pri" id="memAllMk" title="中心と枝以外のトピックをすべてマスク">全部マスク</button><button class="btn sm" id="memLeaf" title="子のない末端のトピックだけをすべてマスク">末端だけマスク</button><button class="btn sm" id="memClr">全部外す</button></span><button class="btn sm" id="memOrd" aria-pressed="false" title="出題の順番をランダムにする">🔀 ランダム</button><button class="btn sm" id="memFree" title="記録を変えずに、マスクを全部順番に練習">自由練習</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><span class="srn" id="memN"></span><button class="btn sm" id="memAnki" title="Anki 用に書き出す(.apkg / テキスト)">⇩ Anki</button><button class="ib2" id="memCfg" aria-label="暗記の設定と記録" title="設定(Anki と同じ)・記録">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
+  <div class="memb" id="memBar" hidden><b>暗記</b><span class="mcnt" id="memCnt" title="新規・学習中・復習(今日)"></span><button class="btn sm pri" id="memGo" title="今日のカード(学習中・復習・新規)を Anki と同じ順で出題します">▶ 学習する</button><button class="btn sm" id="memEd" aria-pressed="false">✎ マスクを編集</button><span class="mpk" id="memEdT" hidden><span class="mtap" role="group" aria-label="タップしたとき"><button class="btn sm" data-tap="mask" title="トピックをタップするとマスクを付け外し">▬ タップでマスク</button><button class="btn sm" data-tap="edit" title="ふつうのマップと同じように何でも編集(追加・移植・削除・枝・写真…)。マスクは下のバーの「▬ マスク」か Alt+M">✏ 自由に編集</button></span><button class="btn sm" id="memSub" aria-pressed="false" title="オンのときは、クリックしたトピックの下(子・孫…)もまとめて付け外し。Shift/Ctrl/⌘+クリックでも同じ">子孫もまとめて</button><button class="btn sm pri" id="memAllMk" title="中心と枝以外のトピックをすべてマスク">全部マスク</button><button class="btn sm" id="memLeaf" title="子のない末端のトピックだけをすべてマスク">末端だけマスク</button><button class="btn sm" id="memClr">全部外す</button></span><button class="btn sm" id="memOrd" aria-pressed="false" title="出題の順番をランダムにする">🔀 ランダム</button><button class="btn sm" id="memFree" title="記録を変えずに、マスクを全部順番に練習">自由練習</button><button class="btn sm" id="memAll">全部めくる</button><button class="btn sm" id="memNone">全部隠す</button><span class="srn" id="memN"></span><button class="btn sm" id="memAnki" title="Anki 用に書き出す(.apkg / テキスト)">⇩ Anki</button><button class="ib2" id="memCfg" aria-label="暗記の設定と記録" title="設定(Anki と同じ)・記録">⚙</button><button class="ib2" id="memX" aria-label="暗記モードを終わる">✕</button></div>
   <div class="mqc" id="memQ" hidden></div>
   <div class="mgr" id="memGr" hidden></div>
   <div class="zoom">
@@ -1349,7 +1349,7 @@ function render(){
  $('#docname').textContent=(curMap()&&curMap().title)||doc.text||'無題';
  applyView();updateBar();if(PIPS.size)syncPips();
  $('#bUndo').disabled=!hist.length;$('#bRedo').disabled=!fut.length;
- document.body.classList.toggle('memqed',!!(typeof ST!=='undefined'&&ST&&ST.cur&&!MEM.edit&&(editing||sel&&sel!==ST.cur||!sel&&selLn)));
+ document.body.classList.toggle('memqed',!!(typeof ST!=='undefined'&&ST&&ST.cur&&(MEM.edit||editing||sel&&sel!==ST.cur||!sel&&selLn)));
  armEd();
  if(typeof ST!=='undefined'&&ST&&!stPaint.busy){stPaint.busy=1;try{stPaint()}finally{stPaint.busy=0}}
 }
@@ -1640,7 +1640,7 @@ svg.addEventListener('pointermove',e=>{
  if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hoverFold(e);return}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const r=stage.getBoundingClientRect();const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,(pinch.k*d/pinch.d)/view.k);return}
  if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
- if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom&&!(ST&&MEM.edit)){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
+ if(!down.moved&&Math.hypot(dx,dy)>6){down.moved=true;const dn=down.id&&index[down.id];const ln0=!dn&&down.line&&index[down.line];if(ln0&&!moveFrom&&!linkFrom){dragN=ln0;msel.clear();sel=ln0.id;selLn=null;render()}else if(dn&&isR(dn)&&!moveFrom&&!linkFrom){push();rdrag={n:dn,x:dn._ox,y:dn._oy,p0:dn.pos?{...dn.pos}:null};sel=dn.id}else if(dn&&!isG(dn)&&!moveFrom&&!linkFrom){dragN=dn;msel.clear();sel=dragN.id;render()}else stage.classList.add('panning')}
  if(rdrag&&down.moved){rdrag.n.pos={x:Math.round(rdrag.x+dx/view.k),y:Math.round(rdrag.y+dy/view.k)};render();
   // dropping a centre on a topic of another tree joins them: as a branch, or with Shift merged into that centre
   const w=toWorld(e.clientX,e.clientY),T=centres().length>1?hitNode(w,x=>topRoot(x)===rdrag.n):null;rdrag.t=T;rdrag.mg=!!(T&&e.shiftKey);rdrag.l=!T&&rdrag.n!==doc?lineAt(e.clientX,e.clientY,x=>topRoot(x)===rdrag.n):null;let h='';
@@ -1669,11 +1669,11 @@ function endPtr(e){
   if(rootOp){const op=rootOp;stopMove();if(d.id)doRootOp(op,index[d.id]);else render();return}
   if(moveFrom){const ids=moveFrom;stopMove();if(d.id)moveTo(ids,index[d.id]);else render();return}
   if(linkFrom){const from=linkFrom;stopLink();if(d.id&&d.id!==from){if((doc.links||[]).some(l=>l.a===from&&l.b===d.id))toast('すでにつながっています');else{push();const l={id:uid(),a:from,b:d.id};(doc.links=doc.links||[]).push(l);selLink=l.id;sel=null;queueSave();toast('関連線を引きました')}}render();return}
-  if(d.ew&&!MEM.edit){const n=index[d.ew.id];if(n){const now=Date.now(),key=d.ew.id+d.ew.k;
+  if(d.ew){const n=index[d.ew.id];if(n){const now=Date.now(),key=d.ew.id+d.ew.k;
    // a "＋ 説明" placeholder opens at once; written words open on a second tap
    if(!(d.ew.k==='j'?n.text:n[d.ew.k])||(lastTap.id===key&&now-lastTap.t<380)){lastTap={id:null,t:0};sel=n.id;render();editEdge(n,d.ew.k);return}
    lastTap={id:key,t:now};sel=n.id;msel.clear();render();return}}
-  if(d.line&&!d.id&&!MEM.edit&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
+  if(d.line&&!d.id&&!linkFrom&&!moveFrom){const c=index[d.line];if(c){const now=Date.now();selLink=null;msel.clear();
    // a branch piece is its line: clicking it selects the piece; any other line is selected as a line of its own
    if(isJ(c)){if(lastTap.id===c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=c.id;render();editEdge(c,'j');return}lastTap={id:c.id,t:now};sel=c.id;render();return}
    if(lastTap.id==='L'+c.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=null;selLn=c.id;render();lineLabel(c);return}
@@ -1681,12 +1681,12 @@ function endPtr(e){
   if(d.link){const now=Date.now();sel=null;selLink=d.link;if(lastTap.id===d.link&&now-lastTap.t<380){lastTap={id:null,t:0};render();linkLabel();return}lastTap={id:d.link,t:now};render();return}
   selLink=null;selLn=null;
   if(MEM.on&&d.id&&lastTap.id===d.id&&Date.now()-lastTap.t<380&&index[d.id]){lastTap={id:null,t:0};if(memTap.undo){memTap.undo();memTap.undo=null}const t=index[d.id];if(!t)return;MEM.peek.delete(t.id);memGrHide();sel=t.id;if(ST&&ST.cur===t.id)ST.shown=true;render();if(OL.on)olRender(true);startEdit(t);return}
-  if(MEM.on&&MEM.edit&&d.id&&index[d.id]&&(maskable(index[d.id])||(d.mod||MEM.sub)&&!isR(index[d.id])&&!isG(index[d.id]))){const t=index[d.id];sel=t.id;const deep=!!(d.mod||MEM.sub);memMark(t,deep);memTap.undo=()=>{const h=hist.pop();if(h){fut=[];restore(h)}};lastTap={id:t.id,t:Date.now()};if(OL.on)olRender(true);return}
+  if(MEM.on&&MEM.edit&&MEM.tap!=='edit'&&d.id&&index[d.id]&&(maskable(index[d.id])||(d.mod||MEM.sub)&&!isR(index[d.id])&&!isG(index[d.id]))){const t=index[d.id];sel=t.id;const deep=!!(d.mod||MEM.sub);memMark(t,deep);memTap.undo=()=>{const h=hist.pop();if(h){fut=[];restore(h)}};lastTap={id:t.id,t:Date.now()};if(OL.on)olRender(true);return}
   if(d.id&&(d.mod||multi)){const t=index[d.id];if(isR(t)||isG(t)){toast('中心やグループ枠は選べません');return}
    if(!msel.size&&sel&&index[sel]&&!isR(index[sel])&&!isG(index[sel]))msel.add(sel);msel.has(d.id)?msel.delete(d.id):msel.add(d.id);sel=msel.size?[...msel].pop():null;render();return}
   if(!multi)msel.clear();
-  if(ST&&d.id&&ST.cur===d.id&&!ST.shown&&sel===d.id){stReveal();memTap.undo=null;lastTap={id:d.id,t:Date.now()};return}
-  if(MEM.on&&!ST&&d.id&&isCard(index[d.id])){sel=d.id;memTap.undo=null;lastTap={id:d.id,t:Date.now()};memPeek(index[d.id]);return}
+  if(ST&&!MEM.edit&&d.id&&ST.cur===d.id&&!ST.shown&&sel===d.id){stReveal();memTap.undo=null;lastTap={id:d.id,t:Date.now()};return}
+  if(MEM.on&&!ST&&!MEM.edit&&d.id&&isCard(index[d.id])){sel=d.id;memTap.undo=null;lastTap={id:d.id,t:Date.now()};memPeek(index[d.id]);return}
   if(d.id){const now=Date.now();if(lastTap.id===d.id&&now-lastTap.t<380){lastTap={id:null,t:0};sel=d.id;startEdit(index[d.id]);return}lastTap={id:d.id,t:now};sel=d.id}else sel=null;
   const ph=hitPhoto(toWorld(e.clientX,e.clientY));
   render();if(ph)openPip(ph,{x:e.clientX,y:e.clientY},ph._hitF);return}
@@ -2398,7 +2398,7 @@ function olPasteLines(t){
  toast(`${r.children.length}個のトピックを追加しました`);
 }
 $('#olList').addEventListener('click',e=>{const r=e.target.closest('.olr');if(!r)return;const n=index[r.dataset.id];if(!n)return;
- if(MEM.on&&MEM.edit&&!e.target.closest('.olf,.ola')){if(maskable(n)||e.shiftKey||MEM.sub){sel=n.id;memMark(n,e.shiftKey||e.ctrlKey||e.metaKey||MEM.sub);olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
+ if(MEM.on&&MEM.edit&&MEM.tap!=='edit'&&!e.target.closest('.olf,.ola')){if(maskable(n)||e.shiftKey||MEM.sub){sel=n.id;memMark(n,e.shiftKey||e.ctrlKey||e.metaKey||MEM.sub);olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
  if(MEM.on&&e.target.closest('.olmk')){if(ST){if(ST.cur===n.id&&!ST.shown){sel=n.id;stReveal()}else{sel=n.id;render();olRender(true)}}else{sel=n.id;memPeek(n,true)}return}
  if(e.target.closest('.olf')){if(OL.ed)olCommit();toggleFold(n,e.ctrlKey||e.metaKey);olRender(true);return}
  if(e.target.closest('.ola')){if(OL.ed)olCommit();olAfter(()=>{push();const m=N('');if(isR(n)){m.side=balSide(n);m.color=freeColor(n)}n.collapsed=false;n.children.push(m);return m.id});return}
@@ -2434,7 +2434,7 @@ olApplyUI();if(OL.on)setTimeout(()=>olToggle(true),0);
 // A masked topic (n.mk===1) is one flashcard: the way to it (path, the words on its line) is the question, the topic is the answer.
 // Its schedule lives in n.sr = {q:'n'|'l'|'r'|'rl', due, ivl, ef, step, reps, lap, f, last} — new, learning, review, relearning,
 // the same four queues and the same arithmetic as Anki's scheduler. due is a time (ms) while learning, a day number once in review.
-const MEM={on:false,edit:false,sub:false,peek:new Set(),ord:'map',scope:'all',hint:'none'};
+const MEM={on:false,edit:false,tap:(()=>{try{return localStorage.getItem('mm.memtap')||'mask'}catch(e){return'mask'}})(),sub:false,peek:new Set(),ord:'map',scope:'all',hint:'none'};
 const SRSD={newDay:20,revDay:200,steps:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hardIvl:1.2,ivlMod:1,maxIvl:36500,lapseIvl:0,minIvl:1,leech:8,ahead:20,roll:4};
 let SRS={...SRSD};
 try{const o=JSON.parse(localStorage.getItem('mm.srs')||'{}');Object.keys(SRSD).forEach(k=>{if(o[k]!=null&&typeof o[k]===typeof SRSD[k])SRS[k]=o[k]});['ord','scope','hint'].forEach(k=>{if(o['m_'+k])MEM[k]=o['m_'+k]})}catch(e){}
@@ -2510,21 +2510,24 @@ function memClearMasks(){const L=allTopics().filter(n=>n.mk===1);if(!L.length)re
 function memPaint(){
  if(!MEM.on)return;const L=cardList(scopeTop()),c=srsCounts(L);
  $('#memCnt').innerHTML=`<i class="n" title="新規">${c.nw}</i><i class="l" title="学習中">${c.lr}</i><i class="r" title="復習">${c.rv}</i>`;
- $('#memEd').setAttribute('aria-pressed',MEM.edit);$('#memEd').classList.toggle('pri',MEM.edit);$('#memEd').textContent=MEM.edit?'✓ 編集を終える':'✎ マスクを編集';
- $('#memEdT').hidden=!MEM.edit;$('#memSub').setAttribute('aria-pressed',MEM.sub);
+ $('#memEd').setAttribute('aria-pressed',MEM.edit);$('#memEd').classList.toggle('pri',MEM.edit);$('#memEd').textContent=MEM.edit?'✓ 編集を終える':'✎ 編集';memTapPaint();
+ $('#memEdT').hidden=!MEM.edit;$('#memSub').setAttribute('aria-pressed',MEM.sub);['memSub','memAllMk','memLeaf','memClr'].forEach(id=>$('#'+id).hidden=MEM.tap==='edit');
  $('#memOrd').setAttribute('aria-pressed',MEM.ord==='random');
  ['memGo','memFree','memAll','memNone','memOrd'].forEach(id=>$('#'+id).hidden=MEM.edit);
- $('#memN').textContent=MEM.edit?`マスク ${allTopics().filter(isCard).length} 個 · クリックで付け外し`:!L.length?'マスクがありません — ✎ で付けます':`カード ${L.length} 枚${MEM.scope==='sel'&&scopeTop()?'(選んだ所の下)':''}`;
+ $('#memN').textContent=MEM.edit?`マスク ${allTopics().filter(isCard).length} 個 · ${MEM.tap==='edit'?'マスクは下のバーか Alt+M':'クリックで付け外し'}`:!L.length?'マスクがありません — ✎ で付けます':`カード ${L.length} 枚${MEM.scope==='sel'&&scopeTop()?'(選んだ所の下)':''}`;
 }
 const memTap={undo:null};
 function memPlace(){const host=OL.on&&OL.only?$('#outl'):stage;['#memBar','#memQ','#memGr','#popMemo'].forEach(q=>{const e=$(q);if(e&&e.parentNode!==host)host.appendChild(e)})}
 function memToggle(v){
  MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.peek.clear();MEM.edit=!allTopics().some(isCard)}else{if(ST)stEnd(true);memGrHide();MEM.edit=false}
- memPlace();document.body.classList.toggle('mempick',MEM.on&&MEM.edit);$('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);
+ memPlace();document.body.classList.toggle('mempick',MEM.on&&MEM.edit&&MEM.tap!=='edit');$('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);
  render();memPaint();if(OL.on)olRender(true);
- if(MEM.on)toast(MEM.edit?'覚えたいトピックをクリック(タップ)してマスクを付けてください。もう一度で外れます':'▶ 学習する で今日のカードを1枚ずつ出題します。マスクをクリックするとのぞけます');
+ if(MEM.on)toast(MEM.edit?(MEM.tap==='edit'?'自由に編集できます。マスクは下のバーの「▬ マスク」か Alt+M。「▬ タップでマスク」に切り替えるとタップで付け外し':'覚えたいトピックをクリック(タップ)してマスクを付けてください。もう一度で外れます'):'▶ 学習する で今日のカードを1枚ずつ出題します。マスクをクリックするとのぞけます');
 }
-function memEditSet(v){MEM.edit=v;MEM.peek.clear();memGrHide();document.body.classList.toggle('mempick',MEM.on&&v);render();memPaint();if(OL.on)olRender(true);
+function memTapSet(t){MEM.tap=t;try{localStorage.setItem('mm.memtap',t)}catch(e){}document.body.classList.toggle('mempick',MEM.on&&MEM.edit&&t!=='edit');memPaint();if(ST)stPaint();if(OL.on)olRender(true);toast(t==='edit'?'自由に編集できます(追加・移植・削除・枝・写真…)。マスクは下のバーの「▬ マスク」か Alt+M':'トピックをタップするとマスクを付け外しします')}
+function memTapPaint(){document.querySelectorAll('[data-tap]').forEach(b=>{const on=b.dataset.tap===MEM.tap;b.setAttribute('aria-pressed',on);b.classList.toggle('pri',on)})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tap]');if(b&&MEM.on){e.stopPropagation();memTapSet(b.dataset.tap)}},true);
+function memEditSet(v){MEM.edit=v;MEM.peek.clear();memGrHide();document.body.classList.toggle('mempick',MEM.on&&v&&MEM.tap!=='edit');render();memPaint();if(OL.on)olRender(true);
  if(v)toast('トピックをクリックでマスクを付け外し。Shift/Ctrl+クリックか「子孫もまとめて」で、その下ぜんぶ');if(ST)stPaint()}
 /* -- peeking by hand (outside a study session): the card can be rated right there -- */
 function memPeek(n,fromOl){const was=MEM.peek.has(n.id);was?MEM.peek.delete(n.id):MEM.peek.add(n.id);render();if(OL.on)olRender(true);if(!was)memGrShow(n,fromOl);else memGrHide()}
@@ -2608,7 +2611,7 @@ function stAnswer(g){
 function stUndo(){if(!ST||!ST.undo.length)return;const u=ST.undo.pop(),n=index[u.id];if(!n)return;
  if(!ST.free){if(u.sr)n.sr=u.sr;else delete n.sr;queueSave()}ST.list=u.list;ST.again=u.again;ST.res=u.res;ST.done=u.done;
  if(ST.cur&&ST.cur!==n.id)ST.list.unshift(ST.cur);ST.cur=n.id;ST.shown=true;sel=n.id;render();stCam(n);stPaint();if(OL.on)olRender(true);toast('ひとつ前の答えを取り消しました')}
-function stDone(){ST.cur=null;ST.t1=Date.now();clearInterval(stTick.h);sel=null;render();stPaint();if(OL.on)olRender(true);const ids=[...ST.ids];const b=presBox(ids);if(b&&!(OL.on&&OL.only))presCam({all:true,show:new Set(ids),rb:($('#memQ').offsetHeight||260)+40},true)}
+function stDone(){ST.cur=null;ST.t1=Date.now();clearInterval(stTick.h);sel=null;render();stPaint();if(OL.on)olRender(true)}
 function stEnd(quiet){clearInterval(stTick.h);ST=null;document.body.classList.remove('memq');$('#memQ').hidden=true;render();memPaint();if(OL.on)olRender(true);if(!quiet)toast('学習を終わりました')}
 function stTick(){const e=$('#mqTm');if(e&&ST)e.textContent=mqTime(Date.now()-ST.t0)}
 const mqTime=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
@@ -2629,14 +2632,15 @@ function stPaint(){
    ${ST.free?'':`<div class="mqctx">${next!=null?`学習中のカードは ${Math.max(1,Math.round(next/MIN))}分後にまた出ます。`:''}残り: 新規 ${c.nw} · 復習 ${c.rv}</div>`}
    <div class="mqact">${!ST.free&&(c.nw||c.rv||next!=null&&next<=SRS.ahead*MIN)?`<button class="btn pri" data-q="more">続ける <kbd>Enter</kbd></button>`:''}<button class="btn" data-q="free">自由練習(記録しない)</button><span class="grow"></span><button class="btn${ST.free?' pri':''}" data-q="end">終わる</button></div>`;
   return}
- if(MEM.edit){const k=cardList(scopeTop()).length;box.innerHTML=`<div class="mqtop"><span>✎ マスクを編集中(学習は一時停止)</span><span class="grow"></span><button class="ib2" data-q="stop" aria-label="学習をやめる">✕</button></div>
-   <div class="mqctx">マップやアウトラインのトピックをクリックで付け外し。Shift/Ctrl+クリックでその下ぜんぶ。新しく付けたマスクも、このあと出題されます。</div>
-   <div class="mqact"><span class="mqst">カード ${k} 枚</span><button class="btn" data-q="mkall">全部マスク</button><button class="btn" data-q="mkleaf">末端だけ</button><button class="btn" data-q="mkclr">全部外す</button><span class="grow"></span><button class="btn pri big" data-q="mkdone">✓ 編集を終えて再開 <kbd>Esc</kbd></button></div>`;return}
+ if(MEM.edit){const k=cardList(scopeTop()).length,fr=MEM.tap==='edit';box.innerHTML=`<div class="mqtop"><span>✎ 編集中(学習は一時停止)</span><span class="grow"></span><button class="ib2" data-q="stop" aria-label="学習をやめる">✕</button></div>
+   <div class="mqact"><span class="mtap" role="group" aria-label="タップしたとき"><button class="btn sm" data-tap="mask" title="トピックをタップするとマスクを付け外し">▬ タップでマスク</button><button class="btn sm" data-tap="edit" title="ふつうのマップと同じように何でも編集(追加・移植・削除・枝・写真…)。マスクは下のバーの「▬ マスク」か Alt+M">✏ 自由に編集</button></span><span class="mqst">カード ${k} 枚</span></div>
+   <div class="mqhelp">${fr?'ふつうと同じに何でも編集できます(追加・移植・削除・枝・写真)。マスクは下のバーの「▬ マスク」か Alt+M。':'トピックをクリックでマスクを付け外し(Shift/Ctrl+クリックでその下ぜんぶ)。ダブルクリックで文字を直せます。'}新しく付けたマスクも、このあと出題されます。</div>
+   <div class="mqact">${fr?'':'<button class="btn" data-q="mkall">全部マスク</button><button class="btn" data-q="mkleaf">末端だけ</button><button class="btn" data-q="mkclr">全部外す</button>'}<span class="grow"></span><button class="btn pri big" data-q="mkdone">✓ 編集を終えて再開 <kbd>Esc</kbd></button></div>`;memTapPaint();return}
  const n=index[ST.cur];if(!n){stGo();return}
  const c=srsCounts(L,now),q=qOf(n),cq=cardQ(n);
  const away=editing||sel&&sel!==ST.cur||!sel&&selLn;
  const tp=[];for(let p=n._p;p;p=p._p){if(!isG(p)&&!isJ(p))tp.unshift(p.text||'(写真)')}
- let h=`<div class="mqtop">${ST.free?`<span>自由練習 · 残り ${ST.list.length+1}</span>`:`<span class="mcnt"><i class="n${q==='n'?' on':''}">${c.nw}</i><i class="l${q==='l'||q==='rl'?' on':''}">${c.lr}</i><i class="r${q==='r'?' on':''}">${c.rv}</i></span>`}<span class="grow"></span><button class="ib2" data-q="mkedit" title="マスクを編集(学習は一時停止)">✎</button>${ST.undo.length?`<button class="ib2" data-q="undo" title="ひとつ前の答えを取り消す (Ctrl+Z)">↶</button>`:''}<span id="mqTm">${mqTime(now-ST.t0)}</span><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる (Esc)">✕</button></div>
+ let h=`<div class="mqtop">${ST.free?`<span>自由練習 · 残り ${ST.list.length+1}</span>`:`<span class="mcnt"><i class="n${q==='n'?' on':''}">${c.nw}</i><i class="l${q==='l'||q==='rl'?' on':''}">${c.lr}</i><i class="r${q==='r'?' on':''}">${c.rv}</i></span>`}<span class="grow"></span><button class="ib2" data-q="mkedit" title="編集(マスクもマップも。学習は一時停止)">✎</button>${ST.undo.length?`<button class="ib2" data-q="undo" title="ひとつ前の答えを取り消す (Ctrl+Z)">↶</button>`:''}<span id="mqTm">${mqTime(now-ST.t0)}</span><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる (Esc)">✕</button></div>
   <div class="mqpath">${tp.map(esc).join(' › ')}${tp.length?' › ':''}${ST.shown?`<b>${esc(n.text||'(写真)')}</b>`:'<b class="qm">？</b>'}</div>`;
  if(away)h+=`<div class="mqedit">✏ マップを編集中 — 下のバーや文字の入力がそのまま使えます<span class="grow"></span><button class="btn" data-q="back">問題に戻る <kbd>Esc</kbd></button></div>`;
  h+=`<div class="mqq">${cq.q?esc(cq.q):'<span class="mqnone">(直前の枝には何も書かれていません)</span>'}</div>`;
@@ -3432,7 +3436,7 @@ document.addEventListener('keydown',e=>{
  if(mod)return;
  if(!n){if(e.key.startsWith('Arrow')||e.key==='Tab'){e.preventDefault();sel=doc.id;render()}return}
  if(MEM.on&&!ST&&!MEM.edit&&e.altKey&&e.code==='KeyN'){e.preventDefault();if(!memJump(n,e.shiftKey?-1:1))toast('マスクがありません');return}
- if(MEM.on&&!ST&&(e.altKey&&e.code==='KeyM'||e.key===' '&&isCard(n)&&!MEM.edit)){e.preventDefault();if(e.key===' '){memPeek(n)}else if(maskable(n)||e.shiftKey){memMark(n,e.shiftKey);if(OL.on)olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
+ if(MEM.on&&(e.altKey&&e.code==='KeyM'&&!(ST&&!MEM.edit&&sel===ST.cur)||!ST&&e.key===' '&&isCard(n)&&!MEM.edit)){e.preventDefault();if(e.key===' '){memPeek(n)}else if(maskable(n)||e.shiftKey){memMark(n,e.shiftKey);if(OL.on)olRender(true)}else toast('中心・枝・グループ枠にはマスクを付けられません');return}
  if(e.key==='Tab'){e.preventDefault();e.shiftKey?addBranch(n):tabAdd(n)}
  else if(e.key==='Enter'){e.preventDefault();if(isJ(n))addBranchSib(n,e.shiftKey);else e.shiftKey?addSibBefore(n):addSib(n)}
  else if(e.key==='F2'||e.key===' '){e.preventDefault();startEdit(n)}
@@ -3445,7 +3449,7 @@ document.addEventListener('keydown',e=>{
  else if((e.key==='l'||e.key==='L')&&conMode()){e.preventDefault();if(isJ(n))editEdge(n,'j');else if(!isR(n))editEdge(n,'el')}
  else if(e.key==='Home'){e.preventDefault();const r=topRoot(n)||doc;sel=r.id;msel.clear();render();ensureVisible(r)}
  // typing on a selected topic starts writing over it (with a Japanese IME too)
- else if(!e.altKey&&!PRES&&!(ST&&sel===ST.cur)&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){if(!armed)startEdit(n)}
+ else if(!e.altKey&&!PRES&&!(ST&&sel===ST.cur&&!MEM.edit)&&(e.key==='Process'||e.keyCode===229||(e.key.length===1&&e.key!==' '&&e.key!=='h'&&e.key!=='H'&&e.key!=='?'))){if(!armed)startEdit(n)}
  else if(armed&&e.key.length===1)e.preventDefault()
 });
 /* ---------- folding ---------- */
@@ -4042,7 +4046,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v64';
+const APPV='mindmap-v65';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
