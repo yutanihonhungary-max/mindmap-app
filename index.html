@@ -192,6 +192,7 @@ body.presenting .navb{display:none}
 #svg .msk.pk{opacity:.5}body.mempick #svg .topic,body.mempick #svg [data-id]{cursor:copy}.memb b{font-size:13px}.memb .btn.sm,.btn.sm{height:34px;min-height:34px;padding:0 10px;font-size:12.5px}.memb .opt{min-height:34px;font-size:12.5px;padding:0 10px}
 #mqBox{position:fixed;z-index:30;display:none;border:1.5px dashed var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:4px;pointer-events:none}#mqBox span{position:absolute;right:4px;bottom:2px;font:700 11px/1.2 var(--ff0);color:var(--acc)}#world .boxon{fill:color-mix(in srgb,var(--acc) 22%,transparent)!important;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4}
 body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLock[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,transparent);border-color:var(--acc)}#world .lifted{stroke:var(--acc)!important;stroke-width:4!important;fill:color-mix(in srgb,var(--acc) 15%,transparent)!important}
+.hlist{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin:8px 0}.hrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px}.hrow>div{flex:1;display:flex;flex-direction:column}.hrow small{color:var(--mute);font-size:12px}
 body.memon .srch{top:66px}body.memon #bar [data-a=mask]:not([hidden]){display:inline-flex!important}.mtap{display:inline-flex;gap:0;margin-right:6px}.mtap .btn{border-radius:0}.mtap .btn:first-child{border-radius:10px 0 0 10px}.mtap .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px}#memQ{user-select:none;-webkit-user-select:none}#memQ .mqhelp{font-size:12.5px;line-height:1.55;color:var(--mute);margin:6px 0 8px}
 #svg .msk{cursor:pointer}
 body.presenting .memb{display:none}
@@ -1406,22 +1407,24 @@ function getIM(key){const d=IMGS[key];if(!d)return null;let im=IMC[key];if(!im||
 const imgsReady=()=>Promise.all(Object.keys(usedImgs(doc)).map(k=>{const im=getIM(k);return im&&im.decode?im.decode().catch(()=>{}):0}));
 let maps=[];try{maps=JSON.parse(LS.get('mm.maps')||'[]');if(!Array.isArray(maps))maps=[]}catch(e){maps=[]}
 /* maps are kept in IndexedDB (room for hundreds of MB). localStorage (about 5 MB) keeps only a light list plus the open map, so the app starts at once. */
-let MAPSREADY=false,MAPLOADING=false,mapsIdbT=null;
+let MAPSREADY=false,MAPLOADING=false,mapsIdbT=null,MAPSIDB=false;
 const liteMaps=()=>maps.map(m=>m.id===curId?m:(({data,thumb,...r})=>({...r,lite:1}))(m));
-function mapsToIdb(now){clearTimeout(mapsIdbT);const go=()=>IDB.put('maps',maps.map(m=>({...m}))).then(ok=>{if(!ok)warnFull('maps')});if(now)return go();mapsIdbT=setTimeout(go,250)}
+function mapsToIdb(now){clearTimeout(mapsIdbT);const go=()=>{mapsIdbT=null;return IDB.put('maps',maps.map(m=>({...m}))).then(ok=>{const was=MAPSIDB;MAPSIDB=!!ok;if(!ok){LS.set('mm.maps',JSON.stringify(maps));warnFull('maps')}else if(!was)persistMaps()})};if(now)return go();mapsIdbT=setTimeout(go,250)}
 function persistMaps(){
  if(!(IDB.ok&&MAPSREADY))return LS.set('mm.maps',JSON.stringify(maps));
- mapsToIdb();if(LS.set('mm.maps',JSON.stringify(liteMaps())))return true;
+ mapsToIdb();if(!MAPSIDB){LS.set('mm.maps',JSON.stringify(maps));return true} // until the database has confirmed, keep everything here too
+ if(LS.set('mm.maps',JSON.stringify(liteMaps())))return true;
  // even the light list does not fit (a huge open map): keep only the list
  LS.set('mm.maps',JSON.stringify(maps.map(({data,thumb,...r})=>({...r,lite:1}))));return true;
 }
 async function bootMaps(){
  await IDB.ready;if(!IDB.ok){MAPSREADY=true;return}
  let stored=await IDB.get('maps');
- if(!Array.isArray(stored)){MAPSREADY=true;if(await IDB.put('maps',maps.map(m=>({...m}))))persistMaps();return} // first run: move everything over, then make localStorage light
+ if(!Array.isArray(stored)){MAPSREADY=true;if(await IDB.put('maps',maps.map(m=>({...m})))){MAPSIDB=true;persistMaps()}return}
+ MAPSIDB=true; // first run: move everything over, then make localStorage light
  const by=new Map(stored.map(m=>[m.id,m])),out=[],seen=new Set();
  maps.forEach(m=>{const s=by.get(m.id);seen.add(m.id);
-  if(!s){if(m.data!=null&&!m.lite)out.push(m);return}
+  if(!s){out.push(m);return}
   if(m.lite||m.data==null||(s.t||0)>(m.t||0)){const keep=m.id===curId&&!MAPLOADING&&m.data!=null&&!m.lite;out.push(keep?m:{...s,...(m.lite?{pin:m.pin,title:m.title,del:m.del}:{})})}else out.push({...s,...m,thumb:m.thumb||s.thumb})});
  stored.forEach(s=>{if(!seen.has(s.id))out.push(s)});
  out.forEach(m=>{delete m.lite;if(m.title===undefined)delete m.title;if(m.del===undefined)delete m.del});
@@ -1430,7 +1433,33 @@ async function bootMaps(){
 const MAPSP=bootMaps();
 addEventListener('pagehide',()=>{if(mapsIdbT&&MAPSREADY)mapsToIdb(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mapsIdbT&&MAPSREADY)mapsToIdb(true)});
 let saveT=null;
-function saveNow(){clearTimeout(saveT);if(MAPLOADING)return;let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
+/* history: every map keeps snapshots (every 10 minutes of editing, and always just before a big loss), so whatever happens it can be brought back */
+const HIST={},HMAX=40,HGAP=10*60000;
+const nodeCount=d=>{try{let k=0;const w=n=>{k++;(n.children||[]).forEach(w);(n.groups||[]).forEach(g=>(g.children||[]).forEach(w));(n.roots||[]).forEach(w)};w(JSON.parse(d));return k}catch(e){return 0}};
+async function histGet(id){if(HIST[id])return HIST[id];await IDB.ready;const a=IDB.ok?await IDB.get('hist:'+id):null;HIST[id]=Array.isArray(a)?a:[];return HIST[id]}
+async function histNote(id,prev,next){
+ if(!IDB.ok||!next)return;const H=await histGet(id),now=Date.now(),last=H[H.length-1],kn=nodeCount(next),kp=prev?nodeCount(prev):0;let add=null;
+ if(prev&&kp>=4&&kn<kp*0.75&&kp-kn>=3&&(!last||last.data!==prev))add={t:now-1,data:prev,count:kp,why:'big'}; // a lot just went away: keep what was there
+ if(!H.length&&prev&&!add)H.push({t:now-2,data:prev,count:kp});
+ if(add)H.push(add);
+ if(!H.length||now-(H[H.length-1].t||0)>HGAP)H.push({t:now,data:next,count:kn});
+ if(!add&&H.length&&H[H.length-1].t!==now)return;
+ while(H.length>HMAX)H.splice(H.findIndex(h=>h.why!=='big')>=0?H.findIndex(h=>h.why!=='big'):0,1);
+ IDB.put('hist:'+id,H);
+}
+function openHistory(id){
+ const m=mapById(id);if(!m)return;histGet(id).then(H=>{
+  const rows=[...H].reverse();
+  modal(`<h3>🕘 「${esc(mapName(m))}」の履歴</h3><p class="note">10分ごとと、たくさん消えた直前に自動で残しています(最大${HMAX}件)。戻しても、今の状態は「元に戻す」で取り戻せます。</p>
+   <div class="hlist">${rows.length?rows.map((h,i)=>`<div class="hrow"><div><b>${fmtDate(h.t)}</b><small>${h.count}トピック${h.why==='big'?' · たくさん消える直前':''}</small></div><button class="btn sm" data-hv="${i}">中身を見る</button><button class="btn sm pri" data-hr="${i}">この時点に戻す</button></div>`).join(''):'<p class="note">まだ履歴がありません。編集すると自動で残ります。</p>'}</div>
+   <div class="row"><button class="btn" data-close>閉じる</button></div>`,c=>{
+   c.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{const h=rows[+b.dataset.hv];let t='';try{const w=(n,d)=>{t+='  '.repeat(d)+'- '+(n.text||(n.img?'(写真)':''))+'\n';(n.children||[]).forEach(x=>w(x,d+1))};w(JSON.parse(h.data),0)}catch(e){}textModal(fmtDate(h.t)+' の中身',t)});
+   c.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const h=rows[+b.dataset.hr];let d;try{d=JSON.parse(h.data)}catch(e){toast('この履歴は読めませんでした');return}
+    $('#modal').hidden=true;c.innerHTML='';
+    if(id!==curId){m.data=h.data;m.t=Date.now();m.count=h.count;persistMaps();openDoc(d,id)}else{push();doc=d;sel=doc.id;selLn=null;msel.clear();render();queueSave();fit()}
+    toast(`${fmtDate(h.t)} の状態に戻しました(「元に戻す」で取り消せます)`)})})});
+}
+function saveNow(){clearTimeout(saveT);if(MAPLOADING)return;let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id);histNote(m.id,m.data,dt)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
  const ok1=IMGREADY?imgSave(curId,usedImgs(doc)):true,ok2=persistMaps();LS.set('mm.cur',curId);
  if(!ok2)warnFull('maps');else if(!ok1)warnFull('photo')
  const st=$('#saveState');if(st)st.textContent=ok2?'保存済み '+fmtDate(Date.now()).split(' ')[1]:'保存できませんでした'}
@@ -2891,6 +2920,7 @@ function openMapById(id,opts){
  const m=mapById(id);if(!m){toast('つないだマップが見つかりません(削除された可能性があります)');return false}
  if(editing)commit();closePops();if(SR.on)srClose();
  if(!opts||!opts.back)NAVS.push({id:curId,sel,view:{...view},name:doc.text});
+ if(m.data==null){toast('このマップの中身が見つかりません。「ファイル」→ マップの「⋯」→「🕘 履歴から戻す」を試してください');return false}
  try{saveNow();openDoc(JSON.parse(m.data),m.id)}catch(e){toast('マップを開けませんでした');return false}
  const nb=$('#navBack');if(NAVS.length){nb.hidden=false;nb.querySelector('span').textContent=`「${(NAVS[NAVS.length-1].name||'前のマップ').slice(0,18)}」に戻る`}else nb.hidden=true;
  return true;
@@ -3813,15 +3843,15 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
     B.innerHTML=`<div class="fmtools"><input type="search" id="fmQ" placeholder="名前や中身で検索" value="${esc(fmQ)}" aria-label="マップを検索"><select id="fmSort" aria-label="並べ替え"><option value="t">更新が新しい順</option><option value="created">作成が新しい順</option><option value="name">名前順</option></select><span class="note">${L.length}件</span></div>
     <div class="mgrid">${L.map(m=>`<div class="mc${m.id===curId?' cur':''}" data-id="${esc(m.id)}"><button class="mopen" data-open>${m.thumb&&/^data:image\/jpeg;base64,/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:`<span class="ph">${esc(mapName(m).slice(0,2))}</span>`}<span class="mn">${m.pin?'★ ':''}${esc(mapName(m))}</span><span class="mm">${m.id===curId?'編集中 · ':''}${fmtDate(m.t||0)} · ${m.count||'?'}トピック</span></button>
      <div class="ma"><button class="ib" data-pin aria-label="お気に入り" title="お気に入り">${m.pin?'★':'☆'}</button><button class="ib" data-more aria-label="その他の操作" title="その他">⋯</button></div>
-     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn danger" data-del>ゴミ箱へ</button></div></div>`).join('')||'<p class="note">見つかりませんでした</p>'}</div>`;
+     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn" data-hist>🕘 履歴から戻す</button><button class="btn danger" data-del>ゴミ箱へ</button></div></div>`).join('')||'<p class="note">見つかりませんでした</p>'}</div>`;
     const qi=B.querySelector('#fmQ');qi.oninput=()=>{fmQ=qi.value;const pos=qi.selectionStart;draw();const n=c.querySelector('#fmQ');n.focus();n.setSelectionRange(pos,pos)};
     const so=B.querySelector('#fmSort');so.value=fmSort;so.onchange=()=>{fmSort=so.value;LS.set('mm.sort',fmSort);draw()};
     B.querySelectorAll('.mc').forEach(el=>{const m=maps.find(x=>x.id===el.dataset.id);if(!m)return;
-     el.querySelector('[data-open]').onclick=()=>{$('#modal').hidden=true;c.innerHTML='';if(m.id!==curId){try{openDoc(JSON.parse(m.data),m.id)}catch(e){toast('開けませんでした')}}else render()};
+     el.querySelector('[data-open]').onclick=()=>{if(m.data==null){openHistory(m.id);return}$('#modal').hidden=true;c.innerHTML='';if(m.id!==curId){try{openDoc(JSON.parse(m.data),m.id)}catch(e){toast('開けませんでした')}}else render()};
      el.querySelector('[data-pin]').onclick=()=>{m.pin=!m.pin;touch(m);persistMaps();draw()};
      el.querySelector('[data-more]').onclick=()=>{const mm=el.querySelector('.mmore');mm.hidden=!mm.hidden};
      el.querySelector('[data-ren]').onclick=()=>{askText('マップの名前',mapName(m),v=>{if(v)m.title=v;else delete m.title;touch(m);persistMaps();render();openFiles('list')},'例:保育園選び')};
-     el.querySelector('[data-dup]').onclick=()=>{dupMap(m);draw()};
+     el.querySelector('[data-dup]').onclick=()=>{dupMap(m);draw()};el.querySelector('[data-hist]').onclick=()=>openHistory(m.id);
      el.querySelector('[data-exp]').onclick=()=>deliver(safeName(mapName(m))+'.json',mapJSON(m),()=>textModal('JSONデータ',mapJSON(m)));
      el.querySelector('[data-del]').onclick=()=>{const wasCur=m.id===curId;trashMap(m);if(wasCur)openFiles('list');else draw()}});
    }else if(fmTab==='new'){fmTab='list';setTimeout(()=>openStart(false),0);return;
@@ -4191,7 +4221,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v74';
+const APPV='mindmap-v75';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
