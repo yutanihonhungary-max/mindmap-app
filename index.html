@@ -1029,8 +1029,19 @@ function resolveOverlaps(){
  const dm=Math.max(...fix.map(f=>f.d));fix.filter(f=>f.d===dm).forEach(f=>EX[f.k]=(EX[f.k]||0)+f.v);
  return true;
 }
+// a map must never hold two things with the same id (a copy that kept its ids makes the drawing pick the wrong one). Later copies get new ids.
+function dedupeIds(){
+ const seen=new Set();let k=0;
+ const w=n=>{const ren={};
+  const fix=c=>{if(seen.has(c.id)){const o=c.id;c.id=uid();ren[o]=c.id;k++}seen.add(c.id)};
+  n.children.forEach(fix);(n.groups||[]).forEach(fix);
+  (n.groups||[]).forEach(g=>{if(Array.isArray(g.members))g.members=g.members.map(x=>ren[x]||x)});
+  n.children.forEach(w);(n.groups||[]).forEach(w)};
+ seen.add(doc.id);(doc.roots||[]).forEach(r=>{if(seen.has(r.id)){r.id=uid();k++}seen.add(r.id)});w(doc);(doc.roots||[]).forEach(w);
+ if(k){queueSave();if(!dedupeIds.told){dedupeIds.told=1;setTimeout(()=>toast(`同じIDのものが ${k} 個重なっていたので振り直しました。重複したコピーが見えるようになっているので、要らない方は消してください`),400)}}
+}
 function layout(){
- normBranches();normGroups();
+ dedupeIds();normBranches();normGroups();
  index={};walk(doc,n=>{index[n.id]=n;n._vis=false});
  {const f=(n,on)=>{n._th=on&&!isR(n)&&!isJ(n)&&!isG(n);const o=on||!!n.tfold;n.children.forEach(c=>f(c,o));(n.groups||[]).forEach(g=>f(g,o))};f(doc,false);(doc.roots||[]).forEach(r=>f(r,false))}
  doc.links=(doc.links||[]).filter(l=>index[l.a]&&index[l.b]&&l.a!==l.b);
@@ -2957,7 +2968,7 @@ function pickMap(n){
 $('#navBack').onclick=navBack;
 /* ---------- delete everything at once / send the chosen ones to another map ---------- */
 // what is chosen right now: topics and branch pieces (top-most only) and centre topics
-function chosen(){const ts=topSel(),rs=(msel.size?[...msel]:(sel?[sel]:[])).map(i=>index[i]).filter(n=>n&&isR(n));return{ts,rs}}
+function chosen(){const rs=(msel.size?[...msel]:(sel?[sel]:[])).map(i=>index[i]).filter(n=>n&&isR(n)),ts=topSel().filter(n=>!rs.some(r=>topRoot(n)===r));return{ts,rs}}
 // remove the chosen ones together with everything that grows from them
 function delTree(){
  const {ts,rs}=chosen();if(!ts.length&&!rs.length){toast('消すものを選んでください');return}
@@ -2968,7 +2979,7 @@ function delTree(){
  toast(`${k}個をまとめて消しました(元に戻せます)`+(keptOnly?'。最後の中心トピックは残しています':''));
 }
 // copy of a subtree, ready to live in another map
-function sendClone(n){const c=plain(n);delete c.kind;delete c.fl;delete c.pos;delete c.roots;delete c.collapsed;return c}
+function sendClone(n){const c=plain(n);if(c.kind==='r')delete c.kind;delete c.fl;delete c.pos;delete c.roots;delete c.collapsed;return c}
 const rawCol=n=>{for(let x=n;x;x=x._p)if(x.color)return x.color;return ROOTC};
 function sendBuild(ts,rs,name){
  // one topic (or one centre) becomes the centre of the new map; several hang from a new centre
@@ -4298,7 +4309,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v77';
+const APPV='mindmap-v78';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
