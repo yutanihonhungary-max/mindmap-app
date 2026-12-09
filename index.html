@@ -2205,7 +2205,7 @@ async function aiCall(p,k,model,prompt,imgs,{onText,signal,maxTok}={}){
 $('#bAI').hidden=false;
 /* ---------- /ai provider ---------- */
 /* ---------- AI: text / images → mind map ---------- */
-const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,tier:'default'},o)})();
+const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,el:true,tier:'default'},o)})();
 const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
 const ICON_HELP=()=>Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`${k}=${v.n}`).join(', ');
 function aiPrompt(text,nImg,o){
@@ -2222,12 +2222,13 @@ function aiPrompt(text,nImg,o){
 - 言語: ${lang}
 ${o.icons?`- 主要な枝(第1階層)には内容に合うアイコンを付けてよい。使えるのは次のキーだけ: ${ICON_HELP()}。合うものがなければ付けない`:'- アイコンは付けない'}
 ${o.hl?'- 特に重要な語(試験やまとめで必須のもの)には "hl":true を付ける。全体の1割以下に絞る':''}
+${o.el?'- 親から子へつながる枝(線)には、2つの関係を表す短い言葉を "el" に入れる(日本語なら 1〜8 文字、英語なら 1〜3 語。例: 原因 / 症状 / 治療 / 例 / 分類 / 支配する / 起始 / 投射 / 含む)。関係を言える枝には付け、言えない枝は付けなくてよい。子トピックの言い換えや繰り返しは書かない':''}
 ${o.links?'- 別々の枝にあるトピック同士に強い関係(原因→結果、対比など)があれば、最大5本まで links に入れる。links で使うトピックにだけ短い "id" を付ける':'- links は空配列にする'}
 ${o.focus?`- 利用者の要望: ${o.focus}`:''}
 
 # 出力
 次の形の JSON だけを出力する。前置き・説明・コードブロック記号は書かない。
-{"title":"中心テーマ","icon":"任意のアイコンキー","children":[{"text":"主要な枝","icon":"キー","children":[{"text":"子","hl":true,"id":"a1","children":[]}]}],"links":[{"from":"a1","to":"b2","label":"短いラベル"}]}
+{"title":"中心テーマ","icon":"任意のアイコンキー","children":[{"text":"主要な枝","el":"関係","icon":"キー","children":[{"text":"子","el":"関係","hl":true,"id":"a1","children":[]}]}],"links":[{"from":"a1","to":"b2","label":"短いラベル"}]}
 ${text?`
 # 文章
 <<<
@@ -2250,11 +2251,13 @@ function aiToTree(j){
  let count=0;const ids={};
  const clean=v=>String(v==null?'':v).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,80);
  const mk=(src,d)=>{if(!src||count>=400)return null;const t=clean(src.text||src.title||src.name);if(!t)return null;count++;
-  const n=N(t);if(src.icon&&ICONS[src.icon]&&d<=2)n.icon=src.icon;if(src.hl===true)n.hl=GPAL[0][0];if(src.id!=null)ids[String(src.id)]=n.id;
-  if(Array.isArray(src.children)&&d<7)src.children.forEach(c=>{const m=mk(c,d+1);if(m)n.children.push(m)});return n};
+  const n=N(t);if(AIO.el!==false){const e=clean(src.el||src.label||src.edge||'').slice(0,24);if(e&&e!==t)n.st=e}if(src.icon&&ICONS[src.icon]&&d<=2)n.icon=src.icon;if(src.hl===true)n.hl=GPAL[0][0];if(src.id!=null)ids[String(src.id)]=n.id;
+  if(Array.isArray(src.children)&&d<7)src.children.forEach(c=>{const m=mk(c,d+1);if(m)n.children.push(m)});n.children=stGroup(n.children);return n};
+ // children that share the same branch words sit together, so they come out of one branch that forks
+ const stGroup=a=>{const order=[],by=new Map();a.forEach(k=>{const key=k.st||('\u0000'+k.id);if(!by.has(key)){by.set(key,[]);order.push(key)}by.get(key).push(k)});return order.flatMap(k=>by.get(k))};
  const kids=Array.isArray(j)?j:(j.children||j.branches||[]);
  const root=N(clean(j.title||j.text||'まとめ')||'まとめ',{color:ROOTC});if(j.icon&&ICONS[j.icon])root.icon=j.icon;
- kids.forEach(c=>{const m=mk(c,1);if(m)root.children.push(m)});
+ kids.forEach(c=>{const m=mk(c,1);if(m)root.children.push(m)});root.children=stGroup(root.children);
  const links=(Array.isArray(j.links)?j.links:[]).map(l=>{const a=ids[String(l&&l.from)],b=ids[String(l&&l.to)];if(!a||!b||a===b)return null;const o={id:uid(),a,b};const lb=clean(l.label).slice(0,24);if(lb)o.t=lb;return o}).filter(Boolean).slice(0,8);
  return{root,links,count};
 }
@@ -2292,7 +2295,7 @@ function openAI(){
  <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
  <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
  <div class="fld"><span>精度</span>${seg2('aiTier',{quick:'速さ重視',default:'標準',complex:'高精度'},AIO.tier)}</div>
- <div class="aichk"><label><input type="checkbox" id="aiIc" ${AIO.icons?'checked':''}> アイコンを付ける</label><label><input type="checkbox" id="aiHl" ${AIO.hl?'checked':''}> 大事な語に蛍光ペン</label><label><input type="checkbox" id="aiLk" ${AIO.links?'checked':''}> 関連線(→)も付ける</label></div>
+ <div class="aichk"><label><input type="checkbox" id="aiIc" ${AIO.icons?'checked':''}> アイコンを付ける</label><label><input type="checkbox" id="aiHl" ${AIO.hl?'checked':''}> 大事な語に蛍光ペン</label><label><input type="checkbox" id="aiEl" ${AIO.el!==false?'checked':''}> 枝に説明を付ける</label><label><input type="checkbox" id="aiLk" ${AIO.links?'checked':''}> 関連線(→)も付ける</label></div>
  <input id="aiFocus" type="text" placeholder="重視してほしいこと(任意) 例: 試験に出るポイント中心、薬の名前は英語で" value="${esc(AIO.focus||'')}">
  ${AI.keyUI?AI.keyUI():''}
  <p class="aierr" id="aiErr" hidden role="alert"></p>
@@ -2318,7 +2321,7 @@ function openAI(){
   go.onclick=async()=>{
    const text=tx.value.trim().slice(0,60000);if(!text&&!imgs.length){toast('文章か画像を入れてください');tx.focus();return}
    if(AI.needKey&&AI.needKey()){toast('APIキーを入力してください');const k=c.querySelector('#aiKey');k&&k.focus();return}
-   AIO.icons=c.querySelector('#aiIc').checked;AIO.hl=c.querySelector('#aiHl').checked;AIO.links=c.querySelector('#aiLk').checked;AIO.focus=c.querySelector('#aiFocus').value.trim().slice(0,200);aiSaveOpts();
+   AIO.icons=c.querySelector('#aiIc').checked;AIO.hl=c.querySelector('#aiHl').checked;AIO.links=c.querySelector('#aiLk').checked;AIO.el=c.querySelector('#aiEl').checked;AIO.focus=c.querySelector('#aiFocus').value.trim().slice(0,200);aiSaveOpts();
    const mode=AIO.mode;ctl=new AbortController();busy(true);c.querySelector('#aiErr').hidden=true;msg.textContent='読み込み中…';
    try{
     const out=await AI.run(aiPrompt(text,imgs.length,AIO),{images:imgs.map(x=>x.blob),tier:AIO.tier,signal:ctl.signal,onText:t=>{const k=(t.match(/"text"\s*:/g)||[]).length;msg.textContent=k?`整理中… ${k} 個のトピック`:'考え中…'}});
@@ -4221,7 +4224,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v75';
+const APPV='mindmap-v76';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
