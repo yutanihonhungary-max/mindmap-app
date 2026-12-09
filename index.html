@@ -41,8 +41,8 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .barnav[hidden]{display:none}
 #navL{left:6px}#navR{right:6px}
 .brand svg{flex:none}
-.brand b{font-size:17px;font-weight:800;white-space:nowrap}
-.dn{border:0;background:none;color:var(--mute);font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw;min-height:36px;padding:0 8px;border-radius:9px;cursor:pointer}
+.brand b{display:none}
+.dn{border:0;background:none;color:var(--ink);font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw;min-height:36px;padding:0 8px;border-radius:9px;cursor:pointer}
 .dn:hover{background:var(--soft);color:var(--ink)}
 .sqr{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 #sQR{background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line);min-width:184px;min-height:184px;display:grid;place-items:center}
@@ -439,6 +439,18 @@ body.presenting #svg{background:var(--bg)!important}
 .menu{min-width:260px;padding:6px}
 .menu button.mi:disabled{opacity:.4;cursor:default}
 .menu button.mi{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 12px;border:0;background:none;border-radius:10px;cursor:pointer;text-align:left;font-weight:700}
+
+/* switches & rows in menus */
+.menu button.mi .swl{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;text-align:left}
+.menu button.mi .swl small{margin:0;font-size:11.5px;font-weight:600;color:var(--mute);white-space:normal;text-align:left;line-height:1.35}
+.menu button.mi.swr,.menu button.mi:has(.swl){padding-top:6px;padding-bottom:6px}
+.tg{flex:none;width:36px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--ink) 18%,transparent);position:relative;transition:background .15s}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgb(0 0 0/.25);transition:transform .15s}
+.mi.swr[aria-checked=true] .tg{background:var(--acc)}.mi.swr[aria-checked=true] .tg::after{transform:translateX(14px)}
+.chev{font-size:18px;color:var(--mute);flex:none}
+.fmenu{min-width:300px;max-width:360px}.fmenu .fseg{margin:2px 4px 6px}
+#moreBody .mi.ovi{justify-content:flex-start;gap:10px}#moreBody .ovi svg{width:17px;height:17px;flex:none}#moreBody .ovi .sym{font-style:normal;width:17px;text-align:center;flex:none;color:var(--mute)}#moreBody .ovi span{flex:1}
+@media(max-width:699px){#moreBody .mi.ovi{justify-content:center;gap:4px}#moreBody .ovi svg{width:22px;height:22px}#moreBody .ovi .sym{width:auto;font-size:20px;color:inherit}#moreBody .ovi span{flex:none}}
 .menu button.mi:hover{background:var(--soft)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
 .menu small{color:var(--mute);font-weight:500}
@@ -459,6 +471,9 @@ body.presenting #svg{background:var(--bg)!important}
 .card textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;background:var(--bg);resize:vertical}
 .card img{max-width:100%;border:1px solid var(--line);border-radius:12px}
 .card .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.card>.row:last-child{position:sticky;bottom:-20px;margin:auto -20px -20px;padding:12px 20px 16px;background:var(--panel);box-shadow:0 -10px 14px -12px rgb(0 0 0/.3);z-index:2}
+@media(max-width:699px) and (pointer:coarse){.zoom #zIn,.zoom #zOut,.zoom #zPct{display:none}}
+@media(max-width:699px){.card>.row:last-child{flex-wrap:nowrap;gap:6px}.card>.row:last-child .btn{padding:0 11px;font-size:13px;white-space:nowrap;min-width:0}}
 .card.wide{width:min(900px,100%)}
 .xg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .pv{min-height:240px;border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;padding:12px;background:var(--soft);overflow:hidden}
@@ -491,7 +506,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
 <header>
   <div class="brand">
     <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 17C11 14 8 7 3 6" stroke="#86C5CE" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c6-3 8-10 14-11" stroke="#7DBF73" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c-5 3-8 10-14 11" stroke="#CFA9C9" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M17 17c6 3 8 10 14 11" stroke="#9C8FCB" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="17" cy="17" rx="7" ry="5.5" fill="#FDFDF0" stroke="#A8A400" stroke-width="2"/></svg>
-    <b>マインドマップ</b><button id="docname" class="dn" title="マップの名前を変更"></button><span id="saveState" class="ss" aria-live="polite"></span><button id="syncState" class="sy" data-s="local" title="複数デバイスでの同期">☁ この端末だけに保存</button>
+    <b>マインドマップ</b><button id="docname" class="dn" title="マップの名前を変更"></button><span id="saveState" class="ss" aria-live="polite"></span><button id="syncState" class="sy" data-s="local" title="複数デバイスでの同期">☁ この端末のみ</button>
   </div>
   <button class="btn" id="bFile" aria-haspopup="true" title="ファイル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span class="lbl">ファイル</span></button>
   <button class="btn" id="bApp" hidden data-st="" title="アプリとして使う"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="13" rx="2.5"/><path d="M8 20.5h8M12 8v6M9 11l3 3 3-3"/></svg><span class="lbl" id="bAppL">アプリにする</span></button>
@@ -500,7 +515,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
   <button class="btn ai" id="bAI" hidden title="文章や画像からAIでマインドマップを作る"><span aria-hidden="true">✨</span><span class="lbl">AIでマップ化</span></button>
   <button class="btn" id="bPres" title="スライド形式で順番に見せる(矢印キーで進む・Escで終了)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M10.5 8.2v5.6l4.6-2.8z" fill="currentColor"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg><span class="lbl">スライド</span></button>
   <div hidden aria-hidden="true">  <button class="btn" id="bOutl" aria-pressed="false" title="アウトライン(箇条書き)で表示・編集"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1M9 6h11M7 12h1M12 12h8M7 18h1M12 18h8"/></svg><span class="lbl">アウトライン</span></button>  <button class="btn" id="bMem" aria-pressed="false" title="暗記モード: トピックの文字を隠してめくって覚える"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6" stroke-width="3.2" opacity=".55"/></svg><span class="lbl">暗記</span></button>  <button class="btn" id="bRoot" title="同じページに中心トピックを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="12" rx="8" ry="6"/><path d="M12 9v6M9 12h6"/></svg><span class="lbl">中心を追加</span></button></div>
-  <button class="btn ib" id="bLock" aria-pressed="false" title="閲覧モードにする(手が滑っても書き換わらない)">🔓</button>
+  <button class="btn ib" id="bLock" aria-pressed="false" title="閲覧モードにする(手が滑っても書き換わらない)" aria-label="閲覧モード"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></svg></button>
   <button class="btn" id="bUndo" aria-label="元に戻す" title="元に戻す (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   <button class="btn" id="bRedo" aria-label="やり直す" title="やり直す (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
   <button class="btn pri" id="bExport" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="lbl">書き出し</span></button>
@@ -520,7 +535,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:32px}
     <button class="btn" id="zIn" aria-label="拡大">＋</button>
     <button class="btn" id="zPct" aria-label="倍率を100%に">100%</button>
     <button class="btn" id="zOut" aria-label="縮小">－</button>
-    <button class="btn" id="zFold" aria-label="レイアウト・折りたたみ" title="レイアウト・折りたたみ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M8 12h8M8 18h8M4 6v12M4 12h4M4 18h4"/><circle cx="19" cy="6" r="2.2"/></svg></button>
+    <button class="btn" id="zFold" aria-label="折りたたみ" title="折りたたみ(表示する階層)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h7M8 12h8M8 18h8M4 6v12M4 12h4M4 18h4"/><circle cx="19" cy="6" r="2.2"/></svg></button>
     <button class="btn" id="zFit" aria-label="全体を表示" title="全体を表示"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   </div>
   <div id="bar" hidden>
@@ -1642,8 +1657,9 @@ function typeOnLine(c,keep){if(LOCK.on){locked();return}
 }
 let edArmed=false,edBegin=false;
 const LOCK={on:(()=>{try{return localStorage.getItem('mm.lock')==='1'}catch(e){return false}})()};
-let lockT=0;function locked(){if(!LOCK.on)return false;const now=Date.now();if(now-lockT>2500){lockT=now;toast('🔒 閲覧モード中は編集できません。右上の 🔒 で解除できます')}return true}
-function lockSet(v){LOCK.on=v==null?!LOCK.on:!!v;try{localStorage.setItem('mm.lock',LOCK.on?'1':'0')}catch(e){}if(LOCK.on&&editing)commit();document.body.classList.toggle('locked',LOCK.on);const b=$('#bLock');if(b){b.setAttribute('aria-pressed',LOCK.on);b.innerHTML=LOCK.on?'🔒':'🔓';b.title=LOCK.on?'閲覧モード中(タップで編集できるように戻す)':'閲覧モードにする(手が滑っても書き換わらない)'}render();if(OL.on)olRender(true);toast(LOCK.on?'🔒 閲覧モード: 見る・選ぶ・暗記はできますが、書き換え・移動・削除はしません':'🔓 編集できるように戻しました')}
+const LKI=on=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9.5" rx="2.2"/><path d="${on?'M8 11V8a4 4 0 0 1 8 0v3':'M8 11V8a4 4 0 0 1 7.6-1.7'}"/></svg>`;
+let lockT=0;function locked(){if(!LOCK.on)return false;const now=Date.now();if(now-lockT>2500){lockT=now;toast('閲覧モード中は編集できません。右上の鍵ボタンで解除できます')}return true}
+function lockSet(v){LOCK.on=v==null?!LOCK.on:!!v;try{localStorage.setItem('mm.lock',LOCK.on?'1':'0')}catch(e){}if(LOCK.on&&editing)commit();document.body.classList.toggle('locked',LOCK.on);const b=$('#bLock');if(b){b.setAttribute('aria-pressed',LOCK.on);b.innerHTML=LKI(LOCK.on);b.title=LOCK.on?'閲覧モード中(タップで編集できるように戻す)':'閲覧モードにする(手が滑っても書き換わらない)'}render();if(OL.on)olRender(true);toast(LOCK.on?'閲覧モード: 見る・選ぶ・暗記はできますが、書き換え・移動・削除はしません':'編集できるように戻しました')}
 const FINEPTR=(()=>{try{return matchMedia('(pointer:fine)').matches&&!matchMedia('(pointer:coarse)').matches}catch(e){return false}})();
 function armTarget(){if(!sel&&selLn&&index[selLn])return{line:index[selLn]};const n=index[sel];return n&&!isG(n)?{n}:null}
 function armEd(){
@@ -1825,7 +1841,7 @@ svg.addEventListener('pointermove',e=>{
 function startLink(n){closePops();linkFrom=n.id;stage.classList.add('linking');$('#linkHint').hidden=false;updateBar()}
 function stopLink(){linkFrom=null;stage.classList.remove('linking');$('#linkHint').hidden=true;over.innerHTML='';updateBar()}
 $('#linkCancel').onclick=()=>{stopLink();render()};
-$('#bLock').onclick=()=>lockSet();if(LOCK.on){document.body.classList.add('locked');$('#bLock').setAttribute('aria-pressed','true');$('#bLock').textContent='🔒';$('#bLock').title='閲覧モード中(タップで編集できるように戻す)'}
+$('#bLock').onclick=()=>lockSet();if(LOCK.on){document.body.classList.add('locked');$('#bLock').setAttribute('aria-pressed','true');$('#bLock').innerHTML=LKI(true);$('#bLock').title='閲覧モード中(タップで編集できるように戻す)'}
 const curLink=()=>(doc.links||[]).find(l=>l.id===selLink);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing&&!$('#modal').hidden){const b=$('#mcard [data-close]');if(b){e.preventDefault();e.stopPropagation();b.click()}}},true);
 function askText(title,val,cb,ph,max){modal(`<h3>${esc(title)}</h3><input id="atx" class="atx" maxlength="${max||40}" autocomplete="off"${max?' inputmode="url" spellcheck="false"':''}><div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="atok">OK</button></div>`,c=>{const i=c.querySelector('#atx');i.value=val||'';i.placeholder=ph||'';setTimeout(()=>{i.focus();i.select()},30);const ok=()=>{const v=i.value.trim();$('#modal').hidden=true;c.innerHTML='';cb(v)};c.querySelector('#atok').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ok()}})})}
@@ -2119,8 +2135,9 @@ function openMore(n,btn){
  else if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  it.push(['root','＋ 中心トピックを追加',''],['send','📤 別のマップへ送る…','新しいマップ・今あるマップ'],['delall','🗑 下もまとめて削除','Shift+Delete']);
  const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
- const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋'};
- const ovH=ovs.length?'<div class="mh">このトピック</div><div class="ovg">'+ovs.map(b=>`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||'•'}</i>`}<span>${esc((b.textContent||'').trim()||b.getAttribute('aria-label')||b.title)}</span></button>`).join('')+'</div><div class="mh">操作</div>':'';
+ const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋',tfold:'⋯',conv:'⇄',mask:'▬'};
+ const ovLbl=b=>{let t=(b.textContent||'').trim()||b.getAttribute('aria-label')||b.title,ic='';const m=t.match(/^([^\p{L}\p{N}\s]+)\s*(.+)$/u);if(m){ic=m[1];t=m[2]}return[t,ic]};
+ const ovH=ovs.length?'<div class="mh">このトピック</div><div class="ovg">'+ovs.map(b=>{const[t,ic]=ovLbl(b);return`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||ic||'•'}</i>`}<span>${esc(t)}</span></button>`}).join('')+'</div><div class="mh">操作</div>':'';
  $('#moreBody').innerHTML=ovH+it.map(([k,v,s])=>`<button class="mi" data-mo="${k}"${k==='paste'&&!hasClip?' disabled':''}>${v}<small>${s}</small></button>`).join('');
  openPop($('#popMore'),btn,true);
 }
@@ -3135,21 +3152,21 @@ function afToggle(v){AF.on=v==null?!AF.on:!!v;feSave();if(!AF.on){walk(doc,n=>{i
  toast(AF.on?'自動で畳む: 選んだ所以外の枝をたたみます(保存はされません。Alt+A で切り替え)':'自動で畳むのをやめました')}
 
 /* ---------- view menu, shortcuts, first-visit tips ---------- */
+const SWI=(at,k,on,lb,sub)=>`<button class="mi swr" ${at}="${k}" role="switch" aria-checked="${!!on}"><span class="swl">${lb}${sub?`<small>${sub}</small>`:''}</span><i class="tg" aria-hidden="true"></i></button>`;
 function openView(btn){
  const lm=layMode(),T=TH();
- $('#viewBody').innerHTML=`<div class="mcols"><div><div class="mh">表示</div><button class="mi" data-v="look">🎨 テーマと線の描き方<small>${esc(T.n)} · ${esc(STROKES[strokeKind()])}</small></button>
-  <button class="mi" data-v="outl">${OL.on?'☑':'☐'} アウトライン<small>箇条書きで編集</small></button>
-  <button class="mi" data-v="olonly">${OL.on&&OL.only?'☑':'☐'} アウトラインだけ表示<small>マップを隠して箇条書きを大きく</small></button>
-  <button class="mi" data-v="mem">${MEM.on?'☑':'☐'} 暗記モード<small>文字を隠してめくる</small></button>
-  <button class="mi" data-v="find">🔍 マップ内を検索<small>Ctrl+F</small></button>
-  <button class="mi" data-v="pres">▶ スライドで見せる<small>→ で進む</small></button>
+ $('#viewBody').innerHTML=`<div class="mcols"><div><div class="mh">見た目</div><button class="mi" data-v="look"><span class="swl">テーマと線の描き方<small>${esc(T.n)} · ${esc(STROKES[strokeKind()])}</small></span><span class="chev">›</span></button>
+  <div class="mh">表示モード</div>
+  ${SWI('data-v','outl',OL.on,'アウトライン','箇条書きで編集')}
+  ${SWI('data-v','olonly',OL.on&&OL.only,'アウトラインだけ表示','マップを隠して箇条書きを大きく')}
+  ${SWI('data-v','mem',MEM.on,'暗記モード','文字を隠してめくる')}
   <div class="mh">情報が多いとき</div>
-  <button class="mi" data-v="af">${AF.on?'☑':'☐'} ⑂ 自動で畳む<small>選んだ所以外の枝をたたむ · Alt+A</small></button>
-  <button class="mi" data-v="box">${BOX.on?'☑':'☐'} ⬚ 空白ドラッグで範囲選択<small>${BOX.on?'移動は右ドラッグ':'オフでも Shift+ドラッグ・右ドラッグで選べます'}</small></button></div><div>
+  ${SWI('data-v','af',AF.on,'自動で畳む','選んだ所以外の枝をたたむ · Alt+A')}
+  ${SWI('data-v','box',BOX.on,'空白ドラッグで範囲選択',BOX.on?'画面の移動は右ドラッグ':'オフでも Shift+ドラッグで選べます')}
+  <button class="mi" data-v="fold"><span class="swl">折りたたみ…<small>表示する階層・トピックだけたたむ</small></span><span class="chev">›</span></button></div><div>
   <div class="mh">レイアウト</div>${layTiles(lm)}
   ${lm==='concept'?`<div class="mh">枠の形(コンセプトマップ)</div><div class="fseg">${[['square','四角'],['round','角丸'],['sketch','はみ出し線']].map(([k,v])=>`<button data-cbox="${k}" aria-pressed="${(doc.cbox||'square')===k}" style="${(doc.cbox||'square')===k?'border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)':''}">${v}</button>`).join('')}</div>`:''}
-  <div class="mh">表示する階層</div>${foldSeg()}
-  <div class="mh">そのほか</div><button class="mi" data-v="fold">折りたたみの詳しい設定…</button><button class="mi" data-v="keys">⌨ ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">📖 用語の説明<small>中心トピック・トピック・枝</small></button></div></div>`;
+  <div class="mh">ヘルプ</div><button class="mi" data-v="keys">ショートカット一覧<small>?</small></button><button class="mi" data-v="terms">用語の説明<small>中心トピック・トピック・枝</small></button></div></div>`;
  openPop($('#popView'),btn);
 }
 $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
@@ -3731,8 +3748,8 @@ function openFoldMenu(btn){
  if(n&&!isR(n)&&kidsOf(n).length){it.push(['sub0','このトピックの子孫をすべて展開',''],['sub1','このトピックの子だけ表示','孫から先をたたむ'])}
  {const anyT=(()=>{let f=false;walk(doc,m=>{if(m.tfold)f=true});return f})();it.push(anyT?['tf0','たたんだトピックをすべて開く','枝を残してたたんだ所を元に戻す']:['tf1','トピックだけたたむ(枝は残す)','枝と説明だけの骨組みにします']);
    if(n&&!isR(n)&&hasTopicBelow(n))it.push(['tfs',n.tfold?'このトピックの先を開く':'このトピックの先をトピックだけたたむ','枝は残します'])}
- it.push(['pack',(FOLDPACK?'☑':'☐')+' たたんだら周りを詰める',FOLDPACK?'たたむと周りのトピックが寄ります':'オフ: たたんでも形はそのまま']);
- $('#moreBody').innerHTML='<div class="mcols"><div><div class="mh">レイアウト</div>'+layTiles(lm)+'</div><div><div class="mh">折りたたみ</div>'+it.map(([k,v,s2])=>`<button class="mi" data-fo="${k}">${v}<small>${s2}</small></button>`).join('')+'</div></div>';
+ const rest=it.filter(x=>!/^all/.test(x[0]));
+ $('#moreBody').innerHTML='<div class="fmenu"><div class="mh">表示する階層</div>'+foldSeg()+(rest.length?'<div class="mh">トピックだけたたむ・選んだ所</div>':'')+rest.map(([k,v,s2])=>`<button class="mi" data-fo="${k}"><span class="swl">${v}${s2?`<small>${s2}</small>`:''}</span></button>`).join('')+'<div class="mh">設定</div>'+SWI('data-fo','pack',FOLDPACK,'たたんだら周りを詰める',FOLDPACK?'たたむと周りのトピックが寄ります':'オフ: たたんでも形はそのまま')+'</div>';
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const b=e.target.closest('[data-fo]');if(!b)return;closePops();const k=b.dataset.fo,l=+k.slice(3);
@@ -3780,7 +3797,7 @@ function openPop(p,btn,above){
 }
 const LAYIC={concept:'<path d="M10 30 L26 16 L36 12 M36 12 L50 5 M36 12 L50 18 M36 12 L50 32"/><rect x="18" y="10" width="12" height="9" rx="1"/><rect x="50" y="2" width="11" height="7" rx="1"/><rect x="50" y="15" width="11" height="7" rx="1"/><rect x="50" y="28" width="11" height="7" rx="1"/><path d="M7 26l4 4-4 4-3-4z" stroke-width="1.6"/><path d="M38 20h6M14 22h7" stroke-width="1" opacity=".6"/>',lr:'<circle cx="32" cy="20" r="7"/><path d="M39 20h8l6-8h6M39 20h8l6 8h6M25 20h-8l-6-8H5M25 20h-8l-6 8H5"/>',right:'<circle cx="12" cy="20" r="7"/><path d="M19 20h8l6-12h24M27 20h30M27 20l6 12h24"/>',logic:'<rect x="3" y="15" width="14" height="10" rx="2"/><path d="M17 20h6M23 8v24M23 8h8M23 20h8M23 32h8"/><rect x="31" y="4" width="22" height="8" rx="2"/><rect x="31" y="16" width="22" height="8" rx="2"/><rect x="31" y="28" width="22" height="8" rx="2"/>',down:'<rect x="24" y="3" width="16" height="9" rx="2"/><path d="M32 12v6M12 18h40M12 18v5M32 18v5M52 18v5"/><rect x="4" y="23" width="16" height="9" rx="2"/><rect x="24" y="23" width="16" height="9" rx="2"/><rect x="44" y="23" width="16" height="9" rx="2"/>'};
 function layTiles(lm){return`<div class="ltiles">${Object.entries(LAYOUTS).map(([k,v])=>`<button class="ltile${k===lm?' on':''}" data-lay="${k}" aria-pressed="${k===lm}"><svg viewBox="0 0 64 40" width="64" height="40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LAYIC[k]}</svg><span>${esc(v)}</span></button>`).join('')}</div>`}
-function foldSeg(){return`<div class="fseg"><button data-fo="all0" title="すべて展開">全部</button>${[1,2,3].map(l=>`<button data-fo="all${l}" title="第${l}階層まで表示">${l}段目まで</button>`).join('')}</div>`}
+function foldSeg(){return`<div class="fseg"><button data-fo="all0" title="すべて展開">全部開く</button>${[1,2,3].map(l=>`<button data-fo="all${l}" title="第${l}階層まで表示">${l}段目まで</button>`).join('')}</div>`}
 $('#sws').innerHTML=PAL.map(c=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('');
 $('#ics').innerHTML='<button class="ic" data-k="" aria-label="アイコンなし">なし</button>'+Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`<button class="ic" data-k="${k}" title="${v.n}" aria-label="${v.n}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${v.p.map(([d,m])=>m==='s'?`<path d="${d}"/>`:`<path d="${d}" fill="${m==='f'?'currentColor':'var(--panel)'}" stroke="none"/>`).join('')}</svg></button>`).join('');
 $('#hsws').innerHTML=GPAL.map(([c,nm])=>`<button class="sw" data-c="${c}" style="background:${c}" aria-label="${nm}" title="${nm}"></button>`).join('');
@@ -4235,7 +4252,7 @@ function conflictCopy(m,v){
 
 let SYNC=null;try{SYNC=JSON.parse(LS.get('mm.sync')||'null');if(!SYNC||typeof SYNC.code!=='string')SYNC=null}catch(e){SYNC=null}
 let upImg=new Set();try{upImg=new Set(JSON.parse(LS.get('mm.cimg')||'[]'))}catch(e){}
-const SYNCMSG={local:'この端末だけに保存',busy:'同期中…',ok:'同期済み',off:'同期できません'};
+const SYNCMSG={local:'この端末のみ',busy:'同期中…',ok:'同期済み',off:'同期できません'};
 function setSync(s,msg){syncS=s;const el=$('#syncState');if(el){el.textContent='☁ '+(msg||SYNCMSG[s]);el.dataset.s=s}}
 async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){const e=new Error(await r.text().catch(()=>String(r.status)));e.status=r.status;throw e}return r.json()}
 function touch(m){if(!m)return;m.t=Date.now();markDirty(m.id)}
@@ -4316,12 +4333,12 @@ function genCode(){const a=new Uint8Array(18);crypto.getRandomValues(a);return b
 const syncLink=()=>location.origin+location.pathname+'#sync='+encodeURIComponent(SYNC.code);
 function parseCode(v){v=String(v||'').trim();const m=v.match(/#sync=([^&\s]+)/);if(m)v=decodeURIComponent(m[1]);return/^[A-Za-z0-9_-]{24,128}$/.test(v)?v:null}
 function startSync(code){saveNow();SYNC={code};upImg=new Set();LS.set('mm.cimg','[]');LS.set('mm.sync',JSON.stringify(SYNC));firstSync=true;pullRev=0;setSync('busy');pull()}
-function stopSync(){SYNC=null;LS.del('mm.sync');dirty.clear();setSync('local','この端末だけに保存');toast('同期をやめました(この端末のマップは残ります)')}
+function stopSync(){SYNC=null;LS.del('mm.sync');dirty.clear();setSync('local','この端末のみ');toast('同期をやめました(この端末のマップは残ります)')}
 function initCloud(){
  const h=location.hash.match(/^#sync=(.+)$/);
  if(h){const code=parseCode(decodeURIComponent(h[1]));history.replaceState(null,'',location.pathname+location.search);
   if(code&&(!SYNC||SYNC.code!==code))setTimeout(()=>modal(`<h3>同期をはじめますか?</h3><p>このリンクの同期コードで、ほかの端末と同じマップを使えるようにします。この端末にあるマップも合わせて同期されます。</p><div class="row"><button class="btn" data-close>やめる</button><button class="btn pri" id="joinOk">同期する</button></div>`,c=>{c.querySelector('#joinOk').onclick=()=>{$('#modal').hidden=true;c.innerHTML='';startSync(code);render()}}),300)}
- if(SYNC){setSync('busy');pull()}else setSync('local','この端末だけに保存');
+ if(SYNC){setSync('busy');pull()}else setSync('local','この端末のみ');
  setInterval(()=>{if(SYNC&&document.visibilityState==='visible'&&navigator.onLine)pull()},15000);
  addEventListener('focus',()=>{if(SYNC)pullSoon(200)});addEventListener('online',()=>{if(SYNC){flushSoon(200);pullSoon(400)}});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveNow();if(SYNC&&dirty.size)flush()}else if(SYNC)pullSoon(200)});
@@ -4360,7 +4377,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v79';
+const APPV='mindmap-v80';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
