@@ -1408,14 +1408,15 @@ const imgsReady=()=>Promise.all(Object.keys(usedImgs(doc)).map(k=>{const im=getI
 let maps=[];try{maps=JSON.parse(LS.get('mm.maps')||'[]');if(!Array.isArray(maps))maps=[]}catch(e){maps=[]}
 /* maps are kept in IndexedDB (room for hundreds of MB). localStorage (about 5 MB) keeps only a light list plus the open map, so the app starts at once. */
 let MAPSREADY=false,MAPLOADING=false,mapsIdbT=null,MAPSIDB=false;
-const liteMaps=()=>maps.map(m=>m.id===curId?m:(({data,thumb,...r})=>({...r,lite:1}))(m));
-function mapsToIdb(now){clearTimeout(mapsIdbT);const go=()=>{mapsIdbT=null;return IDB.put('maps',maps.map(m=>({...m}))).then(ok=>{const was=MAPSIDB;MAPSIDB=!!ok;if(!ok){LS.set('mm.maps',JSON.stringify(maps));warnFull('maps')}else if(!was)persistMaps()})};if(now)return go();mapsIdbT=setTimeout(go,250)}
+const liteMaps=()=>maps.map(m=>m.id===curId?(({bd,...r})=>r)(m):(({data,thumb,bd,...r})=>({...r,lite:1}))(m));
+const lsMaps=()=>maps.map(({bd,...r})=>r);
+function mapsToIdb(now){clearTimeout(mapsIdbT);const go=()=>{mapsIdbT=null;return IDB.put('maps',maps.map(m=>({...m}))).then(ok=>{const was=MAPSIDB;MAPSIDB=!!ok;if(!ok){LS.set('mm.maps',JSON.stringify(lsMaps()));warnFull('maps')}else if(!was)persistMaps()})};if(now)return go();mapsIdbT=setTimeout(go,250)}
 function persistMaps(){
- if(!(IDB.ok&&MAPSREADY))return LS.set('mm.maps',JSON.stringify(maps));
- mapsToIdb();if(!MAPSIDB){LS.set('mm.maps',JSON.stringify(maps));return true} // until the database has confirmed, keep everything here too
+ if(!(IDB.ok&&MAPSREADY))return LS.set('mm.maps',JSON.stringify(lsMaps()));
+ mapsToIdb();if(!MAPSIDB){LS.set('mm.maps',JSON.stringify(lsMaps()));return true} // until the database has confirmed, keep everything here too
  if(LS.set('mm.maps',JSON.stringify(liteMaps())))return true;
  // even the light list does not fit (a huge open map): keep only the list
- LS.set('mm.maps',JSON.stringify(maps.map(({data,thumb,...r})=>({...r,lite:1}))));return true;
+ LS.set('mm.maps',JSON.stringify(maps.map(({data,thumb,bd,...r})=>({...r,lite:1}))));return true;
 }
 async function bootMaps(){
  await IDB.ready;if(!IDB.ok){MAPSREADY=true;return}
@@ -1450,8 +1451,8 @@ async function histNote(id,prev,next){
 function openHistory(id){
  const m=mapById(id);if(!m)return;histGet(id).then(H=>{
   const rows=[...H].reverse();
-  modal(`<h3>🕘 「${esc(mapName(m))}」の履歴</h3><p class="note">10分ごとと、たくさん消えた直前に自動で残しています(最大${HMAX}件)。戻しても、今の状態は「元に戻す」で取り戻せます。</p>
-   <div class="hlist">${rows.length?rows.map((h,i)=>`<div class="hrow"><div><b>${fmtDate(h.t)}</b><small>${h.count}トピック${h.why==='big'?' · たくさん消える直前':''}</small></div><button class="btn sm" data-hv="${i}">中身を見る</button><button class="btn sm pri" data-hr="${i}">この時点に戻す</button></div>`).join(''):'<p class="note">まだ履歴がありません。編集すると自動で残ります。</p>'}</div>
+  modal(`<h3>🕘 「${esc(mapName(m))}」の履歴</h3><p class="note">10分ごと、たくさん消えた直前、同期で置き換わる直前に自動で残しています(最大${HMAX}件)。戻しても、今の状態は「元に戻す」で取り戻せます。</p>
+   <div class="hlist">${rows.length?rows.map((h,i)=>`<div class="hrow"><div><b>${fmtDate(h.t)}</b><small>${h.count}トピック${h.why==='big'?' · たくさん消える直前':h.why==='sync'?' · 同期で置き換わる直前':h.why==='conflict'?' · 別の端末の版':''}</small></div><button class="btn sm" data-hv="${i}">中身を見る</button><button class="btn sm pri" data-hr="${i}">この時点に戻す</button></div>`).join(''):'<p class="note">まだ履歴がありません。編集すると自動で残ります。</p>'}</div>
    <div class="row"><button class="btn" data-close>閉じる</button></div>`,c=>{
    c.querySelectorAll('[data-hv]').forEach(b=>b.onclick=()=>{const h=rows[+b.dataset.hv];let t='';try{const w=(n,d)=>{t+='  '.repeat(d)+'- '+(n.text||(n.img?'(写真)':''))+'\n';(n.children||[]).forEach(x=>w(x,d+1))};w(JSON.parse(h.data),0)}catch(e){}textModal(fmtDate(h.t)+' の中身',t)});
    c.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{const h=rows[+b.dataset.hr];let d;try{d=JSON.parse(h.data)}catch(e){toast('この履歴は読めませんでした');return}
@@ -4104,7 +4105,72 @@ function openExport(){
 $('#bExport').addEventListener('click',e=>{e.stopPropagation();openExport()});
 /* ---------- cloud sync across devices (Supabase, private sync code) ---------- */
 const SB_URL='https://luddhhtgzqmesxlosgok.supabase.co',SB_KEY='sb_publishable_OZQIVjV5kMPM6WjP-Qh2qw_ezUGPPLj';
-const DEV=uid();let syncS='local',firstSync=true,flushT=null,flushing=false,pulling=false,pullRev=0;const dirty=new Set();
+const DEV=uid();let syncS='local',firstSync=true,flushT=null,flushing=false,pulling=false,pullRev=0;
+const dirty=new Set((()=>{try{const a=JSON.parse(LS.get('mm.dirty')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}})());
+{const a=dirty.add.bind(dirty),d=dirty.delete.bind(dirty),c=dirty.clear.bind(dirty),sv=()=>LS.set('mm.dirty',JSON.stringify([...dirty]));dirty.add=x=>{a(x);sv();return dirty};dirty.delete=x=>{const r=d(x);sv();return r};dirty.clear=()=>{c();sv()}}
+/* safe merging: each map remembers which cloud version it was based on (bt). When both this device and another one changed it, nothing is overwritten: the other version is kept as its own map and in the history. */
+function histSave(id,data,why){if(!data||typeof histGet!=='function')return;histGet(id).then(H=>{if(H.some(h=>h.data===data))return;H.push({t:Date.now()-1,data,count:nodeCount(data),why});while(H.length>HMAX)H.splice(H.findIndex(h=>!h.why)>=0?H.findIndex(h=>!h.why):0,1);IDB.put('hist:'+id,H)})}
+function syncDecide(m,v){
+ if(!m)return'add';const vt=v.t||0,mt=m.t||0;
+ if(m.bt==null){if(vt===mt){m.bt=vt;m.bd=v.data;return'skip'}if(mt>vt){m.bt=vt;m.bd=v.data;dirty.add(m.id);return'skip'}return dirty.has(m.id)&&v.data!==m.data?'conflict':'apply'}
+ if(vt<=m.bt)return'skip'; // nothing newer over there (or an old copy): keep ours
+ if(!(mt>m.bt||dirty.has(m.id)))return'apply';
+ if(v.data===m.data){m.bt=vt;m.bd=v.data;m.t=Math.max(mt,vt);dirty.delete(m.id);return'skip'}
+ return'conflict';
+}
+/* 3-way merge of two versions of a map, topic by topic, against the version both started from */
+function merge3(bs,ls,rs){
+ try{
+  const B=JSON.parse(bs),L=JSON.parse(ls),Rr=JSON.parse(rs);if(!B||!L||!Rr||L.id!==Rr.id||B.id!==L.id)return null;
+  const flat=d=>{const M=new Map();
+   const w=(n,p,i,slot)=>{const f={...n};delete f.children;delete f.groups;if(slot==='r'){delete f.roots;delete f.links}
+    M.set(n.id,{f:JSON.stringify(f),pos:JSON.stringify([p,slot]),p,slot,i});
+    (n.children||[]).forEach((c,k)=>w(c,n.id,k,'c'));(n.groups||[]).forEach((g,k)=>w(g,n.id,k,'g'))};
+   w(d,null,0,'r');(d.roots||[]).forEach((r,k)=>w(r,'#R',k,'R'));return M};
+  const mB=flat(B),mL=flat(L),mR=flat(Rr);
+  const pick=(b,l,r)=>l===r?l:b===l?r:b===r?l:l;
+  const ids=[...new Set([...mL.keys(),...mR.keys()])],keep=new Map();
+  for(const id of ids){const b=mB.get(id),l=mL.get(id),r=mR.get(id);let f,pos,i,src;
+   if(l&&r){f=pick(b&&b.f,l.f,r.f);const pb=b&&b.pos;pos=pick(pb,l.pos,r.pos);src=pos===l.pos&&(pos!==r.pos||!(b&&b.pos===l.pos))?l:r;if(l.pos===r.pos)src=b&&b.pos===l.pos&&b.i!==r.i&&b.i===l.i?r:l;i=src.i}
+   else if(l){if(b&&l.f===b.f&&l.pos===b.pos)continue;f=l.f;pos=l.pos;i=l.i;src=l} // the other side deleted it: keep only if it was changed here
+   else{if(b&&r.f===b.f&&r.pos===b.pos)continue;f=r.f;pos=r.pos;i=r.i;src=r}
+   const [p,slot]=JSON.parse(pos);keep.set(id,{o:JSON.parse(f),p,slot,i,li:l?l.i:1e6})}
+  const rootE=keep.get(L.id);if(!rootE)return null;
+  const out=rootE.o;out.children=[];
+  keep.forEach((e,id)=>{if(id!==L.id){e.o.children=e.o.children||[]}});
+  // links: by id, the same rule
+  const lk=d=>new Map((d.links||[]).map(x=>[x.id,JSON.stringify(x)])),kB=lk(B),kL=lk(L),kR=lk(Rr),links=[];
+  new Set([...kL.keys(),...kR.keys()]).forEach(id=>{const b=kB.get(id),l=kL.get(id),r=kR.get(id);let v;if(l&&r)v=pick(b,l,r);else if(l){if(b&&b===l)return;v=l}else{if(b&&b===r)return;v=r}links.push(JSON.parse(v))});
+  if(links.length)out.links=links;
+  const roots=[];const slots=new Map();
+  keep.forEach((e,id)=>{if(id===L.id)return;let par=e.p==='#R'?null:keep.get(e.p);if(e.p!=='#R'&&!par){par=rootE;e.slot='c'}
+   const key=e.p==='#R'?'#R':(par===rootE?L.id:e.p)+'|'+e.slot;if(!slots.has(key))slots.set(key,{par,slot:e.slot,items:[]});slots.get(key).items.push(e)});
+  slots.forEach((s,key)=>{s.items.sort((a,b)=>a.i-b.i||a.li-b.li);const arr=s.items.map(e=>e.o);
+   if(key==='#R'){roots.push(...arr);return}const P=s.par===rootE?out:s.par.o;if(s.slot==='g')P.groups=(P.groups||[]).concat(arr);else P.children=(P.children||[]).concat(arr)});
+  if(roots.length)out.roots=roots;else delete out.roots;
+  // a node pulled under its own descendant would vanish: make sure every kept node is reachable
+  let n=0;const seen=new Set();const w=x=>{if(!x||seen.has(x.id))return;seen.add(x.id);n++;(x.children||[]).forEach(w);(x.groups||[]).forEach(w)};w(out);(out.roots||[]).forEach(w);
+  if(n<keep.size)return null;
+  return JSON.stringify(out);
+ }catch(e){return null}
+}
+function mergeRemote(m,v){
+ // both sides changed: merge topic by topic against the version both started from; if that is not possible, keep both maps
+ const merged=m.bd?merge3(m.bd,m.data,v.data):null;
+ if(!merged){conflictCopy(m,v);m.bd=v.data;return false}
+ histSave(m.id,m.data,'sync');histSave(m.id,v.data,'conflict');
+ m.data=merged;m.count=nodeCount(merged);m.bt=v.t||0;m.bd=v.data;m.t=Math.max(Date.now(),(v.t||0)+1);dirty.add(m.id);persistMaps();
+ toast(`「${m.title||m.name||'マップ'}」を別の端末の変更と合流しました(両方の追加を残しています。履歴からそれぞれの版にも戻せます)`);return true;
+}
+function conflictCopy(m,v){
+ const id=uid(),now=Date.now(),nm=(m.title||v.title||v.name||m.name||'マップ');
+ maps.push({id,data:v.data,name:v.name||m.name,title:nm+'(別の端末の版 '+fmtDate(v.t||now)+')',t:now,created:now,count:v.count||nodeCount(v.data),thumb:v.thumb||''});
+ try{const im=loadImgs(m.id);if(im&&Object.keys(im).length)imgSave(id,{...im})}catch(e){}
+ histSave(m.id,v.data,'conflict');
+ m.bt=v.t||0;m.t=Math.max(Date.now(),(v.t||0)+1);dirty.add(m.id);dirty.add(id);
+ toast(`「${nm}」が別の端末でも同時に変更されていました。こちらの内容はそのまま、別の端末の内容は「${nm}(別の端末の版)」として残しました`);
+}
+
 let SYNC=null;try{SYNC=JSON.parse(LS.get('mm.sync')||'null');if(!SYNC||typeof SYNC.code!=='string')SYNC=null}catch(e){SYNC=null}
 let upImg=new Set();try{upImg=new Set(JSON.parse(LS.get('mm.cimg')||'[]'))}catch(e){}
 const SYNCMSG={local:'この端末だけに保存',busy:'同期中…',ok:'同期済み',off:'同期できません'};
@@ -4120,17 +4186,22 @@ async function upImgs(m){
   await rpc('mindmap_img_put',{p_secret:SYNC.code,p_key:k,p_body:b});upImg.add(k);LS.set('mm.cimg',JSON.stringify([...upImg]))}
 }
 async function flush(){
- if(!SYNC||flushing||!dirty.size)return;flushing=true;setSync('busy');let failed=false;
+ if(!SYNC||flushing||!dirty.size)return;
+ if(!pulling){try{await pull()}catch(e){}} // merge what other devices sent before sending ours
+ if(flushing||!dirty.size)return;flushing=true;setSync('busy');let failed=false,rejected=false;
  for(const id of [...dirty]){
   const m=maps.find(x=>x.id===id);
   try{
    if(!m)await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:{id,gone:true,t:Date.now(),dev:DEV},p_t:Date.now()});
    else if(!m.sample){await upImgs(m);const b={id:m.id,data:m.data||'',name:m.name||'',t:m.t||Date.now(),created:m.created||m.t||Date.now(),pin:!!m.pin,count:m.count||0,thumb:m.thumb||'',dev:DEV};if(m.title)b.title=m.title;if(m.del)b.del=m.del;
-    await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:b,p_t:b.t})}
+    const ok=await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:b,p_t:b.t});
+    if(ok===false){rejected=true;continue} // the cloud has a newer version: fetch it and merge instead of losing either
+    m.bt=b.t;m.bd=b.data}
    dirty.delete(id);
   }catch(e){failed=true;if(/too large/.test(e.message)){dirty.delete(id);toast(`「${mapName(m)}」は大きすぎて同期できません`)}else break}
  }
  flushing=false;
+ if(rejected&&!failed){flushing=false;pullRev=0;await pull();if(dirty.size)flushSoon(800);return}
  if(failed){setSync('off',offMsg());setTimeout(()=>flushSoon(),20000)}else{setSync('ok');pullSoon(400)}
  if(dirty.size&&!failed)flushSoon(600);
 }
@@ -4155,14 +4226,17 @@ function applyRemoteCur(m){
  try{doc=JSON.parse(m.data);hist=[];fut=[];if(!JSON.stringify(doc).includes(`"${sel}"`))sel=doc.id;IMGS={...IMGS,...loadImgs(curId)};render();ensureImgs();toast('別の端末での変更を反映しました')}catch(e){}
 }
 function onCloudMaps(snap){
+ if(typeof saveT!=='undefined'&&saveT&&!editing)saveNow();
  const cloud={};snap.docs.forEach(d=>{const v=d.data();if(v&&typeof v.id==='string')cloud[v.id]=v});
  let changed=false,cur=null;
  for(const v of Object.values(cloud)){
   const m=maps.find(x=>x.id===v.id);
   if(v.gone){if(m){maps=maps.filter(x=>x!==m);imgDel(v.id);changed=true;if(v.id===curId)cur='gone'}continue}
   if(v.dev===DEV&&m)continue;
-  if(!m||((v.t||0)>(m.t||0)&&!dirty.has(v.id))){
-   const nm={id:v.id,data:v.data,name:v.name,t:v.t,created:v.created,pin:!!v.pin,count:v.count,thumb:v.thumb};if(v.title)nm.title=v.title;if(v.del)nm.del=v.del;
+  const dec=syncDecide(m,v);if(dec==='conflict'){mergeRemote(m,v);changed=true;if(v.id===curId)cur='upd';continue}
+  if(dec==='add'||dec==='apply'){
+   if(m&&m.data&&m.data!==v.data)histSave(m.id,m.data,'sync'); // keep what was here, so a sync can always be undone
+   const nm={id:v.id,data:v.data,name:v.name,t:v.t,created:v.created,pin:!!v.pin,count:v.count,thumb:v.thumb,bt:v.t||0,bd:v.data};if(v.title)nm.title=v.title;if(v.del)nm.del=v.del;
    if(m){delete m.title;delete m.del;Object.assign(m,nm)}else maps.push(nm);changed=true;if(v.id===curId)cur='upd';
   }
  }
@@ -4224,7 +4298,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v76';
+const APPV='mindmap-v77';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
