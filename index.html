@@ -72,8 +72,31 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .mmore{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
 .mmore[hidden]{display:none}
 .fmcrumb{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:14px}.fmcrumb b{font-size:15px}
-.mc.fold{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;min-height:118px;padding:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:color-mix(in srgb,#E0A030 9%,var(--panel))}
-.mc.fold:hover{border-color:var(--acc)}.mc.fold .fic{font-size:34px;line-height:1;margin-bottom:auto}.mc.fold .mn{font-weight:800;font-size:14px}.mc.fold .mm{font-size:12px;color:var(--mute)}
+.mc.fold{display:block;min-height:128px;padding:0;background:color-mix(in srgb,var(--fc,#E0A030) 11%,var(--panel));border-color:color-mix(in srgb,var(--fc,#E0A030) 35%,var(--line))}
+.mc.fold::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--fc,#E0A030)}
+.fopen{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;height:100%;min-height:128px;padding:14px 14px 12px 18px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.fopen .fic{font-size:32px;line-height:1;margin-bottom:auto}.fopen .mn{font-weight:800;font-size:14px;line-height:1.3}.fopen .mm{font-size:12px;color:var(--mute)}
+.mc.fold:hover{border-color:var(--fc)}
+.dps{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0 0}.mopen .dps{padding:2px 10px 0}
+.dp{font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;line-height:1.4}
+.dp.due{background:color-mix(in srgb,#E0A030 20%,var(--panel));color:#9A6400}.dp.nw{background:color-mix(in srgb,#3B82F6 15%,var(--panel));color:#1D5FD0}.dp.ok{background:color-mix(in srgb,#3BA55D 15%,var(--panel));color:#237A43}
+.fmcrumb{flex-wrap:wrap}.fmpath{display:flex;align-items:center;flex-wrap:wrap;gap:2px;min-width:0}
+.fmseg{border:1px solid transparent;background:none;font:inherit;color:var(--mute);padding:6px 8px;border-radius:10px;cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fmseg:hover{background:var(--soft)}.fmseg.on{color:var(--ink);font-weight:800}.fmsep{color:var(--mute)}
+.dropok{outline:3px solid var(--acc);outline-offset:2px;background:color-mix(in srgb,var(--acc) 12%,var(--panel))!important}
+.mc.drag{opacity:.45}
+.mgrid.selm .mc{cursor:pointer}.mgrid.selm .mc.on{outline:3px solid var(--acc);outline-offset:-1px}
+.mc .ck{position:absolute;right:8px;top:8px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;pointer-events:none}
+.mc.on .ck{background:var(--acc);border-color:var(--acc)}
+.fmsel{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 10px;margin:0 0 10px;border:1px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+.fmpkl{display:flex;flex-direction:column;gap:2px;max-height:min(55vh,460px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:4px;margin:6px 0 10px}
+.fmpk{border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:11px 14px;border-radius:9px;cursor:pointer}.fmpk:hover{background:var(--soft)}
+.fmact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}.fmact .btn{justify-content:flex-start}
+.fmh4{margin:14px 0 6px;font-size:13px}.fmh4 small{font-weight:400;color:var(--mute);margin-left:6px}
+.fmico{display:flex;flex-wrap:wrap;gap:4px}.fmi{width:42px;height:42px;font-size:22px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}.fmi.on{border:2px solid var(--acc);background:var(--soft)}
+.fmcol{display:flex;flex-wrap:wrap;gap:8px}.fmc{width:34px;height:34px;border-radius:50%;border:3px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer}.fmc.on{box-shadow:0 0 0 3px var(--ink)}
+.mqfq{font-weight:700}
+@media(max-width:560px){.fmact{grid-template-columns:1fr}}
 .fmmv{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}.fmmv[hidden]{display:none}
 
 .fms{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
@@ -1553,7 +1576,8 @@ function openHistory(id){
     if(id!==curId){m.data=h.data;m.t=Date.now();m.count=h.count;persistMaps();openDoc(d,id)}else{push();doc=d;sel=doc.id;selLn=null;msel.clear();render();queueSave();fit()}
     toast(`${fmtDate(h.t)} の状態に戻しました(「元に戻す」で取り消せます)`)})})});
 }
-function saveNow(){clearTimeout(saveT);if(MAPLOADING)return;let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id);histNote(m.id,m.data,dt)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
+var NEWF='';
+function saveNow(){clearTimeout(saveT);if(MAPLOADING)return;let m=maps.find(x=>x.id===curId);if(!m){m={id:curId,created:Date.now()};if(NEWF){m.folder=NEWF;NEWF=''}maps.unshift(m)}const dt=ser();if(m.data!==dt){m.t=Date.now();if(typeof markDirty==='function')markDirty(m.id);histNote(m.id,m.data,dt)}m.data=dt;m.name=doc.text||'無題';m.count=countNodes(doc);if(!m.created)m.created=m.t||Date.now();
  const ok1=IMGREADY?imgSave(curId,usedImgs(doc)):true,ok2=persistMaps();LS.set('mm.cur',curId);
  if(!ok2)warnFull('maps');else if(!ok1)warnFull('photo')
  const st=$('#saveState');if(st)st.textContent=ok2?'保存済み '+fmtDate(Date.now()).split(' ')[1]:'保存できませんでした'}
@@ -2833,7 +2857,7 @@ document.addEventListener('pointerdown',e=>{const m=$('#memMore');if(m&&!m.hidde
 const memTap={undo:null};
 function memPlace(){const host=OL.on&&OL.only?$('#outl'):stage;['#memBar','#memQ','#popMemo'].forEach(q=>{const e=$(q);if(e&&e.parentNode!==host)host.appendChild(e)})}
 function memToggle(v){
- MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.peek.clear();MEM.edit=!allTopics().some(isCard)}else{if(ST)stEnd(true);memGrHide();MEM.edit=false}
+ MEM.on=v===undefined?!MEM.on:v;if(MEM.on){if(editing)commit();MEM.peek.clear();MEM.edit=!allTopics().some(isCard)}else{if(ST)stEnd(true);FQ=null;memGrHide();MEM.edit=false}
  memPlace();document.body.classList.toggle('mempick',MEM.on&&MEM.edit&&MEM.tap!=='edit');$('#memBar').hidden=!MEM.on;$('#bMem').setAttribute('aria-pressed',MEM.on);document.body.classList.toggle('memon',MEM.on);
  render();memPaint();if(OL.on)olRender(true);
  
@@ -2855,7 +2879,7 @@ function stStart(free){
  const mix=a=>MEM.ord==='random'?a.map(n=>[Math.random(),n]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]):a;
  let list;
  if(free)list=mix(L).map(n=>n.id);
- else{const c=srsCounts(L,now);const rv=mix(L.filter(n=>qOf(n)==='r'&&n.sr.due<=today)).sort((a,b)=>a.sr.due-b.sr.due).slice(0,SRS.revDay),nw=mix(L.filter(n=>qOf(n)==='n')).slice(0,c.nw);
+ else{const c=srsCounts(L,now);const rv=mix(L.filter(n=>qOf(n)==='r'&&n.sr.due<=today)).sort((a,b)=>a.sr.due-b.sr.due).slice(0,SRS.revDay),nw=mix(L.filter(n=>qOf(n)==='n')).slice(0,FQ&&fqIn(curId)?Math.min(c.nw,fqLeft()):c.nw);
   list=srsMix(rv,nw).map(n=>n.id);
   if(!list.length&&!L.some(n=>(qOf(n)==='l'||qOf(n)==='rl')&&n.sr.due<=now+SRS.ahead*MIN)){stEmptyInfo(L);return}}
  MEM.peek.clear();memGrHide();closePops();
@@ -2916,7 +2940,7 @@ function stUndo(){if(!ST||!ST.undo.length)return;const u=ST.undo.pop(),n=index[u
  if(!ST.free){if(u.sr)n.sr=u.sr;else delete n.sr;queueSave()}ST.list=u.list;ST.again=u.again;ST.res=u.res;ST.done=u.done;
  if(ST.cur&&ST.cur!==n.id)ST.list.unshift(ST.cur);ST.cur=n.id;ST.shown=true;sel=n.id;render();stCam(n);stPaint();if(OL.on)olRender(true);toast('ひとつ前の答えを取り消しました')}
 function stDone(){ST.cur=null;ST.t1=Date.now();clearInterval(stTick.h);sel=null;render();stPaint();if(OL.on)olRender(true)}
-function stEnd(quiet){clearInterval(stTick.h);ST=null;document.body.classList.remove('memq');$('#memQ').hidden=true;render();memPaint();if(OL.on)olRender(true);if(!quiet)toast('学習を終わりました')}
+function stEnd(quiet){clearInterval(stTick.h);if(!quiet)FQ=null;ST=null;document.body.classList.remove('memq');$('#memQ').hidden=true;render();memPaint();if(OL.on)olRender(true);if(!quiet)toast('学習を終わりました')}
 function stTick(){const e=$('#mqTm');if(e&&ST)e.textContent=mqTime(Date.now()-ST.t0)}
 const mqTime=ms=>{const s=Math.round(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 // the question for a card: the path to it, and the words on its line (or on the branch it hangs from)
@@ -2929,12 +2953,14 @@ function stPaint(){
  const L=[...ST.ids].map(id=>index[id]).filter(Boolean),now=Date.now();
  if(!ST.cur){
   const tot=ST.done,r=ST.res,pct=tot?Math.round((r[2]+r[3]+r[4])/tot*100):0,c=srsCounts(L,now);
+  const fq=!ST.free&&FQ&&fqIn(curId),fx=fq?fqNext(curId):null;if(fq)c.nw=Math.min(c.nw,fqLeft());
   let next=null;if(!ST.free){const today=srsDay(now);L.forEach(n=>{const s=n.sr;if(!s||s.q==='n'||s.q==='r'&&s.due>today)return;const t=s.q==='r'?0:s.due-now;if(next==null||t<next)next=t})}
   box.innerHTML=`<div class="mqtop"><span class="mqttl">${ST.free?'自由練習':'今日の学習'} おつかれさま 🎉</span><span class="grow"></span><span>${mqTime((ST.t1||now)-ST.t0)}</span><button class="ib2" data-q="end" aria-label="終わる">✕</button></div>
    <div class="mqans">${tot?`${tot}枚 · 正答率 ${pct}%`:'今日のカードはありません'}</div>
    <div class="mqsum"><span class="g1">${r[1]}<small>もう一度</small></span><span class="g2">${r[2]}<small>難しい</small></span><span class="g3">${r[3]}<small>正解</small></span><span class="g4">${r[4]}<small>簡単</small></span></div>
    ${ST.free?'':`<div class="mqctx">${next!=null?`学習中のカードは ${Math.max(1,Math.round(next/MIN))}分後にまた出ます。`:''}残り: 新規 ${c.nw} · 復習 ${c.rv}</div>`}
-   <div class="mqact">${!ST.free&&(c.nw||c.rv||next!=null&&next<=SRS.ahead*MIN)?`<button class="btn pri" data-q="more">続ける <kbd>Enter</kbd></button>`:''}<button class="btn" data-q="free">自由練習(記録しない)</button><span class="grow"></span><button class="btn${ST.free?' pri':''}" data-q="end">終わる</button></div>`;
+   ${fq?`<div class="mqctx mqfq">📁 ${esc(fmBase(FQ.f))}: ${fx?`次は「${esc(mapName(fx))}」`:'このフォルダの今日の分は終わりました 🎉'}</div>`:''}
+   <div class="mqact">${fx?`<button class="btn pri" data-q="fnext">次のマップへ › <kbd>Enter</kbd></button>`:''}${!ST.free&&(c.nw||c.rv||next!=null&&next<=SRS.ahead*MIN)?`<button class="btn${fx?'':' pri'}" data-q="more">続ける${fx?'':' <kbd>Enter</kbd>'}</button>`:''}<button class="btn" data-q="free">自由練習(記録しない)</button><span class="grow"></span><button class="btn${ST.free?' pri':''}" data-q="end">終わる</button></div>`;
   return}
  if(MEM.edit){const k=cardList(scopeTop()).length;box.innerHTML=`<div class="mqtop"><span class="mqttl">▬ マスクを編集中</span><span class="mqst">カード ${k}枚 · 学習は一時停止</span><span class="grow"></span><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる">✕</button></div>
    <div class="mqhelp">トピックをタップでマスクを付け外し。ダブルタップで文字を直せます。新しく付けたマスクも、このあと出題されます。</div>
@@ -2996,7 +3022,7 @@ $('#memQ').addEventListener('click',e=>{if(!ST)return;const b=e.target.closest('
  if(q==='hint'){ST.hint=true;stPaint();return}
  if(q==='peek'){stPeek(true);return}if(q==='unpeek'){stPeek(false);return}
  if(q==='eda')stEditCard('a');else if(q==='edq')stEditCard('q');else if(q==='mkedit')stMaskEdit();else if(q==='mkdone')stMaskDone();else if(q==='mkall')memMarkAll();else if(q==='mkleaf')memMarkLeaves();else if(q==='mkclr')memClearMasks();else if(q==='back')stBack();else if(q==='show')stReveal();else if(q==='undo')stUndo();else if(q==='stop'){if(ST.done)stDone();else stEnd()}else if(q==='end')stEnd();
- else if(q==='more'){const f=ST.free;stEnd(true);stStart(f)}else if(q==='free'){stEnd(true);stStart(true)}});
+ else if(q==='more'){const f=ST.free;stEnd(true);stStart(f)}else if(q==='fnext'){const nx=fqNext(curId);if(nx){stEnd(true);fqOpen(nx)}else stPaint()}else if(q==='free'){stEnd(true);stStart(true)}});
 window.addEventListener('keydown',e=>{
  if(!ST||e.isComposing||editing)return;const t=e.target;if(t&&t!==ed&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(!$('#modal').hidden)return;const k=e.key;let used=true;
  if(MEM.edit){if(k==='Escape'){e.preventDefault();e.stopPropagation();stMaskDone()}return}
@@ -3005,7 +3031,7 @@ window.addEventListener('keydown',e=>{
  else if(k==='Escape'){if(!ST.cur)stEnd();else if(ST.done)stDone();else stEnd()}
  else if(ST.cur&&(k==='m'||k==='M'))stPeek(true)
  else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z')stUndo();
- else if(!ST.cur){if(k==='Enter'){const b=$('#memQ [data-q=more]')||$('#memQ [data-q=end]');b&&b.click()}else used=false}
+ else if(!ST.cur){if(k==='Enter'){const b=$('#memQ [data-q=fnext]')||$('#memQ [data-q=more]')||$('#memQ [data-q=end]');b&&b.click()}else used=false}
  else if(k==='e'||k==='E'){stEditCard('a')}
  else if(!ST.shown){if(k===' '||k==='Enter')stReveal();else used=false}
  else{if(/^[1-4]$/.test(k))stAnswer(+k);else if(k===' '||k==='Enter')stAnswer(3);else used=false}
@@ -3221,7 +3247,7 @@ function pickMap(n){
   c.querySelector('#pmNew').onclick=()=>{
    // a new map whose centre is this topic; it opens right away, with a way back
    const id=uid(),r=N((n.text||'新しいマップ').slice(0,60),{color:ROOTC});push();n.ml=id;queueSave();saveNow();
-   maps.push({id,data:JSON.stringify(r),name:r.text,title:'',t:Date.now(),created:Date.now(),count:1});if(typeof markDirty==='function')markDirty(id);persistMaps();
+   {const cf=(maps.find(x=>x.id===curId)||{}).folder,rec={id,data:JSON.stringify(r),name:r.text,title:'',t:Date.now(),created:Date.now(),count:1};if(cf)rec.folder=cf;maps.push(rec)}if(typeof markDirty==='function')markDirty(id);persistMaps();
    $('#modal').hidden=true;c.innerHTML='';openMapById(id);toast('新しいマップを作ってつなぎました。左上から元のマップに戻れます')};
  });
 }
@@ -3291,7 +3317,7 @@ function sendGo(ts,rs,st,name){
  if(st.dest==='new'){
   const {root,ims}=sendBuild(ts,rs,name);id=uid();title=root.text;
   if(Object.keys(ims).length)imgSave(id,ims);
-  maps.push({id,data:JSON.stringify(root),name:root.text,title:'',t:Date.now(),created:Date.now(),count:countNodes(root)});
+  {const cf=(maps.find(x=>x.id===curId)||{}).folder,rec={id,data:JSON.stringify(root),name:root.text,title:'',t:Date.now(),created:Date.now(),count:countNodes(root)};if(cf)rec.folder=cf;maps.push(rec)}
  }else{
   const m=mapById(st.to);if(!m){toast('送り先のマップが見つかりません');return}let d;try{d=JSON.parse(m.data)}catch(e){toast('送り先のマップを読めませんでした');return}
   id=m.id;title=mapName(m);const {root,ims}=sendBuild(ts,rs,'');const add=one=>{const mp={};reid(one,mp);return mp};
@@ -3409,14 +3435,14 @@ function tplCards(){
  return TPL.map((t,i)=>{const key=i+'|'+startTheme;if(!t.blank&&!tplThumbs[key])tplThumbs[key]=thumbOf(tplRoot(t),{},{w:640,h:400});const meta=tplMeta(t);
   return`<button class="tpc${t.blank?' tpk':''}" data-tpl="${i}">${t.blank?'<span class="tpi tpb"><span>＋</span></span>':`<img class="tpi" src="${tplThumbs[key]}" alt="">`}<span class="tpt"><b>${esc(t.n)}</b><small>${esc(t.d)}</small>${meta?`<span class="tpm">${meta}</span>`:''}</span></button>`}).join('');
 }
-function openStart(first){
+function openStart(first,folder){NEWF='';const nf=folder||'';
  // handwriting fonts for the template pictures arrive a moment later: redraw those pictures then
  [...new Set(TPL.map(t=>{try{return t.blank?null:(t.f().theme||null)}catch(e){return null}}).filter(Boolean))].map(k=>THEMES[k]).filter(t=>t&&t.font&&!document.fonts.check(`${t.fwt||400} 20px "${t.font}"`,'あ')).forEach(t=>ensureFont(t).then(ok=>{if(!ok)return;
   for(const k in tplThumbs)delete tplThumbs[k];const g=document.getElementById('tplG');if(g)g.innerHTML=tplCards()}));
  closePops();if(editing)commit();
  const recent=liveMaps().filter(m=>m.id!==curId&&!m.sample).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,4);
  const themes=['std','note','grid','chalk','kraft','pastel','vivid','night'];
- modal(`<div class="st"><h3>${first?'ようこそ 👋 どうやって始めますか？':'新しいマップを作る'}</h3>
+ modal(`<div class="st"><h3>${first?'ようこそ 👋 どうやって始めますか？':'新しいマップを作る'}</h3>${nf?`<p class="note">📁 「${esc(fmLabel(nf))}」に作ります</p>`:''}
  <div class="stg">
   ${AI.ready()?`<button class="stc ai" data-st="ai"><span class="sti">✨</span><b>AIで作る</b><small>文章・ノートの写真・スライドから自動でマップに</small></button>`:''}
   <button class="stc" data-st="tpl"><span class="sti">🧩</span><b>テンプレートから</b><small>型に沿って埋めていく</small></button>
@@ -3428,7 +3454,7 @@ function openStart(first){
  ${recent.length?`<div class="str"><span class="note">最近のマップ</span>${recent.map(m=>`<button class="strm" data-open="${m.id}">${esc(mapName(m))}</button>`).join('')}</div>`:''}
  <div class="row"><button class="btn" data-close>${first?'サンプルを見る':'やめる'}</button></div></div>`,c=>{
   c.classList.add('wide');
-  const fresh=root=>{$('#modal').hidden=true;c.innerHTML='';if(startTheme==='std')delete root.theme;else if(startTheme!=='auto')root.theme=startTheme;openDoc(root,null,false);applyTheme();render();setTimeout(fit,40)};
+  const fresh=root=>{NEWF=nf;$('#modal').hidden=true;c.innerHTML='';if(startTheme==='std')delete root.theme;else if(startTheme!=='auto')root.theme=startTheme;openDoc(root,null,false);applyTheme();render();setTimeout(fit,40)};
   c.querySelector('.stt').addEventListener('click',e=>{const b=e.target.closest('[data-sth]');if(!b)return;startTheme=b.dataset.sth;c.querySelectorAll('.stth').forEach(x=>x.classList.toggle('on',x===b));const g=document.getElementById('tplG');if(g){const th=THEMES[startTheme];if(th&&th.font&&!document.fonts.check(`${th.fwt||400} 20px "${th.font}"`,'あ'))ensureFont(th).then(()=>{for(const k in tplThumbs)if(k.endsWith('|'+startTheme))delete tplThumbs[k];const g2=document.getElementById('tplG');if(g2)g2.innerHTML=tplCards()});g.innerHTML=tplCards()}});
   c.querySelector('.st').addEventListener('click',e=>{
    const o=e.target.closest('[data-open]');if(o){$('#modal').hidden=true;c.innerHTML='';openMapById(o.dataset.open,{back:true});return}
@@ -3436,8 +3462,8 @@ function openStart(first){
    const b=e.target.closest('[data-st]');if(!b)return;const k=b.dataset.st;
    if(k==='tpl'){const p=c.querySelector('#stTpl');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest',behavior:'smooth'})}
    else if(k==='blank'){fresh(N('',{color:ROOTC}));startEdit(doc,false)}
-   else if(k==='text'){$('#modal').hidden=true;c.innerHTML='';outlineModal()}
-   else if(k==='ai'){$('#modal').hidden=true;c.innerHTML='';AIO.mode='new';aiSaveOpts();if(startTheme!=='std'&&startTheme!=='auto')AIO.theme=startTheme;else delete AIO.theme;openAI()}
+   else if(k==='text'){NEWF=nf;$('#modal').hidden=true;c.innerHTML='';outlineModal()}
+   else if(k==='ai'){NEWF=nf;$('#modal').hidden=true;c.innerHTML='';AIO.mode='new';aiSaveOpts();if(startTheme!=='std'&&startTheme!=='auto')AIO.theme=startTheme;else delete AIO.theme;openAI()}
   });
  });
 }
@@ -4101,14 +4127,95 @@ const TPL=(()=>{
  {n:'サンプル',d:'保育園の例(機能の見本)',f:()=>sample(),s:1}]})();
 TPL.forEach(t=>{if(t.post){const f=t.f;t.f=()=>{const r=f();t.post(r);return r}}});
 const tplThumbs={};
-let fmTab='list',fmQ='',fmSort=LS.get('mm.sort')||'t',fmFolder=LS.get('mm.fmf')||'';
-// folders: a map's folder is a name on the map (synced with it); empty folders made here are remembered on this device
+let fmTab='list',fmQ='',fmSort=LS.get('mm.sort')||'t',fmFolder=LS.get('mm.fmf')||'',FSEL=null,FDRAG=null;
+// folders: a map's folder is a path on the map ("科目/Day 1"), synced with it. Empty folders, and each folder's colour and icon,
+// are remembered on this device.
 const fmEmpty=()=>{try{return JSON.parse(LS.get('mm.folders')||'[]')}catch(e){return[]}};
-const fmFolders=()=>{const set=new Set(fmEmpty());live().forEach(m=>{if(m.folder)set.add(m.folder)});return[...set].sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}))};
-const fmSetEmpty=a=>LS.set('mm.folders',JSON.stringify([...new Set(a)]));
-const fmGo=f=>{fmFolder=f||'';LS.set('mm.fmf',fmFolder)};
-function fmMove(m,f){if(f)m.folder=f;else delete m.folder;touch(m);persistMaps()}
-function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
+const fmSetEmpty=a=>LS.set('mm.folders',JSON.stringify([...new Set(a.filter(Boolean))]));
+const fmClean=v=>(v||'').replace(/[\/／]+/g,'／').replace(/\s+/g,' ').trim().slice(0,60);
+const fmUp=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
+const fmBase=p=>p.slice(p.lastIndexOf('/')+1);
+const fmJoin=(a,b)=>a&&b?a+'/'+b:a||b||'';
+const fmUnder=(f,p)=>!p||f===p||f.startsWith(p+'/');
+const fmCmp=(a,b)=>a.localeCompare(b,'ja',{numeric:true});
+const fmFolders=()=>{const set=new Set(),add=p=>{for(let q=p;q;q=fmUp(q))set.add(q)};fmEmpty().forEach(add);live().forEach(m=>{if(m.folder)add(m.folder)});return[...set].sort(fmCmp)};
+const fmKids=(p,FL)=>(FL||fmFolders()).filter(f=>f!==p&&fmUp(f)===p);
+const fmLabel=p=>p.split('/').join(' › ');
+const fmGo=f=>{fmFolder=f||'';LS.set('mm.fmf',fmFolder);if(FSEL){FSEL.m.clear();FSEL.f.clear()}};
+function fmMove(m,f,noSave){if((m.folder||'')===(f||''))return;if(f)m.folder=f;else delete m.folder;touch(m);if(!noSave)persistMaps()}
+const FMC=['#E0A030','#3B82F6','#3BA55D','#E0457B','#8B5CF6','#14B8A6','#F97316','#64748B'];
+const FMI=['📁','📚','🧠','🦠','🧬','🫀','🫁','🦴','👁️','💊','🩺','🔬','🧪','🩸','📝','⭐'];
+const fmMetaAll=()=>{try{return JSON.parse(LS.get('mm.fmeta')||'{}')||{}}catch(e){return{}}};
+const fmMetaSet=o=>LS.set('mm.fmeta',JSON.stringify(o));
+// a folder without its own colour takes its parent's; a subject without one gets a colour from its name
+function fmMeta(p){const M=fmMetaAll();let c=null;for(let q=p;q&&!c;q=fmUp(q))c=M[q]&&M[q].c;
+ if(!c){let h=0;for(const ch of p.split('/')[0])h=(h*31+ch.codePointAt(0))>>>0;c=FMC[h%FMC.length]}return{c,ic:M[p]&&M[p].ic||'📁'}}
+// every folder path goes through fn: the maps' folders, the empty folders, the colours, the open folder
+function fmRemap(fn,drop){
+ live().forEach(m=>{if(m.folder){const v=fn(m.folder);if(v!==m.folder)fmMove(m,v,true)}});persistMaps();
+ fmSetEmpty(fmEmpty().map(fn));const M=fmMetaAll(),M2={};Object.keys(M).forEach(k=>{if(k===drop)return;const v=fn(k);if(v&&!M2[v])M2[v]=M[k]});fmMetaSet(M2);
+ const cur=fmFolder;fmGo(cur?fn(cur):'')}
+function fmRename(old,nw){if(!old||!nw||nw===old||nw.startsWith(old+'/'))return false;fmRemap(f=>f===old?nw:f.startsWith(old+'/')?nw+f.slice(old.length):f);return true}
+function fmDissolve(p){const par=fmUp(p);fmRemap(f=>f===p?par:f.startsWith(p+'/')?fmJoin(par,f.slice(p.length+1)):f,p)}
+function fmTrash(p){const L=live().filter(m=>m.folder&&fmUnder(m.folder,p));L.forEach(m=>{m.del=Date.now();m.pin=false;touch(m)});persistMaps();
+ if(L.some(m=>m.id===curId)){const nx=live().sort((a,b)=>(b.t||0)-(a.t||0))[0];curId=null;if(nx)openDoc(JSON.parse(nx.data),nx.id);else openDoc(sample(),null,true)}
+ fmSetEmpty(fmEmpty().filter(f=>!fmUnder(f,p)));const M=fmMetaAll();Object.keys(M).forEach(k=>{if(fmUnder(k,p))delete M[k]});fmMetaSet(M);
+ if(fmFolder&&fmUnder(fmFolder,p))fmGo(fmUp(p));return L.length}
+// maps and folders into a folder (''= the top); a folder never goes into itself
+function fmMoveItems(it,dest){let k=0;
+ (it.f||[]).forEach(f=>{if(fmUnder(dest,f))return;const nw=fmJoin(dest,fmBase(f));if(nw!==f&&fmRename(f,nw))k++});
+ (it.m||[]).forEach(id=>{const m=maps.find(x=>x.id===id);if(m&&(m.folder||'')!==dest){fmMove(m,dest,true);k++}});persistMaps();return k}
+/* -- what is due in each map, read from its saved data (for the list and for studying a whole folder) -- */
+const DUEC=new Map();
+function dueOf(m){const now=Date.now(),today=srsDay(now),k=(m.t||0)+'|'+today+'|'+Math.floor(now/(5*MIN))+'|'+(m.data||'').length,c=DUEC.get(m.id);if(c&&c.k===k)return c.v;
+ const v={c:0,due:0,nw:0,nd:0};
+ try{const R=JSON.parse(m.data),f=n=>{if(!n)return;if(n!==R&&n.mk===1&&n.kind!=='g'&&n.kind!=='j'&&n.kind!=='r'&&((n.text||'').trim()||n.img)){v.c++;const s=n.sr;
+   if(!s||!s.q||s.q==='n')v.nw++;else if(s.q==='r'?s.due<=today:s.due<=now+SRS.ahead*MIN)v.due++;if(s&&s.f===today)v.nd++}(n.children||[]).forEach(f)};
+  f(R);(R.roots||[]).forEach(f)}catch(e){}
+ DUEC.set(m.id,{k,v});return v}
+function dueIn(p){const v={c:0,due:0,nw:0,nd:0,n:0};live().forEach(m=>{if(m.folder&&fmUnder(m.folder,p)){const d=dueOf(m);v.c+=d.c;v.due+=d.due;v.nw+=d.nw;v.nd+=d.nd;v.n++}});return v}
+const duePills=d=>!d.c?'':(d.due?`<span class="dp due">復習 ${d.due}</span>`:'')+(d.nw?`<span class="dp nw">新規 ${d.nw}</span>`:'')+(!d.due&&!d.nw?'<span class="dp ok">✓ 今日の分は完了</span>':'');
+/* -- studying a whole folder: one map after another, Anki-style — reviews of every map, new cards up to one daily limit for the folder -- */
+var FQ=null;
+const fqMaps=p=>live().filter(m=>m.folder&&fmUnder(m.folder,p)&&m.data!=null).sort((a,b)=>fmCmp(a.folder,b.folder)||fmCmp(mapName(a),mapName(b)));
+const fqLeft=()=>{if(!FQ)return SRS.newDay;saveNow();return Math.max(0,SRS.newDay-fqMaps(FQ.f).reduce((a,m)=>a+dueOf(m).nd,0))};
+const fqHas=(m,left)=>{const d=dueOf(m);return d.due>0||d.nw>0&&left>0};
+const fqIn=id=>{const m=FQ&&maps.find(x=>x.id===id);return!!(m&&!m.del&&m.folder&&fmUnder(m.folder,FQ.f))};
+function fqNext(from){if(!FQ)return null;const left=fqLeft(),L=fqMaps(FQ.f),i=L.findIndex(m=>m.id===from);return[...L.slice(i+1),...L.slice(0,Math.max(0,i))].find(m=>fqHas(m,left))||null}
+function fqOpen(m){$('#modal').hidden=true;$('#mcard').innerHTML='';if(m.id!==curId){try{openDoc(JSON.parse(m.data),m.id)}catch(e){FQ=null;toast('開けませんでした');return}}memToggle(true);stStart(false)}
+function fmStudy(p){FQ={f:p};const left=fqLeft(),L=fqMaps(p).filter(x=>fqHas(x,left));
+ if(!L.length){FQ=null;toast(dueIn(p).c?'このフォルダの今日の分は終わっています':'このフォルダにはまだカード(マスク)がありません');return}
+ fqOpen(L[0]);toast(`📁 「${fmBase(p)}」をまとめて復習します(${L.length}マップ)`)}
+/* -- choosing a folder -- */
+function fmPick(title,excl,cb){const FL=fmFolders(),bad=f=>excl.some(x=>fmUnder(f,x)),rows=[];
+ const tree=(p,dep)=>fmKids(p,FL).forEach(f=>{if(bad(f))return;rows.push(`<button class="fmpk" data-to="${esc(f)}" style="padding-left:${14+dep*20}px"><span style="color:${fmMeta(f).c}">${fmMeta(f).ic}</span> ${esc(fmBase(f))}</button>`);tree(f,dep+1)});tree('',0);
+ const at=fmFolder&&!bad(fmFolder)?fmFolder:'';
+ modal(`<h3>${esc(title)}</h3><div class="fmpkl"><button class="fmpk" data-to="">🏠 いちばん上(フォルダに入れない)</button>${rows.join('')}</div><div class="row"><button class="btn" data-back>やめる</button><button class="btn" data-new>＋ 新しいフォルダに入れる</button></div>`,c=>{
+  c.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{cb(b.dataset.to);openFiles('list')});
+  c.querySelector('[data-back]').onclick=()=>openFiles('list');
+  c.querySelector('[data-new]').onclick=()=>askText(at?`新しいフォルダ(「${fmBase(at)}」の中に作ります)`:'新しいフォルダの名前','',v=>{v=fmClean(v);if(v)cb(fmJoin(at,v));openFiles('list')},'例: 生理学')})}
+/* -- one folder's menu -- */
+function fmFolderMenu(p){const me=fmMeta(p),d=dueIn(p),back=()=>openFiles('list');
+ modal(`<h3><span style="color:${me.c}">${me.ic}</span> ${esc(fmBase(p))}</h3><p class="note">${fmUp(p)?esc(fmLabel(fmUp(p)))+' の中 · ':''}マップ ${d.n}枚 · カード ${d.c}枚 ${duePills(d)}</p>
+  <div class="fmact"><button class="btn pri" data-a="study"${d.due||d.nw?'':' disabled'}>▶ まとめて復習</button><button class="btn" data-a="open">📂 開く</button><button class="btn" data-a="new">＋ この中にマップを作る</button><button class="btn" data-a="sub">＋ この中にフォルダを作る</button>
+  <button class="btn" data-a="ren">✏ 名前を変更</button><button class="btn" data-a="mv">📁 別のフォルダへ移動</button><button class="btn" data-a="dis">フォルダを解除(中身を1つ上へ)</button><button class="btn danger" data-a="del">🗑 中身ごとゴミ箱へ</button></div>
+  <h4 class="fmh4">アイコン</h4><div class="fmico">${FMI.map(i=>`<button class="fmi${i===me.ic?' on':''}" data-ic="${i}" aria-label="アイコン ${i}">${i}</button>`).join('')}</div>
+  <h4 class="fmh4">色<small>(中のフォルダにも引き継がれます)</small></h4><div class="fmcol">${FMC.map(c=>`<button class="fmc${c===me.c?' on':''}" data-c="${c}" style="background:${c}" aria-label="色 ${c}"></button>`).join('')}</div>
+  <div class="row"><button class="btn" data-back>戻る</button></div>`,c=>{
+  c.querySelector('[data-back]').onclick=back;
+  const setM=(k,v)=>{const M=fmMetaAll();M[p]=Object.assign({},M[p],{[k]:v});fmMetaSet(M);fmFolderMenu(p)};
+  c.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>setM('ic',b.dataset.ic));c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setM('c',b.dataset.c));
+  c.querySelector('.fmact').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+   if(a==='study')fmStudy(p);
+   else if(a==='open'){fmGo(p);back()}
+   else if(a==='new'){$('#modal').hidden=true;c.innerHTML='';openStart(false,p)}
+   else if(a==='sub')askText(`「${fmBase(p)}」の中に新しいフォルダ`,'',v=>{v=fmClean(v);if(v){fmSetEmpty([...fmEmpty(),fmJoin(p,v)]);fmGo(fmJoin(p,v))}back()},'例: Day 9');
+   else if(a==='ren')askText('フォルダの名前',fmBase(p),v=>{v=fmClean(v);if(v&&v!==fmBase(p))fmRename(p,fmJoin(fmUp(p),v));back()});
+   else if(a==='mv')fmPick(`「${fmBase(p)}」の移動先`,[p],dest=>{if(fmMoveItems({f:[p]},dest))toast(dest?`「${fmBase(dest)}」の中に移しました`:'いちばん上に移しました')});
+   else if(a==='dis'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='中身を1つ上に出して解除？ もう一度';return}fmDissolve(p);toast('フォルダを解除しました(中身は1つ上に移りました)');back()}
+   else if(a==='del'){if(!b.dataset.arm){b.dataset.arm=1;b.textContent=`マップ ${d.n}枚をゴミ箱へ。もう一度押す`;return}const k=fmTrash(p);toast(`${k}枚をゴミ箱へ移しました(30日間は元に戻せます)`);back()}
+  })})}
+function openFiles(tab){if(arguments[0]==='new'){openStart(false,fmFolder);return}if($('#modal').hidden)FSEL=null;
  if(editing)commit();closePops();saveNow();refreshThumb();if(tab)fmTab=tab;
  maps.filter(m=>!m.del&&!m.thumb).slice(0,12).forEach(m=>{try{m.thumb=thumbOf(JSON.parse(m.data),imgsOfMap(m))}catch(e){}});persistMaps();
  modal(`<div class="fmh"><h3>ファイル</h3><div class="seg" id="fmTabs" role="tablist"></div></div><div id="fmBody" class="fmb"></div><div class="row"><span class="note" id="fmUse" style="margin-right:auto;align-self:center"></span><button class="btn" data-close>閉じる</button></div>`,c=>{
@@ -4121,30 +4228,55 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
    if(fmTab==='list'){
     const q=fmQ.trim().toLowerCase(),FL=fmFolders();if(fmFolder&&!FL.includes(fmFolder))fmGo('');
     let L=live().filter(m=>q?mapName(m).toLowerCase().includes(q)||(m.data||'').toLowerCase().includes(q):(m.folder||'')===fmFolder);
-    const FC={};live().forEach(m=>{if(m.folder)FC[m.folder]=(FC[m.folder]||0)+1});
-    const sorters={t:(a,b)=>(b.t||0)-(a.t||0),name:(a,b)=>mapName(a).localeCompare(mapName(b),'ja'),created:(a,b)=>(b.created||b.t||0)-(a.created||a.t||0)};L.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||sorters[fmSort](a,b));
-    const crumb=q?`<div class="fmcrumb"><span>検索結果(すべてのフォルダ)</span></div>`:fmFolder?`<div class="fmcrumb"><button class="btn sm" id="fmUp">← すべて</button><b>📁 ${esc(fmFolder)}</b><span class="grow"></span><button class="btn sm" id="fmFRen">名前を変更</button><button class="btn sm" id="fmFDel">フォルダを解除</button></div>`:'';
-    const tiles=q||fmFolder?'':FL.map(f=>`<button class="mc fold" data-fold="${esc(f)}"><span class="fic" aria-hidden="true">📁</span><span class="mn">${esc(f)}</span><span class="mm">${FC[f]||0}枚</span></button>`).join('');
-    B.innerHTML=`<div class="fmtools"><input type="search" id="fmQ" placeholder="名前や中身で検索" value="${esc(fmQ)}" aria-label="マップを検索"><select id="fmSort" aria-label="並べ替え"><option value="t">更新が新しい順</option><option value="created">作成が新しい順</option><option value="name">名前順</option></select><button class="btn sm" id="fmNewF">＋ フォルダ</button><span class="note">${L.length}件</span></div>${crumb}
-    <div class="mgrid">${tiles}${L.map(m=>`<div class="mc${m.id===curId?' cur':''}" data-id="${esc(m.id)}"><button class="mopen" data-open>${m.thumb&&/^data:image\/jpeg;base64,/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:`<span class="ph">${esc(mapName(m).slice(0,2))}</span>`}<span class="mn">${m.pin?'★ ':''}${esc(mapName(m))}</span><span class="mm">${m.id===curId?'編集中 · ':''}${q&&m.folder?'📁'+esc(m.folder)+' · ':''}${fmtDate(m.t||0)} · ${m.count||'?'}トピック</span></button>
-     <div class="ma"><button class="ib" data-pin aria-label="お気に入り" title="お気に入り">${m.pin?'★':'☆'}</button><button class="ib" data-more aria-label="その他の操作" title="その他">⋯</button></div>
-     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-mv>📁 フォルダへ移動</button><div class="fmmv" hidden></div><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn" data-hist>🕘 履歴から戻す</button><button class="btn danger" data-del>ゴミ箱へ</button></div></div>`).join('')||(tiles?'':`<p class="note">${fmFolder?'このフォルダは空です。マップの ⋯ →「フォルダへ移動」で入れられます':'見つかりませんでした'}</p>`)}</div>`;
-    B.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{fmGo(b.dataset.fold);draw()});
-    const up=B.querySelector('#fmUp');if(up)up.onclick=()=>{fmGo('');draw()};
-    B.querySelector('#fmNewF').onclick=()=>askText('新しいフォルダの名前','',v=>{v=(v||'').trim().slice(0,60);if(v){fmSetEmpty([...fmEmpty(),v]);fmGo(v)}openFiles('list')},'例: 神経解剖 Day 1');
-    const fr=B.querySelector('#fmFRen');if(fr)fr.onclick=()=>{const old=fmFolder;askText('フォルダの名前',old,v=>{v=(v||'').trim().slice(0,60);if(v&&v!==old){live().forEach(m=>{if(m.folder===old)fmMove(m,v)});fmSetEmpty(fmEmpty().map(x=>x===old?v:x));fmGo(v)}openFiles('list')})};
-    const fd=B.querySelector('#fmFDel');if(fd)fd.onclick=()=>{if(!fd.dataset.arm){fd.dataset.arm=1;fd.textContent='中のマップを外に出して解除？ もう一度';return}const old=fmFolder;live().forEach(m=>{if(m.folder===old)fmMove(m,'')});fmSetEmpty(fmEmpty().filter(x=>x!==old));fmGo('');draw();toast('フォルダを解除しました(マップは「すべて」に移りました)')};
+    const sorters={t:(a,b)=>(b.t||0)-(a.t||0),name:(a,b)=>fmCmp(mapName(a),mapName(b)),created:(a,b)=>(b.created||b.t||0)-(a.created||a.t||0)};L.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||sorters[fmSort](a,b));
+    const KF=q?FL.filter(f=>fmBase(f).toLowerCase().includes(q)):fmKids(fmFolder,FL);
+    const segs=[];for(let p=fmFolder;p;p=fmUp(p))segs.unshift(p);
+    const dF=fmFolder?dueIn(fmFolder):null;
+    const crumb=q?`<div class="fmcrumb"><span>検索結果(すべてのフォルダ)</span></div>`:fmFolder?`<div class="fmcrumb"><nav class="fmpath" aria-label="フォルダの場所"><button class="fmseg" data-crumb="">🏠 すべて</button>${segs.map(p=>`<span class="fmsep" aria-hidden="true">›</span><button class="fmseg${p===fmFolder?' on':''}" data-crumb="${esc(p)}">${fmMeta(p).ic} ${esc(fmBase(p))}</button>`).join('')}</nav><span class="grow"></span><span class="dps">${duePills(dF)}</span>${dF.due||dF.nw?`<button class="btn sm pri" data-study="${esc(fmFolder)}" title="このフォルダのマップを順に復習">▶ まとめて復習</button>`:''}<button class="btn sm" data-fmenu="${esc(fmFolder)}" aria-label="このフォルダの操作" title="このフォルダの操作">⋯</button></div>`:'';
+    const tiles=KF.map(f=>{const me=fmMeta(f),d=dueIn(f),nk=fmKids(f,FL).length,on=FSEL&&FSEL.f.has(f);
+     return`<div class="mc fold${on?' on':''}" data-fold="${esc(f)}" style="--fc:${me.c}" draggable="true"><button class="fopen" data-fo><span class="fic" aria-hidden="true">${me.ic}</span><span class="mn">${esc(q?fmLabel(f):fmBase(f))}</span><span class="mm">マップ ${d.n}${nk?` · フォルダ ${nk}`:''}</span><span class="dps">${duePills(d)}</span></button>${FSEL?`<span class="ck" aria-hidden="true">${on?'✓':''}</span>`:`<div class="ma"><button class="ib" data-fmenu="${esc(f)}" aria-label="フォルダの操作" title="フォルダの操作">⋯</button></div>`}</div>`}).join('');
+    const nSel=FSEL?FSEL.m.size+FSEL.f.size:0;
+    const selBar=FSEL?`<div class="fmsel"><b>${nSel}件 選択中</b><button class="btn sm" data-sa>すべて選択</button><span class="grow"></span><button class="btn sm" data-smv${nSel?'':' disabled'}>📁 移動</button><button class="btn sm" data-spin${FSEL.m.size?'':' disabled'}>★</button><button class="btn sm danger" data-sdel${nSel?'':' disabled'}>🗑 ゴミ箱へ</button><button class="btn sm pri" data-sx>完了</button></div>`:'';
+    B.innerHTML=`<div class="fmtools"><input type="search" id="fmQ" placeholder="名前や中身で検索" value="${esc(fmQ)}" aria-label="マップを検索"><select id="fmSort" aria-label="並べ替え"><option value="t">更新が新しい順</option><option value="created">作成が新しい順</option><option value="name">名前順</option></select><button class="btn sm" id="fmNewF">＋ フォルダ</button>${fmFolder&&!q?'<button class="btn sm" id="fmNewM">＋ マップ</button>':''}<button class="btn sm${FSEL?' pri':''}" id="fmSelB" aria-pressed="${!!FSEL}">☑ 選択</button><span class="note">${KF.length?`フォルダ ${KF.length} · `:''}マップ ${L.length}</span></div>${selBar}${crumb}
+    <div class="mgrid${FSEL?' selm':''}">${tiles}${L.map(m=>{const on=FSEL&&FSEL.m.has(m.id),d=dueOf(m);return`<div class="mc${m.id===curId?' cur':''}${on?' on':''}" data-id="${esc(m.id)}" draggable="true"><button class="mopen" data-open>${m.thumb&&/^data:image\/jpeg;base64,/.test(m.thumb)?`<img src="${m.thumb}" alt="" draggable="false">`:`<span class="ph">${esc(mapName(m).slice(0,2))}</span>`}<span class="mn">${m.pin?'★ ':''}${esc(mapName(m))}</span><span class="mm">${m.id===curId?'編集中 · ':''}${q&&m.folder?'📁'+esc(fmLabel(m.folder))+' · ':''}${fmtDate(m.t||0)} · ${m.count||'?'}トピック</span>${d.c?`<span class="dps">${duePills(d)}</span>`:''}</button>
+     ${FSEL?`<span class="ck" aria-hidden="true">${on?'✓':''}</span>`:`<div class="ma"><button class="ib" data-pin aria-label="お気に入り" title="お気に入り">${m.pin?'★':'☆'}</button><button class="ib" data-more aria-label="その他の操作" title="その他">⋯</button></div>
+     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-mv>📁 フォルダへ移動</button><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn" data-hist>🕘 履歴から戻す</button><button class="btn danger" data-del>ゴミ箱へ</button></div>`}</div>`}).join('')||(tiles?'':`<p class="note">${fmFolder?'このフォルダは空です。「＋ マップ」で作るか、ほかの場所で「☑ 選択」→「📁 移動」で入れられます':'見つかりませんでした'}</p>`)}</div>`;
+    const sel=(set,k)=>{set.has(k)?set.delete(k):set.add(k);draw()};
+    B.querySelectorAll('[data-crumb]').forEach(b=>b.onclick=()=>{fmGo(b.dataset.crumb);draw()});
+    B.querySelectorAll('[data-fo]').forEach(b=>{const f=b.parentNode.dataset.fold;b.onclick=()=>{if(FSEL)sel(FSEL.f,f);else{fmGo(f);draw()}}});
+    B.querySelectorAll('[data-fmenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();fmFolderMenu(b.dataset.fmenu)});
+    B.querySelectorAll('[data-study]').forEach(b=>b.onclick=()=>fmStudy(b.dataset.study));
+    B.querySelector('#fmNewF').onclick=()=>askText(fmFolder?`「${fmBase(fmFolder)}」の中に新しいフォルダ`:'新しいフォルダの名前','',v=>{v=fmClean(v);if(v){const p=fmJoin(fmFolder,v);fmSetEmpty([...fmEmpty(),p]);fmGo(p)}openFiles('list')},fmFolder?'例: Day 9':'例: 神経解剖');
+    const nm=B.querySelector('#fmNewM');if(nm)nm.onclick=()=>{$('#modal').hidden=true;c.innerHTML='';openStart(false,fmFolder)};
+    B.querySelector('#fmSelB').onclick=()=>{FSEL=FSEL?null:{m:new Set(),f:new Set()};draw()};
+    if(FSEL){
+     B.querySelector('[data-sx]').onclick=()=>{FSEL=null;draw()};
+     B.querySelector('[data-sa]').onclick=()=>{const all=nSel===KF.length+L.length;FSEL.m.clear();FSEL.f.clear();if(!all){KF.forEach(f=>FSEL.f.add(f));L.forEach(m=>FSEL.m.add(m.id))}draw()};
+     B.querySelector('[data-smv]').onclick=()=>fmPick(`${nSel}件の移動先`,[...FSEL.f],dest=>{const k=fmMoveItems({m:[...FSEL.m],f:[...FSEL.f]},dest);FSEL=null;toast(k?`${k}件を${dest?`「${fmBase(dest)}」に`:'いちばん上に'}移しました`:'移せるものがありませんでした')});
+     B.querySelector('[data-spin]').onclick=()=>{const ms=[...FSEL.m].map(id=>maps.find(x=>x.id===id)).filter(Boolean),v=!ms.every(m=>m.pin);ms.forEach(m=>{m.pin=v;touch(m)});persistMaps();draw()};
+     const sd=B.querySelector('[data-sdel]');sd.onclick=()=>{const nm=[...FSEL.f].reduce((a,f)=>a+dueIn(f).n,0)+FSEL.m.size;if(!sd.dataset.arm){sd.dataset.arm=1;sd.textContent=`マップ ${nm}枚をゴミ箱へ。もう一度`;return}
+      let k=0;[...FSEL.f].forEach(f=>k+=fmTrash(f));[...FSEL.m].forEach(id=>{const m=maps.find(x=>x.id===id);if(m&&!m.del){const wc=m.id===curId;m.del=Date.now();m.pin=false;touch(m);k++;if(wc){persistMaps();const nx=live().sort((a,b)=>(b.t||0)-(a.t||0))[0];curId=null;if(nx)openDoc(JSON.parse(nx.data),nx.id);else openDoc(sample(),null,true)}}});
+      persistMaps();FSEL.m.clear();FSEL.f.clear();toast(`${k}枚をゴミ箱へ移しました(30日間は元に戻せます)`);draw()}}
     const qi=B.querySelector('#fmQ');qi.oninput=()=>{fmQ=qi.value;const pos=qi.selectionStart;draw();const n=c.querySelector('#fmQ');n.focus();n.setSelectionRange(pos,pos)};
     const so=B.querySelector('#fmSort');so.value=fmSort;so.onchange=()=>{fmSort=so.value;LS.set('mm.sort',fmSort);draw()};
-    B.querySelectorAll('.mc').forEach(el=>{const m=maps.find(x=>x.id===el.dataset.id);if(!m)return;
-     el.querySelector('[data-open]').onclick=()=>{if(m.data==null){openHistory(m.id);return}$('#modal').hidden=true;c.innerHTML='';if(m.id!==curId){try{openDoc(JSON.parse(m.data),m.id)}catch(e){toast('開けませんでした')}}else render()};
+    // drag a map or a folder (or everything selected) onto a folder, or onto a place in the path above
+    B.querySelectorAll('.mc[draggable]').forEach(el=>{
+     el.addEventListener('dragstart',e=>{const id=el.dataset.id,f=el.dataset.fold;
+      FDRAG=FSEL&&(id?FSEL.m.has(id):FSEL.f.has(f))?{m:[...FSEL.m],f:[...FSEL.f]}:id?{m:[id],f:[]}:{m:[],f:[f]};
+      try{e.dataTransfer.setData('text/plain','mm-move');e.dataTransfer.effectAllowed='move'}catch(_){}el.classList.add('drag')});
+     el.addEventListener('dragend',()=>{FDRAG=null;el.classList.remove('drag');B.querySelectorAll('.dropok').forEach(x=>x.classList.remove('dropok'))})});
+    B.querySelectorAll('.mc.fold,[data-crumb]').forEach(t=>{const dest=()=>t.dataset.fold!=null?t.dataset.fold:t.dataset.crumb;
+     const ok=()=>FDRAG&&!FDRAG.f.some(f=>fmUnder(dest(),f)||fmUp(f)===dest()&&!FDRAG.m.length)&&!(FDRAG.f.length===0&&FDRAG.m.every(id=>{const m=maps.find(x=>x.id===id);return m&&(m.folder||'')===dest()}));
+     t.addEventListener('dragover',e=>{if(!ok())return;e.preventDefault();t.classList.add('dropok')});
+     t.addEventListener('dragleave',()=>t.classList.remove('dropok'));
+     t.addEventListener('drop',e=>{e.preventDefault();t.classList.remove('dropok');if(!ok())return;const d=dest(),k=fmMoveItems(FDRAG,d);FDRAG=null;if(FSEL){FSEL.m.clear();FSEL.f.clear()}if(k)toast(`${k}件を${d?`「${fmBase(d)}」に`:'いちばん上に'}移しました`);draw()})});
+    B.querySelectorAll('.mc[data-id]').forEach(el=>{const m=maps.find(x=>x.id===el.dataset.id);if(!m)return;
+     el.querySelector('[data-open]').onclick=()=>{if(FSEL){sel(FSEL.m,m.id);return}if(m.data==null){openHistory(m.id);return}$('#modal').hidden=true;c.innerHTML='';if(m.id!==curId){try{openDoc(JSON.parse(m.data),m.id)}catch(e){toast('開けませんでした')}}else render()};
+     if(FSEL)return;
      el.querySelector('[data-pin]').onclick=()=>{m.pin=!m.pin;touch(m);persistMaps();draw()};
      el.querySelector('[data-more]').onclick=()=>{const mm=el.querySelector('.mmore');mm.hidden=!mm.hidden};
      el.querySelector('[data-ren]').onclick=()=>{askText('マップの名前',mapName(m),v=>{if(v)m.title=v;else delete m.title;touch(m);persistMaps();render();openFiles('list')},'例:保育園選び')};
-     el.querySelector('[data-mv]').onclick=()=>{const box=el.querySelector('.fmmv');box.hidden=!box.hidden;if(box.hidden)return;
-      box.innerHTML=fmFolders().filter(f=>f!==(m.folder||'')).map(f=>`<button class="btn sm" data-to="${esc(f)}">📁 ${esc(f)}</button>`).join('')+(m.folder?`<button class="btn sm" data-to="">フォルダから出す</button>`:'')+`<button class="btn sm" data-to-new>＋ 新しいフォルダ</button>`;
-      box.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{fmMove(m,b.dataset.to);toast(b.dataset.to?`「${b.dataset.to}」に移しました`:'フォルダから出しました');draw()});
-      box.querySelector('[data-to-new]').onclick=()=>askText('新しいフォルダの名前','',v=>{v=(v||'').trim().slice(0,60);if(v){fmMove(m,v);toast(`「${v}」に移しました`)}openFiles('list')},'例: 神経解剖 Day 1')};
+     el.querySelector('[data-mv]').onclick=()=>fmPick(`「${mapName(m)}」の移動先`,[],dest=>{fmMove(m,dest);toast(dest?`「${fmBase(dest)}」に移しました`:'フォルダから出しました')});
      el.querySelector('[data-dup]').onclick=()=>{dupMap(m);draw()};el.querySelector('[data-hist]').onclick=()=>openHistory(m.id);
      el.querySelector('[data-exp]').onclick=()=>deliver(safeName(mapName(m))+'.json',mapJSON(m),()=>textModal('JSONデータ',mapJSON(m)));
      el.querySelector('[data-del]').onclick=()=>{const wasCur=m.id===curId;trashMap(m);if(wasCur)openFiles('list');else draw()}});
@@ -4588,7 +4720,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v86';
+const APPV='mindmap-v87';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
