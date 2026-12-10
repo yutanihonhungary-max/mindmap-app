@@ -227,6 +227,10 @@ body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLo
 .mqgr.q4g .g{border-width:2px;border-style:solid;border-radius:16px;transition:transform .1s;color:var(--ink)}.mqgr.q4g .gq1{border-color:#E0457B;background:color-mix(in srgb,#E0457B 10%,var(--panel))}.mqgr.q4g .gq3{border-color:#3BA55D;background:color-mix(in srgb,#3BA55D 12%,var(--panel))}.mqgr.q4g .gq5{border-color:#8E8A7A;background:color-mix(in srgb,#8E8A7A 12%,var(--panel))}.mqgr.q4g .gq2{border-color:#E0A030;background:color-mix(in srgb,#E0A030 12%,var(--panel))}
 .mqgr.q4g .g.hot{transform:scale(1.05);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent)}
 @media(max-width:699px){.mqc.cm{left:6px;right:6px;top:6px;bottom:8px;width:auto;border-radius:22px}.mqstack{min-height:200px}.mqmap{font-size:11px}}
+
+.mqcard .mqpath{display:flex;align-items:center;gap:8px}.mqpt{flex:1;min-width:0}.mqmapb{flex:none;font-size:12.5px;white-space:nowrap;border:1px solid var(--line)!important;border-radius:999px!important;padding:5px 10px!important}
+.mqpeek{display:flex;align-items:center;gap:12px}.mqpk1{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mqpk1 b{font-size:14px}.mqpk1 span{font-size:12.5px;color:var(--mute);font-weight:700}.mqpeek kbd{font:inherit;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:5px;background:rgb(255 255 255/.25);color:inherit;border:0}
+@media(max-width:699px){.mqpeek kbd{display:none}.mqpeek .btn{height:48px}}
 /* study panel */
 .mqc{gap:12px;padding:14px 16px 16px}
 .mqprog{flex:1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}.mqprog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6FDDFF,#7DBF73);transition:width .3s}
@@ -2743,7 +2747,7 @@ function stPick(){
 }
 function stGo(){
  if(!ST)return;const n=stPick();if(!n){stDone();return}
- ST.cur=n.id;ST.shown=false;ST.hint=false;ST.tc=Date.now();
+ ST.cur=n.id;ST.shown=false;ST.hint=false;ST.pk=false;ST.tc=Date.now();
  for(let p=n._p;p;p=p._p)if(p.collapsed)p.collapsed=false;
  sel=n.id;selLn=null;render();stCam(n);stPaint();if(OL.on)olRender(true);
 }
@@ -2753,7 +2757,7 @@ function stGo(){
 const cardBox=n=>n&&n._lb&&!isR(n)?{x0:n._lb.x,y0:n._lb.y,x1:n._lb.x+n._lb.w,y1:n._lb.y+n._lb.h}:presBox([n.id]);
 function stCam(n){
  if(OL.on&&OL.only)return;const b=cardBox(n);if(!b)return;
- const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700,cm=!MEM.edit&&!narrow,RB=cm?28:($('#memQ').offsetHeight||220)+28,RR=narrow?62:cm?520:72;
+ const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700,cm=!MEM.edit&&!narrow&&!ST.pk,RB=cm?28:($('#memQ').offsetHeight||220)+28,RR=narrow?62:cm?520:72;
  if(!ST.k)ST.k=narrow?.95:1.15;else if(ST.kSet&&Math.abs(view.k-ST.kSet)>ST.kSet*.02)ST.k=clamp(view.k,.25,3);
  const k=ST.k;ST.kSet=k;const cx1=(b.x0+b.x1)/2,cy1=(b.y0+b.y1)/2,ax=(W-RR)/2,ay=Math.max(90,(H-RB)/2);
  const f={k:view.k,x:view.x,y:view.y},cx0=(ax-f.x)/f.k,cy0=(ay-f.y)/f.k,t0=performance.now(),D=420,id=++presCam.n;
@@ -2768,7 +2772,8 @@ function stMaskEdit(){if(!ST)return;memEditSet(true);stPaint()}
 function stMaskDone(){if(!ST)return;memEditSet(false);const now=Date.now(),today=srsDay(now);
  cardList(scopeTop()).forEach(n=>{if(!ST.ids.has(n.id)){ST.ids.add(n.id);if(ST.free||qOf(n)==='n'||isDueNow(n,now,today))ST.list.push(n.id)}});
  const c=ST.cur&&index[ST.cur];if(ST.cur&&!isCard(c)){ST.cur=null;stGo();return}if(c){sel=c.id;render();stCam(c)}stPaint();if(OL.on)olRender(true)}
-function stBack(){if(!ST||!ST.cur)return;const n=index[ST.cur];if(!n){stGo();return}if(editing)commit();sel=n.id;selLn=null;msel.clear();render();stCam(n);stPaint();if(OL.on)olRender(true)}
+function stBack(){if(!ST||!ST.cur)return;const n=index[ST.cur];if(!n){stGo();return}if(editing)commit();ST.pk=false;sel=n.id;selLn=null;msel.clear();render();stCam(n);stPaint();if(OL.on)olRender(true)}
+function stPeek(on){if(!ST||!ST.cur)return;const n=index[ST.cur];if(!n)return;if(on&&!ST.pk){ST.k0=ST.k;ST.k=clamp((ST.k||1)*.7,.3,3)}else if(!on&&ST.pk&&ST.k0){ST.k=ST.k0}ST.pk=on;stPaint();stCam(n)}
 function stReveal(){if(!ST||ST.shown||!ST.cur)return;ST.shown=true;ST.shownAt=Date.now();render();stPaint();if(OL.on)olRender(true)}
 function stAnswer(g){
  if(!ST||!ST.shown)return;const n=index[ST.cur];if(!n){stGo();return}
@@ -2814,12 +2819,14 @@ function stPaint(){
   <div class="mqpath">${tag}${tp.map(esc).join(' › ')}${ST.shown?'':`${tp.length?' › ':''}<b class="qm">？</b>`}</div>`;
  if(cq.q)h+=`<div class="mqq"><span>${esc(cq.q)}</span><button class="mqlink" data-q="edq" title="問題文(直前の枝の文字)を直す">✎</button></div>`;
  if(away){box.classList.remove('cm');h+=`<div class="mqedit">✏ マップを編集中です。下のバーや文字の入力がそのまま使えます<span class="grow"></span><button class="btn" data-q="back">問題に戻る <kbd>Esc</kbd></button></div>`;box.innerHTML=h;return}
+ if(ST.pk){box.classList.remove('cm');h=h.slice(0,h.indexOf('<div class="mqpath">'));
+  h+=`<div class="mqpeek"><div class="mqpk1"><b>🗺 マップで確認中</b><span>${ST.shown?esc(n.text||'(写真)')+' の場所':'「？」の場所(答えは隠したまま)'}</span></div><button class="btn pri" data-q="unpeek">カードに戻る <kbd>Esc</kbd></button></div>`;box.innerHTML=h;return}
  box.classList.add('cm');
  // card mode: header row stays, the path / question / answer move onto a card that is swiped to grade
  h=h.slice(0,h.indexOf('<div class="mqpath">'));
  const ctx=[cq.kids.length?`この下: <b>${esc(cq.kids.slice(0,5).join('・'))}</b>`:'',cq.sibs.length?`同じ階層: ${esc(cq.sibs.slice(0,6).join('・'))}`:''].filter(Boolean).join('　');
  h+=`<div class="mqstack"><i class="mqb2"></i><i class="mqb1"></i><div class="mqcard${ST.shown?' sh':''}" id="mqCard">
-  <div class="mqpath">${tag}${tp.map(esc).join(' › ')||'中心'}</div>
+  <div class="mqpath"><span class="mqpt">${tag}${tp.map(esc).join(' › ')||'中心'}</span><button class="mqlink mqmapb" data-q="peek" title="カードをしまって、マップ上の場所を見る (M)">🗺 マップで確認</button></div>
   ${cq.q?`<div class="mqql">問題</div><div class="mqq"><span>${esc(cq.q)}</span><button class="mqlink" data-q="edq" title="問題文(直前の枝の文字)を直す" aria-label="問題文を直す">✎</button></div>`:''}
   <div class="mqmid">${ST.shown?`<span class="mqpill">${esc(n.text||'(写真)')}</span><button class="mqlink" data-q="eda" title="答えの文字を直す (E)">✎ 直す</button>${cq.kids.length?`<span class="mqkid">この下: ${esc(cq.kids.slice(0,5).join('・'))}</span>`:''}`:`<span class="mqqm" aria-hidden="true">？</span>`}</div>
   ${ST.shown?'':ST.hint&&ctx?`<div class="mqctx">${ctx}</div>`:''}
@@ -2858,13 +2865,16 @@ function stSwipe(card){
 $('#memQ').addEventListener('click',e=>{if(!ST)return;const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
  if(b.dataset.g){if(Date.now()-(ST&&ST.shownAt||0)<450)return;stAnswer(+b.dataset.g);return}
  if(q==='hint'){ST.hint=true;stPaint();return}
+ if(q==='peek'){stPeek(true);return}if(q==='unpeek'){stPeek(false);return}
  if(q==='eda')stEditCard('a');else if(q==='edq')stEditCard('q');else if(q==='mkedit')stMaskEdit();else if(q==='mkdone')stMaskDone();else if(q==='mkall')memMarkAll();else if(q==='mkleaf')memMarkLeaves();else if(q==='mkclr')memClearMasks();else if(q==='back')stBack();else if(q==='show')stReveal();else if(q==='undo')stUndo();else if(q==='stop'){if(ST.done)stDone();else stEnd()}else if(q==='end')stEnd();
  else if(q==='more'){const f=ST.free;stEnd(true);stStart(f)}else if(q==='free'){stEnd(true);stStart(true)}});
 window.addEventListener('keydown',e=>{
  if(!ST||e.isComposing||editing)return;const t=e.target;if(t&&t!==ed&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;if(!$('#modal').hidden)return;const k=e.key;let used=true;
  if(MEM.edit){if(k==='Escape'){e.preventDefault();e.stopPropagation();stMaskDone()}return}
  if(ST.cur&&(!index[ST.cur]||sel&&sel!==ST.cur||!sel&&selLn)){if(k==='Escape'){e.preventDefault();e.stopPropagation();stBack()}return}
- if(k==='Escape'){if(!ST.cur)stEnd();else if(ST.done)stDone();else stEnd()}
+ if(ST.cur&&ST.pk){if(k==='Escape'||k==='m'||k==='M'||k===' '||k==='Enter')stPeek(false);else used=false}
+ else if(k==='Escape'){if(!ST.cur)stEnd();else if(ST.done)stDone();else stEnd()}
+ else if(ST.cur&&(k==='m'||k==='M'))stPeek(true)
  else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='z')stUndo();
  else if(!ST.cur){if(k==='Enter'){const b=$('#memQ [data-q=more]')||$('#memQ [data-q=end]');b&&b.click()}else used=false}
  else if(k==='e'||k==='E'){stEditCard('a')}
@@ -4427,7 +4437,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v81';
+const APPV='mindmap-v82';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
