@@ -2689,7 +2689,7 @@ olApplyUI();if(OL.on)setTimeout(()=>olToggle(true),0);
 // Its schedule lives in n.sr = {q:'n'|'l'|'r'|'rl', due, ivl, ef, step, reps, lap, f, last} — new, learning, review, relearning,
 // the same four queues and the same arithmetic as Anki's scheduler. due is a time (ms) while learning, a day number once in review.
 const MEM={on:false,edit:false,tap:'mask',sub:false,peek:new Set(),ord:'map',scope:'all',hint:'none'};
-const SRSD={newDay:20,revDay:200,steps:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hardIvl:1.2,ivlMod:1,maxIvl:36500,lapseIvl:0,minIvl:1,leech:8,ahead:20,roll:4};
+const SRSD={alg:'fsrs',dr:.9,newDay:20,revDay:200,steps:[1,10],relearn:[10],grad:1,easy:4,ease:2.5,easyBonus:1.3,hardIvl:1.2,ivlMod:1,maxIvl:36500,lapseIvl:0,minIvl:1,leech:8,ahead:20,roll:4};
 let SRS={...SRSD};
 try{const o=JSON.parse(localStorage.getItem('mm.srs')||'{}');Object.keys(SRSD).forEach(k=>{if(o[k]!=null&&typeof o[k]===typeof SRSD[k])SRS[k]=o[k]});['ord','scope','hint'].forEach(k=>{if(o['m_'+k])MEM[k]=o['m_'+k]})}catch(e){}
 const srsSave=()=>{try{const o={...SRS};['ord','scope','hint'].forEach(k=>o['m_'+k]=MEM[k]);localStorage.setItem('mm.srs',JSON.stringify(o))}catch(e){}};
@@ -2709,9 +2709,53 @@ const scopeTop=()=>{const s=sel&&index[sel];return MEM.scope==='sel'&&s&&!isR(s)
 // Anki's fuzz: below 2.5 days none; otherwise ±(1 + 15% of the part in 2.5–7 d + 10% of 7–20 d + 5% above 20 d), at least 2 days, never below the minimum
 function srsFuzz(ivl,min=1){if(ivl<2.5)return Math.max(min,Math.round(ivl));const d=1+[[2.5,7,.15],[7,20,.1],[20,1e9,.05]].reduce((a,[s0,e,f])=>a+f*Math.max(0,Math.min(ivl,e)-s0),0);
  const lo=Math.max(2,min,Math.round(ivl-d)),hi=Math.max(lo,Math.round(ivl+d));return lo+Math.floor(Math.random()*(hi-lo+1))}
+
+/* -- FSRS-6 (Anki 25's optional scheduler) with its default parameters. Memory = stability S (days until recall falls to 90 %),
+   difficulty D (1–10), retrievability R. Learning steps work as in Anki; intervals come from the desired retention. -- */
+const FSRS_W=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const fsW=()=>Array.isArray(SRS.w)&&SRS.w.length===21&&SRS.w.every(Number.isFinite)?SRS.w:FSRS_W;
+const fsD0=(w,g)=>w[4]-Math.exp(w[5]*(g-1))+1,fsCl=d=>Math.min(10,Math.max(1,d));
+const fsF=w=>Math.pow(.9,-1/w[20])-1;
+function fsR(w,t,S){return Math.pow(1+fsF(w)*t/S,-w[20])}
+function fsIvl(w,S,r){return S/fsF(w)*(Math.pow(r,-1/w[20])-1)}
+function fsNextD(w,D,g){const d1=D-w[6]*(g-3)*(10-D)/9;return fsCl(w[7]*fsD0(w,4)+(1-w[7])*d1)}
+// the memory after answering g, from the memory before (pure)
+function fsMem(s,g,now){const w=fsW(),t=s.last!=null?Math.max(0,srsDay(now)-srsDay(s.last)):0;
+ let S=s.S,D=s.D;
+ if(S==null){if(!s.q||s.q==='n')return{S:w[g-1],D:fsCl(fsD0(w,g))};
+  if(s.q==='r'){S=Math.max(.1,s.ivl||1);D=fsCl(11-((s.ef||2.5)-1)/.2)}else{S=w[2];D=fsCl(fsD0(w,3))}}
+ if(t===0){let k=Math.exp(w[17]*(g-3+w[18]))*Math.pow(S,-w[19]);if(g>=3)k=Math.max(k,1);return{S:Math.max(.01,S*k),D:fsNextD(w,D,g)}}
+ const r=fsR(w,t,S);
+ const nS=g===1?Math.min(w[11]*Math.pow(D,-w[12])*(Math.pow(S+1,w[13])-1)*Math.exp(w[14]*(1-r)),S/Math.exp(w[17]*w[18]))
+  :S*(Math.exp(w[8])*(11-D)*Math.pow(S,-w[9])*(Math.exp(w[10]*(1-r))-1)*(g===2?w[15]:1)*(g===4?w[16]:1)+1);
+ return{S:Math.max(.01,nS),D:fsNextD(w,D,g)}}
+function fsrsNext(s0,g,now,noFuzz){
+ const S=SRS,w=fsW(),today=srsDay(now),s=Object.assign({q:'n'},s0||{}),dr=Math.min(.99,Math.max(.7,S.dr||.9));
+ const iv=m=>Math.min(S.maxIvl,Math.max(1,Math.round(fsIvl(w,m.S,dr))));
+ const fz=(v,min=1)=>Math.min(S.maxIvl,Math.max(min,noFuzz?Math.round(v):srsFuzz(v,min)));
+ const m=fsMem(s,g,now);s.reps=(s.reps||0)+1;s.last=now;
+ if(s.q==='n'){s.q='l';s.step=0;s.f=today;s.ef=S.ease}
+ if(s.q==='l'||s.q==='rl'){
+  const steps=(s.q==='l'?S.steps:S.relearn).filter(x=>x>0);const st=Math.min(s.step||0,Math.max(0,steps.length-1));
+  s.S=m.S;s.D=m.D;const grad=v=>{s.q='r';s.ivl=fz(v);s.due=today+s.ivl;delete s.step};
+  if(!steps.length||g===4){grad(iv(m));return s}
+  if(g===1){s.step=0;s.due=now+steps[0]*MIN}
+  else if(g===2){const d=st===0?(steps.length>1?(steps[0]+steps[1])/2:Math.min(steps[0]*1.5,steps[0]+1440)):steps[st];s.step=st;s.due=now+d*MIN}
+  else{if(st+1>=steps.length)grad(iv(m));else{s.step=st+1;s.due=now+steps[st+1]*MIN}}
+  return s}
+ // review: Anki keeps hard ≤ good < easy
+ if(g===1){s.S=m.S;s.D=m.D;s.lap=(s.lap||0)+1;if(s.lap>=S.leech&&(s.lap-S.leech)%Math.max(1,Math.ceil(S.leech/2))===0)s.leech=1;
+  s.ivl=iv(m);const rl=S.relearn.filter(x=>x>0);if(rl.length){s.q='rl';s.step=0;s.due=now+rl[0]*MIN}else s.due=today+s.ivl;return s}
+ const o=[2,3,4].map(k=>k===g?m:fsMem(s0||s,k,now)).map(iv);let[h,gd,e]=o;h=Math.min(h,gd);gd=Math.max(gd,h+1);e=Math.max(e,gd+1);
+ s.S=m.S;s.D=m.D;s.ivl=g===2?fz(h):g===3?fz(gd,h+1):fz(e,gd+1);s.due=today+s.ivl;return s}
 function srsNext(s0,g,now,noFuzz){
- // g: 1 もう一度 (Again), 2 難しい (Hard), 3 正解 (Good), 4 簡単 (Easy) — Anki's SM-2 (v3 scheduler) with Anki's default deck options
  if(g===5)g=1;
+ if(SRS.alg==='fsrs')return srsLog(fsrsNext(s0,g,now,noFuzz),g,now);
+ return srsLog(srsNextSM2(s0,g,now,noFuzz),g,now)}
+// each answer is kept on the card (minute, answer), the history FSRS needs to fit its parameters to this user later
+function srsLog(s,g,now){s.h=(s.h||[]).concat([[Math.round(now/MIN),g]]).slice(-80);return s}
+function srsNextSM2(s0,g,now,noFuzz){
+ // g: 1 もう一度 (Again), 2 難しい (Hard), 3 正解 (Good), 4 簡単 (Easy) — Anki's SM-2 (v3 scheduler) with Anki's default deck options
  const S=SRS,today=srsDay(now),s=Object.assign({q:'n'},s0||{});s.reps=(s.reps||0)+1;s.last=now;
  const fz=(v,min=1)=>Math.min(S.maxIvl,Math.max(min,noFuzz?Math.round(v):srsFuzz(v,min)));
  if(s.q==='n'){s.q='l';s.step=0;s.ef=S.ease;s.f=today}
@@ -2987,24 +3031,27 @@ function openMemCfg(btn){
   <button class="mi" data-mx="anki">⇩ Ankiに書き出す<small>.apkg / テキスト</small></button>
   <button class="mi" data-mx="reset">学習記録をリセット<small>マスクは残ります</small></button>
  </div><div>
+  <div class="mh">計算方式</div><div class="seg"><button class="opt" data-alg="fsrs" aria-pressed="${SRS.alg==='fsrs'}">FSRS</button><button class="opt" data-alg="sm2" aria-pressed="${SRS.alg!=='fsrs'}">SM-2(従来)</button></div>
+  ${SRS.alg==='fsrs'?`<label class="mfld"><span>目標の定着率</span><input type="number" data-dr="1" value="${Math.round((SRS.dr||.9)*100)}" min="70" max="99" step="1"><small>%</small></label><p class="note" style="margin:2px 4px 6px">思い出せる確率がこの値まで下がるころに出題します。上げると復習が増え、下げると減ります(Anki の初期値 90%)。</p>`:''}
   <div class="mh">Anki と同じ設定(デッキオプション)</div>
   ${num('newDay','1日の新規カード','枚')}${num('revDay','1日の復習の上限','枚')}
   <label class="mfld"><span>学習ステップ</span><input type="text" data-ss="steps" value="${SRS.steps.join(' ')}"><small>分</small></label>
   <label class="mfld"><span>再学習ステップ</span><input type="text" data-ss="relearn" value="${SRS.relearn.join(' ')}"><small>分</small></label>
-  ${num('grad','卒業間隔','日')}${num('easy','簡単の間隔','日')}${pct('ease','開始時の易しさ')}${pct('easyBonus','簡単ボーナス')}${pct('hardIvl','難しいの間隔')}${pct('ivlMod','間隔の倍率')}
-  ${num('maxIvl','最大間隔','日')}${pct('lapseIvl','忘れたときの新しい間隔')}${num('leech','苦手(リーチ)にする失敗回数','回')}${num('roll','日付が変わる時刻','時')}
+  ${SRS.alg==='fsrs'?'':`${num('grad','卒業間隔','日')}${num('easy','簡単の間隔','日')}${pct('ease','開始時の易しさ')}${pct('easyBonus','簡単ボーナス')}${pct('hardIvl','難しいの間隔')}${pct('ivlMod','間隔の倍率')}`}
+  ${num('maxIvl','最大間隔','日')}${SRS.alg==='fsrs'?'':pct('lapseIvl','忘れたときの新しい間隔')}${num('leech','苦手(リーチ)にする失敗回数','回')}${num('roll','日付が変わる時刻','時')}
   <button class="mi" data-mx="dflt">Anki の初期設定に戻す</button>
  </div></div>`;
  openPop($('#popMemo'),btn);
 }
 $('#memoBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mk){MEM[b.dataset.mk]=b.dataset.mv;srsSave();b.parentNode.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));render();memPaint();if(OL.on)olRender(true);return}
+ if(b.dataset.alg){SRS.alg=b.dataset.alg;srsSave();openMemCfg($('#memMoreB'));memPaint();toast(SRS.alg==='fsrs'?'FSRS で出題します':'SM-2(従来の Anki の計算)で出題します');return}
  const k=b.dataset.mx;if(!k)return;
  if(k==='reset'){if(!b.dataset.arm){b.dataset.arm=1;b.firstChild.textContent='本当に消す？ もう一度押す';b.style.color='#d03a6e';return}closePops();push();allTopics().forEach(n=>{delete n.sr;delete n.ms});queueSave();render();memPaint();toast('学習記録をリセットしました');return}
- if(k==='dflt'){SRS={...SRSD};srsSave();openMemCfg($('#memCfg'));toast('Anki の初期設定に戻しました');return}
+ if(k==='dflt'){SRS={...SRSD};srsSave();openMemCfg($('#memMoreB'));toast('Anki の初期設定に戻しました');return}
  if(k==='anki'){closePops();openAnkiExport();return}
 });
-$('#memoBody').addEventListener('change',e=>{const i=e.target;if(i.dataset.sk){const v=Math.max(0,+i.value||0);SRS[i.dataset.sk]=i.dataset.sk==='roll'?Math.min(23,Math.round(v)):v}
+$('#memoBody').addEventListener('change',e=>{const i=e.target;if(i.dataset.dr){const v=Math.min(99,Math.max(70,Math.round(+i.value||90)));i.value=v;SRS.dr=v/100}else if(i.dataset.sk){const v=Math.max(0,+i.value||0);SRS[i.dataset.sk]=i.dataset.sk==='roll'?Math.min(23,Math.round(v)):v}
  else if(i.dataset.sp){SRS[i.dataset.sp]=Math.max(.01,(+i.value||0)/100);if(i.dataset.sp==='ease')SRS.ease=Math.max(1.3,SRS.ease)}
  else if(i.dataset.ss){const a=i.value.split(/[\s,、]+/).map(Number).filter(x=>x>0&&x<100000);SRS[i.dataset.ss]=a;i.value=a.join(' ')}else return;srsSave();memPaint()});
 $('#bMem').onclick=()=>memToggle();$('#memX').onclick=()=>memToggle(false);
@@ -4517,7 +4564,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v84';
+const APPV='mindmap-v85';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
