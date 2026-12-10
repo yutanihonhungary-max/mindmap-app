@@ -209,6 +209,24 @@ body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLo
 .mbsub .srn{margin-left:auto}
 .mmore{position:absolute;right:6px;top:calc(100% + 6px);min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.2);padding:6px;display:flex;flex-direction:column;z-index:8}.mmore[hidden]{display:none}
 .mmore button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}.mmore button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.mmore hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+
+/* study: swipe card */
+.mqc.cm{left:auto;right:76px;top:12px;bottom:14px;width:420px;margin:0;gap:12px;animation:none}
+.mqstack{position:relative;flex:1;min-height:240px}
+.mqb1,.mqb2{position:absolute;inset:0;border-radius:24px;background:var(--panel);border:1px solid var(--line)}.mqb2{transform:translateY(14px) scale(.92);opacity:.5}.mqb1{transform:translateY(7px) scale(.96);opacity:.85}
+.mqcard{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:0 10px 30px rgb(0 0 0/.14);padding:18px 18px 14px;display:flex;flex-direction:column;gap:8px;touch-action:none;cursor:grab;overflow:hidden}
+.mqcard:active{cursor:grabbing}.mqcard .mqq{font-size:22px}.mqql{font-size:12px;font-weight:800;color:var(--mute);margin-top:6px}
+.mqmid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;min-height:0}
+.mqqm{width:min(220px,70%);height:100px;border:3px dashed color-mix(in srgb,var(--ink) 25%,transparent);border-radius:40px;display:grid;place-items:center;font-size:52px;font-weight:900;color:var(--mute)}
+.mqpill{max-width:100%;box-sizing:border-box;padding:14px 26px;border-radius:36px;border:3px solid #7DBF73;background:color-mix(in srgb,#7DBF73 14%,var(--panel));font-size:clamp(24px,6.5vw,36px);font-weight:900;word-break:break-word}
+.mqkid{font-size:13px;color:var(--mute);font-weight:700}.mqcue{text-align:center;font-size:12.5px;font-weight:800;color:var(--mute)}
+.mqstamp{position:absolute;top:20%;left:50%;translate:-50% 0;padding:4px 12px;border:3px solid;border-radius:10px;font-size:26px;font-weight:900;transform:rotate(-10deg);opacity:0;pointer-events:none;background:var(--panel);white-space:nowrap}
+.mqfoot2{display:flex;gap:8px;align-items:center}.mqfoot2 .mqbig{flex:1}
+.mqmap{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:11.5px;font-weight:800;color:var(--mute)}.mqmap i{font-style:normal}.mqmap .q1,.mqmap .q4{text-align:right}
+.mqgr.q4g{display:grid;grid-template-columns:1fr 1fr!important;gap:8px}
+.mqgr.q4g .g{border-width:2px;border-style:solid;border-radius:16px;transition:transform .1s;color:var(--ink)}.mqgr.q4g .gq1{border-color:#E0457B;background:color-mix(in srgb,#E0457B 10%,var(--panel))}.mqgr.q4g .gq3{border-color:#3BA55D;background:color-mix(in srgb,#3BA55D 12%,var(--panel))}.mqgr.q4g .gq5{border-color:#8E8A7A;background:color-mix(in srgb,#8E8A7A 12%,var(--panel))}.mqgr.q4g .gq2{border-color:#E0A030;background:color-mix(in srgb,#E0A030 12%,var(--panel))}
+.mqgr.q4g .g.hot{transform:scale(1.05);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 25%,transparent)}
+@media(max-width:699px){.mqc.cm{left:6px;right:6px;top:6px;bottom:8px;width:auto;border-radius:22px}.mqstack{min-height:200px}.mqmap{font-size:11px}}
 /* study panel */
 .mqc{gap:12px;padding:14px 16px 16px}
 .mqprog{flex:1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}.mqprog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6FDDFF,#7DBF73);transition:width .3s}
@@ -2608,8 +2626,10 @@ const scopeTop=()=>{const s=sel&&index[sel];return MEM.scope==='sel'&&s&&!isR(s)
 /* -- the scheduler -- */
 function srsFuzz(ivl){if(ivl<2.5)return Math.round(ivl);const r=ivl<7?1:ivl<30?Math.max(2,Math.round(ivl*.15)):Math.max(4,Math.round(ivl*.05));return Math.round(ivl)+Math.round((Math.random()*2-1)*r)}
 function srsNext(s0,g,now,noFuzz){
- // g: 1 もう一度 (Again), 2 難しい (Hard), 3 正解 (Good), 4 簡単 (Easy)
+ // g: 1 もう一度 (Again), 2 難しい / 自信なし (Hard), 3 正解 (Good), 4 簡単 (Easy), 5 不明 (forgot completely: learn again from step 1, ease reset)
  const S=SRS,today=srsDay(now),s=Object.assign({q:'n'},s0||{});s.reps=(s.reps||0)+1;s.last=now;
+ if(g===5){const st=S.steps.filter(x=>x>0);if(s.q==='r'||s.q==='rl'){s.lap=(s.lap||0)+1;if(s.lap>=S.leech)s.leech=1}
+  if(s.q==='n')s.f=today;s.q='l';s.step=0;s.ef=S.ease;delete s.ivl;s.due=now+(st.length?st[0]:1)*MIN;return s}
  const fz=v=>Math.min(S.maxIvl,Math.max(1,noFuzz?Math.round(v):srsFuzz(v)));
  if(s.q==='n'){s.q='l';s.step=0;s.ef=S.ease;s.f=today}
  if(s.q==='l'||s.q==='rl'){
@@ -2707,7 +2727,7 @@ function stStart(free){
   list=[...rv,...nw].map(n=>n.id);
   if(!list.length&&!L.some(n=>(qOf(n)==='l'||qOf(n)==='rl')&&n.sr.due<=now+SRS.ahead*MIN)){stEmptyInfo(L);return}}
  MEM.peek.clear();memGrHide();closePops();
- ST={free:!!free,list,ids:new Set(L.map(n=>n.id)),cur:null,shown:false,undo:[],done:0,t0:Date.now(),tc:Date.now(),res:{1:0,2:0,3:0,4:0},again:[]};
+ ST={free:!!free,list,ids:new Set(L.map(n=>n.id)),cur:null,shown:false,undo:[],done:0,t0:Date.now(),tc:Date.now(),res:{1:0,2:0,3:0,4:0,5:0},again:[]};
  document.body.classList.add('memq');clearInterval(stTick.h);stTick.h=setInterval(stTick,1000);stGo();
 }
 function stEmptyInfo(L){const now=Date.now(),today=srsDay(now);let next=null;L.forEach(n=>{const s=n.sr;if(!s||s.q==='n')return;const t=s.q==='r'?(s.due-today)*DAY:s.due-now;if(next==null||t<next)next=t});
@@ -2733,7 +2753,7 @@ function stGo(){
 const cardBox=n=>n&&n._lb&&!isR(n)?{x0:n._lb.x,y0:n._lb.y,x1:n._lb.x+n._lb.w,y1:n._lb.y+n._lb.h}:presBox([n.id]);
 function stCam(n){
  if(OL.on&&OL.only)return;const b=cardBox(n);if(!b)return;
- const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700,RB=($('#memQ').offsetHeight||220)+28,RR=narrow?62:72;
+ const W=stage.clientWidth,H=stage.clientHeight,narrow=W<700,cm=!MEM.edit&&!narrow,RB=cm?28:($('#memQ').offsetHeight||220)+28,RR=narrow?62:cm?520:72;
  if(!ST.k)ST.k=narrow?.95:1.15;else if(ST.kSet&&Math.abs(view.k-ST.kSet)>ST.kSet*.02)ST.k=clamp(view.k,.25,3);
  const k=ST.k;ST.kSet=k;const cx1=(b.x0+b.x1)/2,cy1=(b.y0+b.y1)/2,ax=(W-RR)/2,ay=Math.max(90,(H-RB)/2);
  const f={k:view.k,x:view.x,y:view.y},cx0=(ax-f.x)/f.k,cy0=(ay-f.y)/f.k,t0=performance.now(),D=420,id=++presCam.n;
@@ -2754,7 +2774,7 @@ function stAnswer(g){
  if(!ST||!ST.shown)return;const n=index[ST.cur];if(!n){stGo();return}
  ST.undo.push({id:n.id,sr:n.sr?{...n.sr}:null,list:[...ST.list],again:[...ST.again],res:{...ST.res},done:ST.done});
  ST.res[g]++;ST.done++;
- if(ST.free){if(g===1)ST.list.splice(Math.min(ST.list.length,3),0,n.id)}
+ if(ST.free){if(g===1||g===5)ST.list.splice(Math.min(ST.list.length,g===5?2:3),0,n.id)}
  else{n.sr=srsNext(n.sr,g,Date.now());queueSave()}
  stGo();
 }
@@ -2778,7 +2798,7 @@ function stPaint(){
   let next=null;if(!ST.free){const today=srsDay(now);L.forEach(n=>{const s=n.sr;if(!s||s.q==='n'||s.q==='r'&&s.due>today)return;const t=s.q==='r'?0:s.due-now;if(next==null||t<next)next=t})}
   box.innerHTML=`<div class="mqtop"><span class="mqttl">${ST.free?'自由練習':'今日の学習'} おつかれさま 🎉</span><span class="grow"></span><span>${mqTime((ST.t1||now)-ST.t0)}</span><button class="ib2" data-q="end" aria-label="終わる">✕</button></div>
    <div class="mqans">${tot?`${tot}枚 · 正答率 ${pct}%`:'今日のカードはありません'}</div>
-   <div class="mqsum"><span class="g1">${r[1]}<small>もう一度</small></span><span class="g2">${r[2]}<small>難しい</small></span><span class="g3">${r[3]}<small>正解</small></span><span class="g4">${r[4]}<small>簡単</small></span></div>
+   <div class="mqsum"><span class="g1">${r[1]}<small>もう一度</small></span><span class="g2">${r[2]}<small>自信なし</small></span><span class="g3">${r[3]}<small>正解</small></span><span class="g4">${r[5]}<small>不明</small></span>${r[4]?`<span class="g4">${r[4]}<small>簡単</small></span>`:''}</div>
    ${ST.free?'':`<div class="mqctx">${next!=null?`学習中のカードは ${Math.max(1,Math.round(next/MIN))}分後にまた出ます。`:''}残り: 新規 ${c.nw} · 復習 ${c.rv}</div>`}
    <div class="mqact">${!ST.free&&(c.nw||c.rv||next!=null&&next<=SRS.ahead*MIN)?`<button class="btn pri" data-q="more">続ける <kbd>Enter</kbd></button>`:''}<button class="btn" data-q="free">自由練習(記録しない)</button><span class="grow"></span><button class="btn${ST.free?' pri':''}" data-q="end">終わる</button></div>`;
   return}
@@ -2793,17 +2813,47 @@ function stPaint(){
  let h=`<div class="mqtop"><div class="mqprog" title="${dn}枚 済み · 残り ${rem}枚"><i style="width:${pct}%"></i></div><span class="mqn">${dn} / ${dn+rem}</span><span id="mqTm">${mqTime(now-ST.t0)}</span>${ST.undo.length?`<button class="ib2" data-q="undo" title="ひとつ前の答えを取り消す (Ctrl+Z)" aria-label="取り消す">↶</button>`:''}<button class="ib2" data-q="mkedit" title="マスクを編集(学習は一時停止)" aria-label="マスクを編集">▬</button><button class="ib2" data-q="stop" aria-label="学習をやめる" title="やめる (Esc)">✕</button></div>
   <div class="mqpath">${tag}${tp.map(esc).join(' › ')}${ST.shown?'':`${tp.length?' › ':''}<b class="qm">？</b>`}</div>`;
  if(cq.q)h+=`<div class="mqq"><span>${esc(cq.q)}</span><button class="mqlink" data-q="edq" title="問題文(直前の枝の文字)を直す">✎</button></div>`;
- if(away){h+=`<div class="mqedit">✏ マップを編集中です。下のバーや文字の入力がそのまま使えます<span class="grow"></span><button class="btn" data-q="back">問題に戻る <kbd>Esc</kbd></button></div>`;box.innerHTML=h;return}
+ if(away){box.classList.remove('cm');h+=`<div class="mqedit">✏ マップを編集中です。下のバーや文字の入力がそのまま使えます<span class="grow"></span><button class="btn" data-q="back">問題に戻る <kbd>Esc</kbd></button></div>`;box.innerHTML=h;return}
+ box.classList.add('cm');
+ // card mode: header row stays, the path / question / answer move onto a card that is swiped to grade
+ h=h.slice(0,h.indexOf('<div class="mqpath">'));
+ const ctx=[cq.kids.length?`この下: <b>${esc(cq.kids.slice(0,5).join('・'))}</b>`:'',cq.sibs.length?`同じ階層: ${esc(cq.sibs.slice(0,6).join('・'))}`:''].filter(Boolean).join('　');
+ h+=`<div class="mqstack"><i class="mqb2"></i><i class="mqb1"></i><div class="mqcard${ST.shown?' sh':''}" id="mqCard">
+  <div class="mqpath">${tag}${tp.map(esc).join(' › ')||'中心'}</div>
+  ${cq.q?`<div class="mqql">問題</div><div class="mqq"><span>${esc(cq.q)}</span><button class="mqlink" data-q="edq" title="問題文(直前の枝の文字)を直す" aria-label="問題文を直す">✎</button></div>`:''}
+  <div class="mqmid">${ST.shown?`<span class="mqpill">${esc(n.text||'(写真)')}</span><button class="mqlink" data-q="eda" title="答えの文字を直す (E)">✎ 直す</button>${cq.kids.length?`<span class="mqkid">この下: ${esc(cq.kids.slice(0,5).join('・'))}</span>`:''}`:`<span class="mqqm" aria-hidden="true">？</span>`}</div>
+  ${ST.shown?'':ST.hint&&ctx?`<div class="mqctx">${ctx}</div>`:''}
+  <div class="mqcue">${ST.shown?'カードをはじいて採点':'タップしてめくる'}</div>
+  <div class="mqstamp" id="mqStamp" aria-hidden="true"></div></div></div>`;
  if(!ST.shown){
-  const ctx=[cq.kids.length?`この下: <b>${esc(cq.kids.slice(0,5).join('・'))}</b>`:'',cq.sibs.length?`同じ階層: ${esc(cq.sibs.slice(0,6).join('・'))}`:''].filter(Boolean).join('　');
-  h+=`<button class="mqbig" data-q="show">答えを見る <kbd>Space</kbd></button>`;
-  const ft=[ctx&&!ST.hint?`<button class="mqlink" data-q="hint">💡 ヒント</button>`:'',cq.q||ST.free?'':`<button class="mqlink" data-q="edq" title="直前の枝に文字を書くと、それが問題文になります">＋ 問題文を付ける</button>`].filter(Boolean).join('');
-  if(ctx&&ST.hint)h+=`<div class="mqctx">${ctx}</div>`;if(ft)h+=`<div class="mqfoot">${ft}</div>`;
+  const ft=[`<button class="mqbig" data-q="show">答えを見る <kbd>Space</kbd></button>`,ctx&&!ST.hint?`<button class="mqlink" data-q="hint">💡 ヒント</button>`:'',cq.q||ST.free?'':`<button class="mqlink" data-q="edq" title="直前の枝に文字を書くと、それが問題文になります">＋ 問題文</button>`].filter(Boolean).join('');
+  h+=`<div class="mqfoot2">${ft}</div><div class="mqmap" aria-hidden="true"><i class="q2">↖ もう一度</i><i class="q1">正解 ↗</i><i class="q3">↙ 不明</i><i class="q4">自信なし ↘</i></div>`;
  }else{
-  h+=`<div class="mqans"><span>${esc(n.text||'(写真)')}</span><button class="mqlink" data-q="eda" title="答えの文字を直す (E)">✎ 直す</button></div>`;
-  h+=`<div class="mqgr">${[1,2,3,4].map(k=>`<button class="g g${k}" data-g="${k}"><b>${['もう一度','難しい','正解','簡単'][k-1]}</b><small>${ST.free?(k===1?'あとでもう一度':' '):srsLabel(srsNext(n.sr,k,now,true),now)}</small><kbd>${k}</kbd></button>`).join('')}</div>`;
+  h+=`<div class="mqgr q4g">${MQG.map(([g,lb,k])=>`<button class="g gq${g}" data-g="${g}"><b>${lb}</b><small>${ST.free?(g===1||g===5?'あとでもう一度':' '):srsLabel(srsNext(n.sr,g,now,true),now)}</small><kbd>${k}</kbd></button>`).join('')}</div>`;
  }
  box.innerHTML=h;
+ stSwipe($('#mqCard'));
+}
+// grade buttons in the same places as the swipe directions (x right, y up): ↖ もう一度 ↗ 正解 / ↙ 不明 ↘ 自信なし
+const MQG=[[1,'↖ もう一度','1'],[3,'正解 ↗','3'],[5,'↙ 不明','4'],[2,'自信なし ↘','2']];
+const MQQ={1:['もう一度','#E0457B'],3:['正解','#3BA55D'],5:['不明','#8E8A7A'],2:['自信なし','#E0A030']};
+const mqQuad=(dx,dy)=>dx>=0?(dy<=0?3:2):(dy<=0?1:5);
+function stSwipe(card){
+ if(!card)return;let p=null;const TH=()=>Math.min(110,Math.max(70,card.offsetWidth*.22));
+ const stamp=$('#mqStamp'),hot=g=>document.querySelectorAll('#memQ .mqgr .g').forEach(b=>b.classList.toggle('hot',+b.dataset.g===g));
+ const reset=()=>{card.style.transition='transform .22s cubic-bezier(.2,.9,.3,1.2)';card.style.transform='';if(stamp)stamp.style.opacity=0;hot(0)};
+ card.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button'))return;p={x:e.clientX,y:e.clientY,id:e.pointerId,mv:false};try{card.setPointerCapture(e.pointerId)}catch(_){}});
+ card.addEventListener('pointermove',e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;if(!p.mv&&Math.hypot(dx,dy)<8)return;p.mv=true;card.style.transition='none';
+  if(!ST||!ST.shown){card.style.transform=`translate(${dx*.12}px,${dy*.12}px)`;return}
+  card.style.transform=`translate(${dx}px,${dy}px) rotate(${(dx/16).toFixed(1)}deg)`;const g=mqQuad(dx,dy),f=Math.min(1,Math.hypot(dx,dy)/TH());
+  if(stamp){stamp.textContent=MQQ[g][0];stamp.style.color=stamp.style.borderColor=MQQ[g][1];stamp.style.opacity=f.toFixed(2)}hot(f>=1?g:0)});
+ const up=e=>{if(!p||e.pointerId!==p.id)return;const dx=e.clientX-p.x,dy=e.clientY-p.y,mv=p.mv;p=null;
+  if(!mv){reset();if(ST&&!ST.shown&&e.type==='pointerup')stReveal();return}
+  if(!ST||!ST.shown||e.type!=='pointerup'||Math.hypot(dx,dy)<TH()){reset();return}
+  const g=mqQuad(dx,dy),L=Math.hypot(dx,dy),k=Math.max(innerWidth,innerHeight)*1.2/L;
+  card.style.transition='transform .2s ease-in, opacity .2s';card.style.transform=`translate(${dx*k}px,${dy*k}px) rotate(${(dx/8).toFixed(1)}deg)`;card.style.opacity='0';
+  setTimeout(()=>{if(ST&&ST.shown)stAnswer(g)},170)};
+ card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
 }
 $('#memQ').addEventListener('click',e=>{if(!ST)return;const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;
  if(b.dataset.g){if(Date.now()-(ST&&ST.shownAt||0)<450)return;stAnswer(+b.dataset.g);return}
@@ -2819,7 +2869,7 @@ window.addEventListener('keydown',e=>{
  else if(!ST.cur){if(k==='Enter'){const b=$('#memQ [data-q=more]')||$('#memQ [data-q=end]');b&&b.click()}else used=false}
  else if(k==='e'||k==='E'){stEditCard('a')}
  else if(!ST.shown){if(k===' '||k==='Enter')stReveal();else used=false}
- else{if(/^[1-4]$/.test(k))stAnswer(+k);else if(k===' '||k==='Enter')stAnswer(3);else used=false}
+ else{if(/^[1-4]$/.test(k))stAnswer(k==='4'?5:+k);else if(k===' '||k==='Enter')stAnswer(3);else used=false}
  if(used){e.preventDefault();e.stopPropagation()}
 },true);
 function mqMarks(){
@@ -4377,7 +4427,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v80';
+const APPV='mindmap-v81';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
