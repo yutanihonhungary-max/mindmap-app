@@ -71,6 +71,11 @@ header::-webkit-scrollbar,#bar::-webkit-scrollbar,#mbar::-webkit-scrollbar,#lbar
 .ib:hover{background:var(--soft);color:var(--ink)}
 .mmore{display:flex;flex-direction:column;gap:6px;padding:0 10px 10px}
 .mmore[hidden]{display:none}
+.fmcrumb{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:14px}.fmcrumb b{font-size:15px}
+.mc.fold{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:2px;min-height:118px;padding:14px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;background:color-mix(in srgb,#E0A030 9%,var(--panel))}
+.mc.fold:hover{border-color:var(--acc)}.mc.fold .fic{font-size:34px;line-height:1;margin-bottom:auto}.mc.fold .mn{font-weight:800;font-size:14px}.mc.fold .mm{font-size:12px;color:var(--mute)}
+.fmmv{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 2px}.fmmv[hidden]{display:none}
+
 .fms{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
 .fms h4{margin:0;font-size:16px}
 .meter{height:10px;border-radius:6px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
@@ -207,8 +212,8 @@ body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLo
 .mhint{font-size:12px;font-weight:700;color:var(--mute);margin-right:4px}
 .mchip{border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;height:30px;padding:0 11px;border-radius:999px;cursor:pointer;white-space:nowrap}.mchip:hover{border-color:var(--acc)}.mchip.on{background:color-mix(in srgb,#6FDDFF 30%,var(--panel));border-color:#6FDDFF}
 .mbsub .srn{margin-left:auto}
-.mmore{position:absolute;right:6px;top:calc(100% + 6px);min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.2);padding:6px;display:flex;flex-direction:column;z-index:8}.mmore[hidden]{display:none}
-.mmore button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}.mmore button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}.mmore hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+#memMore{position:absolute;right:6px;top:calc(100% + 6px);min-width:240px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgb(0 0 0/.2);padding:6px;display:flex;flex-direction:column;z-index:8}#memMore[hidden]{display:none}
+#memMore button{border:0;background:none;font:inherit;font-size:13.5px;font-weight:700;color:var(--ink);text-align:left;padding:10px 12px;border-radius:10px;cursor:pointer}#memMore button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}#memMore hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
 
 /* study: swipe card */
 .mqc.cm{left:auto;right:76px;top:12px;bottom:14px;width:420px;margin:0;gap:12px;animation:none}
@@ -1514,7 +1519,7 @@ async function bootMaps(){
  const by=new Map(stored.map(m=>[m.id,m])),out=[],seen=new Set();
  maps.forEach(m=>{const s=by.get(m.id);seen.add(m.id);
   if(!s){out.push(m);return}
-  if(m.lite||m.data==null||(s.t||0)>(m.t||0)){const keep=m.id===curId&&!MAPLOADING&&m.data!=null&&!m.lite;out.push(keep?m:{...s,...(m.lite?{pin:m.pin,title:m.title,del:m.del}:{})})}else out.push({...s,...m,thumb:m.thumb||s.thumb})});
+  if(m.lite||m.data==null||(s.t||0)>(m.t||0)){const keep=m.id===curId&&!MAPLOADING&&m.data!=null&&!m.lite;out.push(keep?m:{...s,...(m.lite?{pin:m.pin,title:m.title,del:m.del,folder:m.folder}:{})})}else out.push({...s,...m,thumb:m.thumb||s.thumb})});
  stored.forEach(s=>{if(!seen.has(s.id))out.push(s)});
  out.forEach(m=>{delete m.lite;if(m.title===undefined)delete m.title;if(m.del===undefined)delete m.del});
  maps.length=0;out.filter(m=>!(m.del&&Date.now()-m.del>30*DAY)).forEach(m=>maps.push(m));MAPSREADY=true;persistMaps();
@@ -4096,7 +4101,13 @@ const TPL=(()=>{
  {n:'サンプル',d:'保育園の例(機能の見本)',f:()=>sample(),s:1}]})();
 TPL.forEach(t=>{if(t.post){const f=t.f;t.f=()=>{const r=f();t.post(r);return r}}});
 const tplThumbs={};
-let fmTab='list',fmQ='',fmSort=LS.get('mm.sort')||'t';
+let fmTab='list',fmQ='',fmSort=LS.get('mm.sort')||'t',fmFolder=LS.get('mm.fmf')||'';
+// folders: a map's folder is a name on the map (synced with it); empty folders made here are remembered on this device
+const fmEmpty=()=>{try{return JSON.parse(LS.get('mm.folders')||'[]')}catch(e){return[]}};
+const fmFolders=()=>{const set=new Set(fmEmpty());live().forEach(m=>{if(m.folder)set.add(m.folder)});return[...set].sort((a,b)=>a.localeCompare(b,'ja',{numeric:true}))};
+const fmSetEmpty=a=>LS.set('mm.folders',JSON.stringify([...new Set(a)]));
+const fmGo=f=>{fmFolder=f||'';LS.set('mm.fmf',fmFolder)};
+function fmMove(m,f){if(f)m.folder=f;else delete m.folder;touch(m);persistMaps()}
 function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
  if(editing)commit();closePops();saveNow();refreshThumb();if(tab)fmTab=tab;
  maps.filter(m=>!m.del&&!m.thumb).slice(0,12).forEach(m=>{try{m.thumb=thumbOf(JSON.parse(m.data),imgsOfMap(m))}catch(e){}});persistMaps();
@@ -4108,12 +4119,21 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
    const use=storageUse();c.querySelector('#fmUse').textContent=IDB.ok?'':`保存容量 ${fmtMB(use)} / 約5 MB`;storageInfo().then(u=>{const e=c.querySelector('#fmUse');if(e&&u.idb)e.textContent=`使用量 ${fmtMB(u.used)} / 約${fmtMB(u.quota)}`});
    const B=c.querySelector('#fmBody');
    if(fmTab==='list'){
-    const q=fmQ.trim().toLowerCase();let L=live().filter(m=>!q||mapName(m).toLowerCase().includes(q)||(m.data||'').toLowerCase().includes(q));
+    const q=fmQ.trim().toLowerCase(),FL=fmFolders();if(fmFolder&&!FL.includes(fmFolder))fmGo('');
+    let L=live().filter(m=>q?mapName(m).toLowerCase().includes(q)||(m.data||'').toLowerCase().includes(q):(m.folder||'')===fmFolder);
+    const FC={};live().forEach(m=>{if(m.folder)FC[m.folder]=(FC[m.folder]||0)+1});
     const sorters={t:(a,b)=>(b.t||0)-(a.t||0),name:(a,b)=>mapName(a).localeCompare(mapName(b),'ja'),created:(a,b)=>(b.created||b.t||0)-(a.created||a.t||0)};L.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||sorters[fmSort](a,b));
-    B.innerHTML=`<div class="fmtools"><input type="search" id="fmQ" placeholder="名前や中身で検索" value="${esc(fmQ)}" aria-label="マップを検索"><select id="fmSort" aria-label="並べ替え"><option value="t">更新が新しい順</option><option value="created">作成が新しい順</option><option value="name">名前順</option></select><span class="note">${L.length}件</span></div>
-    <div class="mgrid">${L.map(m=>`<div class="mc${m.id===curId?' cur':''}" data-id="${esc(m.id)}"><button class="mopen" data-open>${m.thumb&&/^data:image\/jpeg;base64,/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:`<span class="ph">${esc(mapName(m).slice(0,2))}</span>`}<span class="mn">${m.pin?'★ ':''}${esc(mapName(m))}</span><span class="mm">${m.id===curId?'編集中 · ':''}${fmtDate(m.t||0)} · ${m.count||'?'}トピック</span></button>
+    const crumb=q?`<div class="fmcrumb"><span>検索結果(すべてのフォルダ)</span></div>`:fmFolder?`<div class="fmcrumb"><button class="btn sm" id="fmUp">← すべて</button><b>📁 ${esc(fmFolder)}</b><span class="grow"></span><button class="btn sm" id="fmFRen">名前を変更</button><button class="btn sm" id="fmFDel">フォルダを解除</button></div>`:'';
+    const tiles=q||fmFolder?'':FL.map(f=>`<button class="mc fold" data-fold="${esc(f)}"><span class="fic" aria-hidden="true">📁</span><span class="mn">${esc(f)}</span><span class="mm">${FC[f]||0}枚</span></button>`).join('');
+    B.innerHTML=`<div class="fmtools"><input type="search" id="fmQ" placeholder="名前や中身で検索" value="${esc(fmQ)}" aria-label="マップを検索"><select id="fmSort" aria-label="並べ替え"><option value="t">更新が新しい順</option><option value="created">作成が新しい順</option><option value="name">名前順</option></select><button class="btn sm" id="fmNewF">＋ フォルダ</button><span class="note">${L.length}件</span></div>${crumb}
+    <div class="mgrid">${tiles}${L.map(m=>`<div class="mc${m.id===curId?' cur':''}" data-id="${esc(m.id)}"><button class="mopen" data-open>${m.thumb&&/^data:image\/jpeg;base64,/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:`<span class="ph">${esc(mapName(m).slice(0,2))}</span>`}<span class="mn">${m.pin?'★ ':''}${esc(mapName(m))}</span><span class="mm">${m.id===curId?'編集中 · ':''}${q&&m.folder?'📁'+esc(m.folder)+' · ':''}${fmtDate(m.t||0)} · ${m.count||'?'}トピック</span></button>
      <div class="ma"><button class="ib" data-pin aria-label="お気に入り" title="お気に入り">${m.pin?'★':'☆'}</button><button class="ib" data-more aria-label="その他の操作" title="その他">⋯</button></div>
-     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn" data-hist>🕘 履歴から戻す</button><button class="btn danger" data-del>ゴミ箱へ</button></div></div>`).join('')||'<p class="note">見つかりませんでした</p>'}</div>`;
+     <div class="mmore" hidden><button class="btn" data-ren>名前を変更</button><button class="btn" data-mv>📁 フォルダへ移動</button><div class="fmmv" hidden></div><button class="btn" data-dup>複製</button><button class="btn" data-exp>JSONで保存</button><button class="btn" data-hist>🕘 履歴から戻す</button><button class="btn danger" data-del>ゴミ箱へ</button></div></div>`).join('')||(tiles?'':`<p class="note">${fmFolder?'このフォルダは空です。マップの ⋯ →「フォルダへ移動」で入れられます':'見つかりませんでした'}</p>`)}</div>`;
+    B.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{fmGo(b.dataset.fold);draw()});
+    const up=B.querySelector('#fmUp');if(up)up.onclick=()=>{fmGo('');draw()};
+    B.querySelector('#fmNewF').onclick=()=>askText('新しいフォルダの名前','',v=>{v=(v||'').trim().slice(0,60);if(v){fmSetEmpty([...fmEmpty(),v]);fmGo(v)}openFiles('list')},'例: 神経解剖 Day 1');
+    const fr=B.querySelector('#fmFRen');if(fr)fr.onclick=()=>{const old=fmFolder;askText('フォルダの名前',old,v=>{v=(v||'').trim().slice(0,60);if(v&&v!==old){live().forEach(m=>{if(m.folder===old)fmMove(m,v)});fmSetEmpty(fmEmpty().map(x=>x===old?v:x));fmGo(v)}openFiles('list')})};
+    const fd=B.querySelector('#fmFDel');if(fd)fd.onclick=()=>{if(!fd.dataset.arm){fd.dataset.arm=1;fd.textContent='中のマップを外に出して解除？ もう一度';return}const old=fmFolder;live().forEach(m=>{if(m.folder===old)fmMove(m,'')});fmSetEmpty(fmEmpty().filter(x=>x!==old));fmGo('');draw();toast('フォルダを解除しました(マップは「すべて」に移りました)')};
     const qi=B.querySelector('#fmQ');qi.oninput=()=>{fmQ=qi.value;const pos=qi.selectionStart;draw();const n=c.querySelector('#fmQ');n.focus();n.setSelectionRange(pos,pos)};
     const so=B.querySelector('#fmSort');so.value=fmSort;so.onchange=()=>{fmSort=so.value;LS.set('mm.sort',fmSort);draw()};
     B.querySelectorAll('.mc').forEach(el=>{const m=maps.find(x=>x.id===el.dataset.id);if(!m)return;
@@ -4121,6 +4141,10 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
      el.querySelector('[data-pin]').onclick=()=>{m.pin=!m.pin;touch(m);persistMaps();draw()};
      el.querySelector('[data-more]').onclick=()=>{const mm=el.querySelector('.mmore');mm.hidden=!mm.hidden};
      el.querySelector('[data-ren]').onclick=()=>{askText('マップの名前',mapName(m),v=>{if(v)m.title=v;else delete m.title;touch(m);persistMaps();render();openFiles('list')},'例:保育園選び')};
+     el.querySelector('[data-mv]').onclick=()=>{const box=el.querySelector('.fmmv');box.hidden=!box.hidden;if(box.hidden)return;
+      box.innerHTML=fmFolders().filter(f=>f!==(m.folder||'')).map(f=>`<button class="btn sm" data-to="${esc(f)}">📁 ${esc(f)}</button>`).join('')+(m.folder?`<button class="btn sm" data-to="">フォルダから出す</button>`:'')+`<button class="btn sm" data-to-new>＋ 新しいフォルダ</button>`;
+      box.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>{fmMove(m,b.dataset.to);toast(b.dataset.to?`「${b.dataset.to}」に移しました`:'フォルダから出しました');draw()});
+      box.querySelector('[data-to-new]').onclick=()=>askText('新しいフォルダの名前','',v=>{v=(v||'').trim().slice(0,60);if(v){fmMove(m,v);toast(`「${v}」に移しました`)}openFiles('list')},'例: 神経解剖 Day 1')};
      el.querySelector('[data-dup]').onclick=()=>{dupMap(m);draw()};el.querySelector('[data-hist]').onclick=()=>openHistory(m.id);
      el.querySelector('[data-exp]').onclick=()=>deliver(safeName(mapName(m))+'.json',mapJSON(m),()=>textModal('JSONデータ',mapJSON(m)));
      el.querySelector('[data-del]').onclick=()=>{const wasCur=m.id===curId;trashMap(m);if(wasCur)openFiles('list');else draw()}});
@@ -4138,7 +4162,7 @@ function openFiles(tab){if(arguments[0]==='new'){openStart(false);return}
     B.querySelector('#fmRestore').onclick=()=>$('#fileIn').click();
     B.querySelector('#fmOutline2').onclick=outlineModal;
     B.querySelector('#fmBackup').onclick=()=>{saveNow();const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
-     const t=JSON.stringify({app:'mindmap-backup',v:1,saved:Date.now(),maps:live().map(m=>({title:mapName(m),created:m.created||m.t,t:m.t,pin:!!m.pin,root:JSON.parse(m.data),images:imgsOfMap(m)}))});
+     const t=JSON.stringify({app:'mindmap-backup',v:1,saved:Date.now(),maps:live().map(m=>({title:mapName(m),folder:m.folder||'',created:m.created||m.t,t:m.t,pin:!!m.pin,root:JSON.parse(m.data),images:imgsOfMap(m)}))});
      deliver(`マインドマップ バックアップ ${stamp}.json`,t,()=>textModal('バックアップ',t))};
    }else{
     const T=maps.filter(m=>m.del).sort((a,b)=>b.del-a.del);
@@ -4177,7 +4201,7 @@ async function importFile(f){
  const j=JSON.parse(txt);
  if(j&&j.app==='mindmap-backup'&&Array.isArray(j.maps)){let k=0;
   j.maps.forEach(x=>{const c=cleanMap(x);if(!c)return;const id=uid();if(Object.keys(c.ims).length)imgSave(id,c.ims);
-   markDirty(id);maps.push({id,data:JSON.stringify(c.r),name:c.r.text,title:typeof x.title==='string'?x.title.slice(0,60):'',t:+x.t||Date.now(),created:+x.created||Date.now(),pin:!!x.pin,count:countNodes(c.r)});k++});
+   markDirty(id);maps.push({id,data:JSON.stringify(c.r),name:c.r.text,title:typeof x.title==='string'?x.title.slice(0,60):'',t:+x.t||Date.now(),created:+x.created||Date.now(),pin:!!x.pin,...(typeof x.folder==='string'&&x.folder?{folder:x.folder.slice(0,60)}:{}),count:countNodes(c.r)});k++});
   persistMaps();toast(`${k}件のマップを復元しました`);if(!$('#modal').hidden)openFiles('list');return}
  const c=cleanMap(j);if(!c)throw 0;closeM();openDoc(c.r,null,false,c.ims);const m=curMap();if(m&&typeof j.title==='string'&&j.title)m.title=j.title.slice(0,60);persistMaps();render();toast('読み込みました');
 }
@@ -4381,7 +4405,7 @@ function syncDecide(m,v){
  if(m.bt==null){if(vt===mt){m.bt=vt;m.bd=v.data;return'skip'}if(mt>vt){m.bt=vt;m.bd=v.data;dirty.add(m.id);return'skip'}return dirty.has(m.id)&&v.data!==m.data?'conflict':'apply'}
  if(vt<=m.bt)return'skip'; // nothing newer over there (or an old copy): keep ours
  if(!(mt>m.bt||dirty.has(m.id)))return'apply';
- if(v.data===m.data){m.bt=vt;m.bd=v.data;m.t=Math.max(mt,vt);dirty.delete(m.id);return'skip'}
+ if(v.data===m.data){m.bt=vt;m.bd=v.data;m.t=Math.max(mt,vt);if((v.folder||'')===(m.folder||'')&&(v.title||'')===(m.title||'')&&!!v.pin===!!m.pin)dirty.delete(m.id);return'skip'}
  return'conflict';
 }
 /* 3-way merge of two versions of a map, topic by topic, against the version both started from */
@@ -4459,7 +4483,7 @@ async function flush(){
   const m=maps.find(x=>x.id===id);
   try{
    if(!m)await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:{id,gone:true,t:Date.now(),dev:DEV},p_t:Date.now()});
-   else if(!m.sample){await upImgs(m);const b={id:m.id,data:m.data||'',name:m.name||'',t:m.t||Date.now(),created:m.created||m.t||Date.now(),pin:!!m.pin,count:m.count||0,thumb:m.thumb||'',dev:DEV};if(m.title)b.title=m.title;if(m.del)b.del=m.del;
+   else if(!m.sample){await upImgs(m);const b={id:m.id,data:m.data||'',name:m.name||'',t:m.t||Date.now(),created:m.created||m.t||Date.now(),pin:!!m.pin,count:m.count||0,thumb:m.thumb||'',dev:DEV};if(m.folder)b.folder=m.folder;if(m.title)b.title=m.title;if(m.del)b.del=m.del;
     const ok=await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:b,p_t:b.t});
     if(ok===false){rejected=true;continue} // the cloud has a newer version: fetch it and merge instead of losing either
     m.bt=b.t;m.bd=b.data}
@@ -4502,8 +4526,8 @@ function onCloudMaps(snap){
   const dec=syncDecide(m,v);if(dec==='conflict'){mergeRemote(m,v);changed=true;if(v.id===curId)cur='upd';continue}
   if(dec==='add'||dec==='apply'){
    if(m&&m.data&&m.data!==v.data)histSave(m.id,m.data,'sync'); // keep what was here, so a sync can always be undone
-   const nm={id:v.id,data:v.data,name:v.name,t:v.t,created:v.created,pin:!!v.pin,count:v.count,thumb:v.thumb,bt:v.t||0,bd:v.data};if(v.title)nm.title=v.title;if(v.del)nm.del=v.del;
-   if(m){delete m.title;delete m.del;Object.assign(m,nm)}else maps.push(nm);changed=true;if(v.id===curId)cur='upd';
+   const nm={id:v.id,data:v.data,name:v.name,t:v.t,created:v.created,pin:!!v.pin,count:v.count,thumb:v.thumb,bt:v.t||0,bd:v.data};if(v.title)nm.title=v.title;if(v.del)nm.del=v.del;if(v.folder)nm.folder=v.folder;
+   if(m){delete m.title;delete m.del;delete m.folder;Object.assign(m,nm)}else maps.push(nm);changed=true;if(v.id===curId)cur='upd';
   }
  }
  if(firstSync){firstSync=false;
@@ -4564,7 +4588,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v85';
+const APPV='mindmap-v86';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
