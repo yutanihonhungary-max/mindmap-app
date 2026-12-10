@@ -231,6 +231,7 @@ body.locked #bar,body.locked #mbar,body.locked #lbar{display:none!important}#bLo
 .mqcard .mqpath{display:flex;align-items:center;gap:8px}.mqpt{flex:1;min-width:0}.mqmapb{flex:none;font-size:12.5px;white-space:nowrap;border:1px solid var(--line)!important;border-radius:999px!important;padding:5px 10px!important}
 .mqpeek{display:flex;align-items:center;gap:12px}.mqpk1{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mqpk1 b{font-size:14px}.mqpk1 span{font-size:12.5px;color:var(--mute);font-weight:700}.mqpeek kbd{font:inherit;font-size:11px;margin-left:6px;padding:1px 6px;border-radius:5px;background:rgb(255 255 255/.25);color:inherit;border:0}
 @media(max-width:699px){.mqpeek kbd{display:none}.mqpeek .btn{height:48px}}
+.aistyle{display:flex;flex-direction:column;gap:6px;margin:-2px 0 8px}.aistyle textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;line-height:1.55;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);color:var(--ink);resize:vertical;min-height:160px}.fld #aiStyleB{align-self:flex-start;margin-top:6px}
 /* study panel */
 .mqc{gap:12px;padding:14px 16px 16px}
 .mqprog{flex:1;height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden;min-width:60px}.mqprog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6FDDFF,#7DBF73);transition:width .3s}
@@ -2295,10 +2296,39 @@ async function aiCall(p,k,model,prompt,imgs,{onText,signal,maxTok}={}){
 $('#bAI').hidden=false;
 /* ---------- /ai provider ---------- */
 /* ---------- AI: text / images → mind map ---------- */
-const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,el:true,tier:'default'},o)})();
+const AIO=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('mm.ai')||'{}')}catch(e){}return Object.assign({mode:'new',depth:'mid',lang:'src',icons:true,links:true,hl:true,el:true,tier:'default',style:'mine'},o)})();
 const aiSaveOpts=()=>{try{localStorage.setItem('mm.ai',JSON.stringify(AIO))}catch(e){}};
+
+/* -- "私の作り方": how this user builds maps from a text (learned from their map 視床下部と下垂体). Editable in the AI dialog. -- */
+const MYSTYLE_DEF=`1. 中心はその回のタイトル。1段目は大きなテーマ(例: 下垂体 / 視床下部 / 視床下部から下垂体への命令の届け方)で、テーマ名は「日本語+英語」(例: 視床下部hypothalamus)。
+2. 文章の見出し・小見出しはトピックにせず「枝」にする(例: 大きさ / 視床下部が見張る情報 / 命令のだし方 / 場所と境界 / 前から順に４つの領域 / 帯による分類)。
+3. 覚える事実は「問い → 答え」で書く。枝に問い(例: 何を作る？ / 役割 / どこから出る？ / どこらへんにある？ / 具体的には？ / 別名、何中枢？ / 何よりも前の領域？ / このホルモンの働き)、その先のトピックに答えを短い句で。答えのトピックには必ずマスクを付ける。
+4. 順番や位置が決まっている並びは、番号(１ ２ ３ ４)や方向(上 / 前 / 後 / 外側 / 内側 / 下)を枝にして、その先にトピックを置く。
+5. 線のことば(el)は、トピックの前に付けると読み下せる短い修飾語にする(例: 目からの → 光の情報 / 脂肪からでる → レプチン / 暑いときに → 汗を出させる / via 自律神経 → 出発点の神経細胞に命令)。
+6. 用語は「日本語+英語」をつなげて書く。英語は短く、nucleus や region は省いてよい(例: 弓状核arcuate / 室傍核paraventricular / 視索前域 preoptic region)。
+7. トピックは短い句。並ぶ要素は1つのトピックに「、」や「と」でまとめる(例: 発汗、血管拡張 / オキシトシンとADH / 体温調節、性に関係する行動)。
+8. 核・領域・構造など重要な名前のトピックにもマスクを付ける。補足や説明のトピックにはマスクを付けない。
+9. 深く掘る(例: 領域 → 核 → 核の名前 → 役割 → 答え → 具体的には？ → 答え)。
+10. 試験に要らない但し書き(古い呼び方、本文にない名前、細かい例外)は省く。どうしても要るニュアンスは答えのトピックに括弧で短く添える。
+11. 文章に出てくる順番どおりに並べる。`;
+const MYEX_SRC=`5. 視床下部を前から後ろへ4つの領域に分ける
+preoptic region(視索前域):視交叉より前の領域。体温の調節や、性に関わる行動を担う。
+supraoptic region(視索上域):視交叉のすぐ上の領域。大事な核が4つある。
+supraoptic nucleus(視索上核):主に ADH を作る。
+paraventricular nucleus(室傍核):第三脳室の壁のすぐそばにある核。oxytocin と ADH を作る。自律神経の調節にも関わる。
+anterior hypothalamic nucleus(前核):体温を下げる調節(汗を出す、皮膚の血管を広げて熱を逃がす)に関わる。
+tuberal region(隆起域):arcuate nucleus(弓状核):漏斗の付け根を取り巻く核。脂肪から出る leptin を受け取り、食欲を抑える。`;
+const MYEX_OUT=`{"branch":"前から順に４つの領域","children":[
+ {"branch":"１","children":[{"text":"視索前域 preoptic region","mask":true,"children":[{"branch":"何よりも前の領域？","children":[{"text":"視交叉","mask":true}]},{"branch":"何に関わる？","children":[{"text":"体温調節、性に関係する行動","mask":true}]}]}]},
+ {"branch":"２","children":[{"text":"視索上域 supraoptic region","mask":true,"children":[{"branch":"大事な核４つ","children":[
+  {"text":"視索上核supraoptic","mask":true,"children":[{"branch":"何を作る？","children":[{"text":"ADH","mask":true}]}]},
+  {"text":"室傍核paraventricular","el":"第３脳室壁のそば","mask":true,"children":[{"branch":"何を作る？","children":[{"text":"オキシトシンとADH","mask":true}]},{"branch":"ホルモン作る以外の役割","children":[{"text":"自律神経の調節","mask":true}]}]},
+  {"text":"視床下部前核anterior hypothalamic","mask":true,"children":[{"branch":"役割","children":[{"text":"体温を下げる調節","mask":true,"children":[{"branch":"具体的には？","children":[{"text":"発汗、血管拡張","mask":true}]}]}]}]}]}]}]},
+ {"branch":"３","children":[{"text":"隆起域 tuberal region","mask":true,"children":[{"branch":"核","children":[{"text":"弓状核arcuate","mask":true,"children":[{"branch":"どこらへんにある？","children":[{"text":"漏斗の付け根","mask":true}]},{"branch":"何を受け取る？","children":[{"text":"レプチン","el":"脂肪からでる","mask":true,"children":[{"branch":"このホルモンの働き","children":[{"text":"食欲を抑える","mask":true}]}]}]}]}]}]}]}]}`;
+const myStyle=()=>{try{return localStorage.getItem('mm.aistyle')||MYSTYLE_DEF}catch(e){return MYSTYLE_DEF}};
 const ICON_HELP=()=>Object.entries(ICONS).filter(([k,v])=>!v.hide).map(([k,v])=>`${k}=${v.n}`).join(', ');
 function aiPrompt(text,nImg,o){
+ if(o.style==='mine')return aiPromptMine(text,nImg,o);
  const size={low:'ざっくり: 1段目のトピック 3〜6本、全体で 12〜30 トピック、深さ 2〜3 段',mid:'ふつう: 1段目のトピック 4〜8本、全体で 25〜70 トピック、深さ 3〜4 段',high:'くわしく: 1段目のトピック 4〜10本、全体で 60〜160 トピック、深さ 4〜5 段。細かい事実や数値も残す'}[o.depth];
  const lang={src:'元の文章と同じ言語で書く(専門用語は原文のまま)',ja:'日本語で書く(専門用語は一般的な日本語訳を使い、必要なら英語を括弧で添える)',en:'Write every topic in English',both:'各トピックを「日本語 / English」の形で日英併記する(短く)'}[o.lang];
  return `あなたは情報を構造化するのが得意な編集者です。以下の${text?'文章':''}${text&&nImg?'と':''}${nImg?`画像${nImg}枚(スライドやノートなど。文字や図を読み取る)`:''}の内容を、手描き風マインドマップ用の木構造に整理してください。
@@ -2325,6 +2355,43 @@ ${text?`
 ${text}
 >>>`:''}`;
 }
+
+function aiPromptMine(text,nImg,o){
+ const size={low:'ざっくり: 主な事実だけ。全体で 20〜50 項目',mid:'ふつう: 全体で 50〜120 項目(枝とトピックを合わせて)',high:'くわしく: 全体で 100〜220 項目。細かい事実や数値も残す'}[o.depth];
+ const lang={src:'元の文章の言語に合わせる',ja:'日本語で書く',en:'Write in English',both:'用語は「日本語+英語」で書く'}[o.lang];
+ return `あなたは、この利用者の代わりに、暗記用の手描き風マインドマップを作ります。以下の${text?'文章':''}${text&&nImg?'と':''}${nImg?`画像${nImg}枚(スライドやノートなど。文字や図を読み取る)`:''}から、この利用者が自分で作るのと同じ作り方で、マップの木構造を作ってください。
+
+# この利用者の作り方(必ず従う)
+${myStyle()}
+
+# 共通のルール
+- 元の内容に書かれている事実だけを使い、推測や水増しをしない
+- 量の目安: ${size}
+- 言語: ${lang}
+${o.focus?`- 利用者の要望: ${o.focus}`:''}
+
+# 部品
+- トピック: {"text":"短い句","el":"線のことば(任意)","mask":true(覚える答え・重要な名前だけ),"children":[...]}
+- 枝: {"branch":"見出し・問い・番号・方向","children":[...]}。枝の先にはトピックか、さらに枝を置ける。text は書かない
+- 中心の直下(1段目)にはトピックも枝も置ける
+
+# お手本(この利用者が実際に作ったマップの一部)
+文章:
+<<<
+${MYEX_SRC}
+>>>
+この利用者が作った形(JSON):
+${MYEX_OUT}
+
+# 出力
+次の形の JSON だけを出力する。前置き・説明・コードブロック記号は書かない。
+{"title":"中心テーマ","children":[ ...トピックや枝... ],"links":[]}
+${text?`
+# 文章
+<<<
+${text}
+>>>`:''}`;
+}
 // tolerant JSON: strips fences / prose and closes a cut-off answer
 function looseJSON(t){
  t=String(t||'').replace(/```(?:json)?/gi,'');const i=t.indexOf('{');if(i<0)throw new Error('nojson');t=t.slice(i);
@@ -2338,16 +2405,18 @@ function looseJSON(t){
 }
 function aiToTree(j){
  // validate the model's answer and turn it into map nodes
- let count=0;const ids={};
+ let count=0;const ids={};const mine=AIO.style==='mine';
  const clean=v=>String(v==null?'':v).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,80);
- const mk=(src,d)=>{if(!src||count>=400)return null;const t=clean(src.text||src.title||src.name);if(!t)return null;count++;
-  const n=N(t);if(AIO.el!==false){const e=clean(src.el||src.label||src.edge||'').slice(0,24);if(e&&e!==t)n.st=e}if(src.icon&&ICONS[src.icon]&&d<=2)n.icon=src.icon;if(src.hl===true)n.hl=GPAL[0][0];if(src.id!=null)ids[String(src.id)]=n.id;
-  if(Array.isArray(src.children)&&d<7)src.children.forEach(c=>{const m=mk(c,d+1);if(m)n.children.push(m)});n.children=stGroup(n.children);return n};
+ const mk=(src,d)=>{if(!src||count>=400)return null;
+  if(mine&&src.branch!=null&&src.text==null){count++;const j={id:uid(),kind:'j',text:clean(src.branch).slice(0,40),children:[]};if(Array.isArray(src.children)&&d<9)src.children.forEach(c=>{const m=mk(c,d+1);if(m)j.children.push(m)});return j.text||j.children.length?j:null}
+  const t=clean(src.text||src.title||src.name);if(!t)return null;count++;
+  const n=N(t);if(mine){const e=clean(src.el||'').slice(0,24);if(e&&e!==t)n.el=e;if(src.mask===true||src.mk===true||src.mk===1)n.mk=1}else if(AIO.el!==false){const e=clean(src.el||src.label||src.edge||'').slice(0,24);if(e&&e!==t)n.st=e}if(src.icon&&ICONS[src.icon]&&d<=2)n.icon=src.icon;if(src.hl===true)n.hl=GPAL[0][0];if(src.id!=null)ids[String(src.id)]=n.id;
+  if(Array.isArray(src.children)&&d<(mine?9:7))src.children.forEach(c=>{const m=mk(c,d+1);if(m)n.children.push(m)});if(!mine)n.children=stGroup(n.children);return n};
  // children that share the same branch words sit together, so they come out of one branch that forks
  const stGroup=a=>{const order=[],by=new Map();a.forEach(k=>{const key=k.st||('\u0000'+k.id);if(!by.has(key)){by.set(key,[]);order.push(key)}by.get(key).push(k)});return order.flatMap(k=>by.get(k))};
  const kids=Array.isArray(j)?j:(j.children||j.branches||[]);
  const root=N(clean(j.title||j.text||'まとめ')||'まとめ',{color:ROOTC});if(j.icon&&ICONS[j.icon])root.icon=j.icon;
- kids.forEach(c=>{const m=mk(c,1);if(m)root.children.push(m)});root.children=stGroup(root.children);
+ kids.forEach(c=>{const m=mk(c,1);if(m)root.children.push(m)});if(!mine)root.children=stGroup(root.children);
  const links=(Array.isArray(j.links)?j.links:[]).map(l=>{const a=ids[String(l&&l.from)],b=ids[String(l&&l.to)];if(!a||!b||a===b)return null;const o={id:uid(),a,b};const lb=clean(l.label).slice(0,24);if(lb)o.t=lb;return o}).filter(Boolean).slice(0,8);
  return{root,links,count};
 }
@@ -2382,6 +2451,8 @@ function openAI(){
   <div class="aiimgs" id="aiImgs"></div>
   <div class="airow"><label class="btn" id="aiImgL">🖼 画像を追加<input type="file" id="aiImg" accept="image/*" multiple hidden></label><label class="btn">📄 テキストファイル<input type="file" id="aiFile" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden></label><span class="note" id="aiCnt"></span></div></div>
  <div class="fld"><span>作り方</span>${seg2('aiMode',{new:'新しいマップ',under:s0?`「${esc((s0.text||'選択中').slice(0,10))}」の下に追加`:'選んだトピックの下に追加',root:'このページに中心を追加'},AIO.mode)}</div>
+ <div class="fld"><span>スタイル</span>${seg2('aiStyle',{mine:'私の作り方',std:'標準'},AIO.style==='std'?'std':'mine')}<button class="btn sm" id="aiStyleB" type="button" aria-expanded="false">作り方メモ</button></div>
+ <div class="aistyle" id="aiStyleBox" hidden><p class="note">「私の作り方」は、あなたのマップ「視床下部と下垂体」から読み取った作り方です。AIはこのメモと、そのマップの一部をお手本にして作ります。書き換えるとこの端末で次から使われます。</p><textarea id="aiStyleTx" rows="9"></textarea><div class="airow"><button class="btn sm" type="button" id="aiStyleRst">最初のメモに戻す</button><span class="note" id="aiStyleSt"></span></div></div>
  <div class="fld"><span>詳しさ</span>${seg2('aiDepth',{low:'ざっくり',mid:'ふつう',high:'くわしく'},AIO.depth)}</div>
  <div class="fld"><span>言葉</span>${seg2('aiLang',{src:'元の言語のまま',ja:'日本語',en:'英語',both:'日英併記'},AIO.lang)}</div>
  <div class="fld"><span>精度</span>${seg2('aiTier',{quick:'速さ重視',default:'標準',complex:'高精度'},AIO.tier)}</div>
@@ -2403,7 +2474,14 @@ function openAI(){
   c.querySelector('#aiImg').onchange=e=>{addImgs([...e.target.files]);e.target.value=''};
   c.querySelector('#aiFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f){tx.value+=(tx.value?'\n\n':'')+await f.text();upd()}};
   const pick=(id,key)=>c.querySelector('#'+id).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(id==='aiMode'&&b.dataset.v==='under'&&!index[sel]){toast('先にマップで追加先のトピックを選んでください');return}AIO[key]=b.dataset.v;c.querySelectorAll('#'+id+' .opt').forEach(x=>x.setAttribute('aria-pressed',x===b))});
-  pick('aiMode','mode');pick('aiDepth','depth');pick('aiLang','lang');pick('aiTier','tier');
+  pick('aiMode','mode');pick('aiDepth','depth');pick('aiLang','lang');pick('aiTier','tier');pick('aiStyle','style');
+  const chk=c.querySelector('.aichk'),stx=c.querySelector('#aiStyleTx'),sbox=c.querySelector('#aiStyleBox'),sst=c.querySelector('#aiStyleSt');
+  const styUpd=()=>{chk.hidden=AIO.style==='mine';c.querySelector('#aiStyleB').hidden=AIO.style!=='mine';if(AIO.style!=='mine')sbox.hidden=true};styUpd();
+  c.querySelector('#aiStyle').addEventListener('click',()=>setTimeout(styUpd));
+  stx.value=myStyle();
+  c.querySelector('#aiStyleB').onclick=e=>{sbox.hidden=!sbox.hidden;e.currentTarget.setAttribute('aria-expanded',!sbox.hidden);if(!sbox.hidden)stx.focus()};
+  stx.addEventListener('input',()=>{try{const v=stx.value.trim();if(!v||v===MYSTYLE_DEF.trim())localStorage.removeItem('mm.aistyle');else localStorage.setItem('mm.aistyle',stx.value)}catch(e){}sst.textContent='保存しました'});
+  c.querySelector('#aiStyleRst').onclick=()=>{try{localStorage.removeItem('mm.aistyle')}catch(e){}stx.value=MYSTYLE_DEF;sst.textContent='最初のメモに戻しました'};
   AI.bindKey&&AI.bindKey(c);
   setTimeout(()=>tx.focus(),50);
   const busy=v=>{prog.hidden=!v;go.disabled=v;c.querySelector('#aiClose').textContent=v?'中止':'閉じる';c.querySelectorAll('.seg .opt,textarea,input').forEach(x=>x.disabled=v)};
@@ -2414,7 +2492,7 @@ function openAI(){
    AIO.icons=c.querySelector('#aiIc').checked;AIO.hl=c.querySelector('#aiHl').checked;AIO.links=c.querySelector('#aiLk').checked;AIO.el=c.querySelector('#aiEl').checked;AIO.focus=c.querySelector('#aiFocus').value.trim().slice(0,200);aiSaveOpts();
    const mode=AIO.mode;ctl=new AbortController();busy(true);c.querySelector('#aiErr').hidden=true;msg.textContent='読み込み中…';
    try{
-    const out=await AI.run(aiPrompt(text,imgs.length,AIO),{images:imgs.map(x=>x.blob),tier:AIO.tier,signal:ctl.signal,onText:t=>{const k=(t.match(/"text"\s*:/g)||[]).length;msg.textContent=k?`整理中… ${k} 個のトピック`:'考え中…'}});
+    const out=await AI.run(aiPrompt(text,imgs.length,AIO),{images:imgs.map(x=>x.blob),tier:AIO.tier,signal:ctl.signal,onText:t=>{const k=(t.match(/"text"\s*:/g)||[]).length;const kb=(t.match(/"branch"\s*:/g)||[]).length;msg.textContent=k+kb?`整理中… ${k+kb} 個`:'考え中…'}});
     let res;try{res=aiToTree(looseJSON(out))}catch(e){const r=parseOutline(out);if(!r)throw Object.assign(new Error('parse'),{code:'parse'});res={root:r,links:[],count:countNodes(r)}}
     ctl=null;busy(false);
     if(applyAI(res,mode)){$('#modal').hidden=true;c.innerHTML=''}
@@ -4437,7 +4515,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v82';
+const APPV='mindmap-v83';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
