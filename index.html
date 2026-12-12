@@ -1545,7 +1545,7 @@ async function bootMaps(){
   if(m.lite||m.data==null||(s.t||0)>(m.t||0)){const keep=m.id===curId&&!MAPLOADING&&m.data!=null&&!m.lite;out.push(keep?m:{...s,...(m.lite?{pin:m.pin,title:m.title,del:m.del,folder:m.folder}:{})})}else out.push({...s,...m,thumb:m.thumb||s.thumb})});
  stored.forEach(s=>{if(!seen.has(s.id))out.push(s)});
  out.forEach(m=>{delete m.lite;if(m.title===undefined)delete m.title;if(m.del===undefined)delete m.del});
- maps.length=0;out.filter(m=>!(m.del&&Date.now()-m.del>30*DAY)).forEach(m=>maps.push(m));MAPSREADY=true;persistMaps();
+ maps.length=0;out.forEach(m=>{if(m.del&&Date.now()-m.del>30*DAY){try{markDirty(m.id)}catch(e){}}else maps.push(m)});MAPSREADY=true;persistMaps();
 }
 const MAPSP=bootMaps();
 addEventListener('pagehide',()=>{if(mapsIdbT&&MAPSREADY)mapsToIdb(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&mapsIdbT&&MAPSREADY)mapsToIdb(true)});
@@ -3782,9 +3782,10 @@ async function openPhotoEditor(n,F){
    endText(true);
    const photo=adjustCv(work,adj),hasInk=inkUsed(),comp=mkCv(work.width,work.height),cx=comp.getContext('2d');cx.drawImage(photo,0,0);if(hasInk)cx.drawImage(ink,0,0);
    const S=fitCv(comp,720),fin=cut?stickerCv(S):S;
-   const ph={s:cut?fin.toDataURL('image/png'):fin.toDataURL('image/jpeg',.85),w:fin.width,h:fin.height,o:orig};if(cut)ph.cut=true;
+   const alpha=cv=>{const u=cv.toDataURL('image/webp',.88);return /^data:image\/webp/.test(u)?u:cv.toDataURL('image/png')}; // WebP keeps the cut-out see-through at a fraction of PNG's size
+   const ph={s:cut?alpha(fin):fin.toDataURL('image/jpeg',.85),w:fin.width,h:fin.height,o:orig};if(cut)ph.cut=true;
    // keep the photo and the drawing apart so they stay editable next time
-   if(cut||hasInk){const P=fitCv(photo,720);ph.e=cut?P.toDataURL('image/png'):P.toDataURL('image/jpeg',.85)}
+   if(cut||hasInk){const P=fitCv(photo,720);ph.e=cut?alpha(P):P.toDataURL('image/jpeg',.85)}
    if(hasInk)ph.k=fitCv(ink,720).toDataURL('image/png');
    $('#modal').hidden=true;c.innerHTML='';push();n[F]=storePhoto(ph);render();queueSave();toast('写真を更新しました');
   };
@@ -4597,35 +4598,56 @@ let SYNC=null;try{SYNC=JSON.parse(LS.get('mm.sync')||'null');if(!SYNC||typeof SY
 let upImg=new Set();try{upImg=new Set(JSON.parse(LS.get('mm.cimg')||'[]'))}catch(e){}
 const SYNCMSG={local:'この端末のみ',busy:'同期中…',ok:'同期済み',off:'同期できません'};
 function setSync(s,msg){syncS=s;const el=$('#syncState');if(el){el.textContent='☁ '+(msg||SYNCMSG[s]);el.dataset.s=s}}
-async function rpc(fn,args){const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});if(!r.ok){const e=new Error(await r.text().catch(()=>String(r.status)));e.status=r.status;throw e}return r.json()}
+async function rpc(fn,args,ka){const body=JSON.stringify(args);const r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body,keepalive:!!ka&&body.length<60000});if(!r.ok){const e=new Error(await r.text().catch(()=>String(r.status)));e.status=r.status;throw e}return r.json()}
 function touch(m){if(!m)return;m.t=Date.now();markDirty(m.id)}
 function markDirty(id){if(!id)return;dirty.add(id);if(SYNC)flushSoon()}
 function flushSoon(d){clearTimeout(flushT);flushT=setTimeout(flush,d||1500)}
 const offMsg=()=>navigator.onLine?'同期できません(あとで再試行)':'オフライン(つながったら同期)';
+const imgChecked=new Set();
+function imgsToSend(m){let r;try{r=JSON.parse(m.data)}catch(e){return[]}const all=m.id===curId?IMGS:loadImgs(m.id),keys=[];walk(r,n=>imgKeys(n).forEach(k=>{if(all[k]&&!upImg.has(k)&&!keys.includes(k))keys.push(k)}));return keys}
 async function upImgs(m){
- let r;try{r=JSON.parse(m.data)}catch(e){return}const all=m.id===curId?IMGS:loadImgs(m.id),keys=[];walk(r,n=>imgKeys(n).forEach(k=>{if(all[k]&&!upImg.has(k)&&!keys.includes(k))keys.push(k)}));
+ let r;try{r=JSON.parse(m.data)}catch(e){return}const all=m.id===curId?IMGS:loadImgs(m.id),keys=imgsToSend(m);
+ // photos sent before may have been cleared from the cloud after a month unused: check once per session and send them again
+ const seen=[];walk(r,n=>imgKeys(n).forEach(k=>{if(all[k]&&upImg.has(k)&&!imgChecked.has(k)&&!seen.includes(k))seen.push(k)}));
+ if(seen.length){try{const miss=await rpc('mindmap_img_missing',{p_secret:SYNC.code,p_keys:seen.slice(0,200)});seen.slice(0,200).forEach(k=>imgChecked.add(k));(miss||[]).forEach(k=>{upImg.delete(k);if(!keys.includes(k))keys.push(k)})}catch(e){}}
  for(const k of keys){const v=all[k],b={s:v.s,w:v.w,h:v.h};if(v.cut)b.cut=true;if(v.e)b.e=v.e;if(v.o)b.o=v.o;
   await rpc('mindmap_img_put',{p_secret:SYNC.code,p_key:k,p_body:b});upImg.add(k);LS.set('mm.cimg',JSON.stringify([...upImg]))}
 }
-async function flush(){
+const CLOUDT={},REJ={};
+async function flush(o){
+ const quick=!!(o&&o.quick);
  if(!SYNC||flushing||!dirty.size)return;
- if(!pulling){try{await pull()}catch(e){}} // merge what other devices sent before sending ours
- if(flushing||!dirty.size)return;flushing=true;setSync('busy');let failed=false,rejected=false;
+ if(!quick&&!pulling){try{await pull()}catch(e){}} // merge what other devices sent before sending ours
+ if(flushing||!dirty.size)return;flushing=true;setSync('busy');let failed=false,rejected=[],stop=null;
  for(const id of [...dirty]){
   const m=maps.find(x=>x.id===id);
   try{
-   if(!m)await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:{id,gone:true,t:Date.now(),dev:DEV},p_t:Date.now()});
-   else if(!m.sample){await upImgs(m);const b={id:m.id,data:m.data||'',name:m.name||'',t:m.t||Date.now(),created:m.created||m.t||Date.now(),pin:!!m.pin,count:m.count||0,thumb:m.thumb||'',dev:DEV};if(m.folder)b.folder=m.folder;if(m.title)b.title=m.title;if(m.del)b.del=m.del;
-    const ok=await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:b,p_t:b.t});
-    if(ok===false){rejected=true;continue} // the cloud has a newer version: fetch it and merge instead of losing either
-    m.bt=b.t;m.bd=b.data}
+   if(!m)await rpc('mindmap_push',{p_secret:SYNC.code,p_id:id,p_body:{id,gone:true,t:Date.now(),dev:DEV},p_t:Date.now()},quick);
+   else if(!m.sample){
+    if(quick&&imgsToSend(m).length)continue; // photos are too big to send while the app closes: next time
+    if(!quick)await upImgs(m);
+    const b={id:m.id,data:m.data||'',name:m.name||'',t:m.t||Date.now(),created:m.created||m.t||Date.now(),pin:!!m.pin,count:m.count||0,thumb:m.thumb||'',dev:DEV};if(m.folder)b.folder=m.folder;if(m.title)b.title=m.title;if(m.del)b.del=m.del;
+    const a={p_secret:SYNC.code,p_id:id,p_body:b,p_t:b.t};if(m.bt!=null)a.p_base=m.bt; // the cloud version this one was based on
+    const ok=await rpc('mindmap_push',a,quick);
+    if(ok===false){rejected.push([id,m.bt]);continue} // the cloud copy changed since: fetch it and merge instead of losing either
+    m.bt=b.t;m.bd=b.data;delete REJ[id]}
    dirty.delete(id);
-  }catch(e){failed=true;if(/too large/.test(e.message)){dirty.delete(id);toast(`「${mapName(m)}」は大きすぎて同期できません`)}else break}
+  }catch(e){const msg=String(e&&e.message||'');
+   if(/too large/.test(msg)){dirty.delete(id);toast(`「${mapName(m)}」は大きすぎて同期できません`);continue}
+   if(/unknown sync code/.test(msg)){stop='この同期コードは使えません';toast('この同期コードは登録されていないため、クラウドに保存できません。ほかの端末の同期コードを入力してください');break}
+   if(/space full/.test(msg)){stop='クラウドの容量がいっぱいです';toast('クラウドの容量がいっぱいのため保存できません');break}
+   failed=true;break}
  }
  flushing=false;
- if(rejected&&!failed){flushing=false;pullRev=0;await pull();if(dirty.size)flushSoon(800);return}
- if(failed){setSync('off',offMsg());setTimeout(()=>flushSoon(),20000)}else{setSync('ok');pullSoon(400)}
- if(dirty.size&&!failed)flushSoon(600);
+ if(stop){setSync('off',stop);return}
+ if(rejected.length&&!failed&&!quick){
+  pullRev=0;await pull();
+  // if the cloud copy is not newer than ours after all (a lost reply, a clock that runs ahead), send ours on top of it
+  rejected.forEach(([id,bt0])=>{const m=maps.find(x=>x.id===id);if(!m||!dirty.has(id))return;REJ[id]=(REJ[id]||0)+1;if(m.bt===bt0&&CLOUDT[id]!=null)m.bt=CLOUDT[id]});
+  if(rejected.some(([id])=>REJ[id]>3)){setSync('off',offMsg());setTimeout(()=>{rejected.forEach(([id])=>delete REJ[id]);flushSoon()},20000);return}
+  if(dirty.size)flushSoon(800);return}
+ if(failed){setSync('off',offMsg());if(!quick)setTimeout(()=>flushSoon(),20000)}else if(!quick){setSync('ok');pullSoon(400)}
+ if(dirty.size&&!failed&&!quick&&!rejected.length)flushSoon(600);
 }
 let pullT=null;function pullSoon(d){clearTimeout(pullT);pullT=setTimeout(pull,d||300)}
 async function pull(){
@@ -4653,7 +4675,9 @@ function onCloudMaps(snap){
  let changed=false,cur=null;
  for(const v of Object.values(cloud)){
   const m=maps.find(x=>x.id===v.id);
+  CLOUDT[v.id]=v.t||0;
   if(v.gone){if(m){maps=maps.filter(x=>x!==m);imgDel(v.id);changed=true;if(v.id===curId)cur='gone'}continue}
+  if(!m&&v.del&&Date.now()-v.del>30*DAY){dirty.add(v.id);continue} // emptied from the bin long ago: tell the cloud instead of bringing it back
   if(v.dev===DEV&&m)continue;
   const dec=syncDecide(m,v);if(dec==='conflict'){mergeRemote(m,v);changed=true;if(v.id===curId)cur='upd';continue}
   if(dec==='add'||dec==='apply'){
@@ -4684,7 +4708,8 @@ function initCloud(){
  if(SYNC){setSync('busy');pull()}else setSync('local','この端末のみ');
  setInterval(()=>{if(SYNC&&document.visibilityState==='visible'&&navigator.onLine)pull()},15000);
  addEventListener('focus',()=>{if(SYNC)pullSoon(200)});addEventListener('online',()=>{if(SYNC){flushSoon(200);pullSoon(400)}});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveNow();if(SYNC&&dirty.size)flush()}else if(SYNC)pullSoon(200)});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){saveNow();if(SYNC&&dirty.size)flush({quick:true})}else if(SYNC)pullSoon(200)});
+ addEventListener('pagehide',()=>{if(SYNC&&dirty.size)flush({quick:true})});
 }
 let QRlib=null;function loadQR(){if(QRlib)return QRlib;QRlib=new Promise((ok,ng)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>ok(window.QRCode);s.onerror=ng;document.head.append(s)});return QRlib}
 function syncSection(){
@@ -4720,7 +4745,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v87';
+const APPV='mindmap-v88';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
@@ -4745,7 +4770,7 @@ document.addEventListener('cut',e=>{if(editing||(e.target.matches('input,textare
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>render())}catch(e){}
 let ro=new ResizeObserver(()=>applyView());ro.observe(stage);
-maps.filter(m=>m.del&&Date.now()-m.del>30*DAY).forEach(m=>imgDel(m.id));maps=maps.filter(m=>!(m.del&&Date.now()-m.del>30*DAY));
+maps.filter(m=>m.del&&Date.now()-m.del>30*DAY).forEach(m=>{imgDel(m.id);dirty.add(m.id)});maps=maps.filter(m=>!(m.del&&Date.now()-m.del>30*DAY));
 const curSaved=LS.get('mm.cur');const start=live().find(m=>m.id===curSaved)||live()[0];
 let ok=false;if(start&&start.data==null){MAPLOADING=true;doc=N(start.name||'読み込み中…',{color:ROOTC});curId=start.id;sel=doc.id;ok=true;MAPSP.then(()=>{MAPLOADING=false;const m=maps.find(x=>x.id===start.id);if(m&&m.data!=null){try{curId=null;openDoc(JSON.parse(m.data),m.id)}catch(e){}}})}
 else if(start){try{doc=JSON.parse(start.data);curId=start.id;sel=doc.id;IMGS=loadImgs(curId);ok=true}catch(e){}}
