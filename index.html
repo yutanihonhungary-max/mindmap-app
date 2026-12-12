@@ -569,6 +569,15 @@ mark.cza{background:color-mix(in srgb,#FFE14D 70%,transparent);color:inherit;bor
 .sthard button:hover{border-color:var(--acc)}
 .sthT{font-weight:800;font-size:14.5px}.sthard small{grid-column:1;font-size:11.5px;color:var(--mute)}.sthard em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap}.sthard em b{color:#fff;background:#8a5a00;border-radius:6px;padding:1px 6px;margin-right:6px;font-size:11px}
 .srch.all .srn,.srch.all #srUp,.srch.all #srDn{display:none}.srch.all.none input{color:var(--ink)}
+#bar .xb{display:none}
+.barcfg .bcl{display:flex;flex-direction:column;gap:4px;max-height:min(56vh,520px);overflow-y:auto;margin:10px 0;padding:2px}
+.bcr{display:flex;align-items:center;gap:8px;padding:4px 6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);opacity:.62}
+.bcr.on{opacity:1;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.bcr.drag{box-shadow:0 8px 22px rgb(0 0 0/.18);opacity:1}
+.bcr label{flex:1;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px}
+.bch{cursor:grab;touch-action:none;color:var(--mute);font-size:18px;padding:4px 6px;user-select:none}
+@media(max-width:699px){#bar [data-a=icon]::before{content:'☺'}#bar [data-a=hl]::before{content:'🖍'}#bar [data-a=fold]::before{content:'⊖'}#bar [data-a=shape]::before{content:'◯'}#bar [data-a=group]::before{content:'▢'}#bar [data-a=ungroup]::before{content:'⬚'}#bar [data-a=link]::before{content:'↗'}#bar [data-a=conv]::before{content:'⇄'}#bar [data-a=tfold]::before{content:'◦'}
+ #bar .xb::before{content:attr(data-s)}#bar .btn svg{flex:none}}
 </style>
 </head>
 <body>
@@ -2323,8 +2332,8 @@ function openMore(n,btn){
  if(R0&&!G&&n.fl)it.push(['r2b','↪ 別のトピックや枝につなぐ…','つなぐ先をクリック(ドラッグでもOK)'],['unfl','◎ 中心トピックにする','大きな図形に']);
  else if(R0&&!G)it.push(['r2b','↪ この中心を別のトピックの子にする…','つなぐ先をクリック'],['merge','⊕ 別の中心と結合…','中身をまとめる']);
  if(!R0&&!G)it.push(['audio',n.au?'🔊 音声…':'🎙 音声を付ける…',n.au?'再生・録音し直す・外す':'録音・音声ファイル']);
- it.push(['root','＋ 中心トピックを追加',''],['send','📤 別のマップへ送る…','新しいマップ・今あるマップ'],['delall','🗑 下もまとめて削除','Shift+Delete']);
- const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&getComputedStyle(b).display==='none');
+ it.push(['root','＋ 中心トピックを追加',''],['send','📤 別のマップへ送る…','新しいマップ・今あるマップ'],['delall','🗑 下もまとめて削除','Shift+Delete'],['barcfg','⚙ 下のバーのボタンを選ぶ・並べ替える','']);
+ const ovs=[...bar.querySelectorAll('[data-a]')].filter(b=>!b.hidden&&b.dataset.a!=='more'&&!b.classList.contains('xb')&&getComputedStyle(b).display==='none');
  const SYM={ins:'⤵',edit:'✎',group:'▢',ungroup:'⬚',link:'↗',side:'⇄',icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',sib:'＋',child:'＋',tfold:'⋯',conv:'⇄',mask:'▬'};
  const ovLbl=b=>{let t=(b.textContent||'').trim()||b.getAttribute('aria-label')||b.title,ic='';const m=t.match(/^([^\p{L}\p{N}\s]+)\s*(.+)$/u);if(m){ic=m[1];t=m[2]}return[t,ic]};
  const ovH=ovs.length?'<div class="mh">このトピック</div><div class="ovg">'+ovs.map(b=>{const[t,ic]=ovLbl(b);return`<button class="mi ovi" data-ov="${b.dataset.a}">${b.querySelector('svg')?b.querySelector('svg').outerHTML:`<i class="sym">${SYM[b.dataset.a]||ic||'•'}</i>`}<span>${esc(t)}</span></button>`}).join('')+'</div><div class="mh">操作</div>':'';
@@ -2332,7 +2341,7 @@ function openMore(n,btn){
  openPop($('#popMore'),btn,true);
 }
 $('#moreBody').addEventListener('click',e=>{const ov=e.target.closest('[data-ov]');if(ov){closePops();const bb=bar.querySelector(`[data-a="${ov.dataset.ov}"]`);if(bb)setTimeout(()=>bb.click(),0);return}const b=e.target.closest('[data-mo]'),n=index[sel];if(!b)return;closePops();const k=b.dataset.mo;
- if(k==='audio'){openAudio(n);return}if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}if(k==='send'){openSend();return}if(k==='delall'){delTree();return}
+ if(k==='audio'){openAudio(n);return}if(k==='barcfg'){openBarCfg();return}if(k==='tob'){convToBranch(n);return}if(k==='tot'){convToTopic(n);return}if(k==='send'){openSend();return}if(k==='delall'){delTree();return}
  if(k==='ins'){insertBetween();return}if(k==='side'){push();n.side=-n.side;render();queueSave();ensureVisible(n);return}
  if(k==='before')addSibBefore(n);else if(k==='move')startMove();else if(k==='copy')copySel(false);else if(k==='cut')copySel(true);else if(k==='paste')pasteClip(n);else if(k==='dup')dupSel();else if(k==='center')makeCenter(n);else if(k==='detach')detach(n);else if(k==='r2b')startRootOp('branch');else if(k==='unfl'){push();delete n.fl;render();queueSave()}else if(k==='merge')startRootOp('merge');else if(k==='el')editEdge(n,'el');else if(k==='branch')addBranch(n);else if(k==='bundle')bundleSel();else if(k==='jtxt')editEdge(n,'j');else if(k==='unbranch')removeBranch(n);else if(k==='root')addRoot()});
 $('#moveCancel').onclick=()=>{stopMove();render()};
@@ -3524,6 +3533,7 @@ function openView(btn){
   ${SWI('data-v','olonly',OL.on&&OL.only,'アウトラインだけ表示','マップを隠して箇条書きを大きく')}
   ${SWI('data-v','mem',MEM.on,'暗記モード','文字を隠してめくる')}
   <button class="mi" data-v="stats"><span class="swl">📊 学習の統計<small>正答率・連続日数・苦手なカード</small></span><span class="chev">›</span></button>
+  <button class="mi" data-v="barcfg"><span class="swl">⚙ 下のバーのボタン<small>出すボタンと並び順を選ぶ</small></span><span class="chev">›</span></button>
   <div class="mh">情報が多いとき</div>
   ${SWI('data-v','af',AF.on,'自動で畳む','選んだ所以外の枝をたたむ · Alt+A')}
   ${SWI('data-v','box',BOX.on,'空白ドラッグで範囲選択',BOX.on?'画面の移動は右ドラッグ':'オフでも Shift+ドラッグで選べます')}
@@ -3534,7 +3544,7 @@ function openView(btn){
  openPop($('#popView'),btn);
 }
 $('#viewBody').addEventListener('click',e=>{const ly=e.target.closest('[data-lay]');if(ly){closePops();setLayout(ly.dataset.lay);return}const fo=e.target.closest('[data-fo]');if(fo){closePops();foldAll(+fo.dataset.fo.slice(3));return}const cb=e.target.closest('[data-cbox]');if(cb){push();if(cb.dataset.cbox==='square')delete doc.cbox;else doc.cbox=cb.dataset.cbox;render();queueSave();openView($('#bView'));return}const b=e.target.closest('[data-v]');if(!b)return;closePops();const k=b.dataset.v;
- if(k==='stats'){openStats();return}if(k==='af'){afToggle();return}if(k==='box'){boxToggle();return}
+ if(k==='stats'){openStats();return}if(k==='barcfg'){openBarCfg();return}if(k==='af'){afToggle();return}if(k==='box'){boxToggle();return}
  if(k==='look')openLook();else if(k==='outl')olToggle();else if(k==='terms')openTerms();else if(k==='olonly')olOnly(!(OL.on&&OL.only));else if(k==='mem')memToggle();else if(k==='find')srOpen();else if(k==='fold')setTimeout(()=>openFoldMenu($('#zFold')),0);else if(k==='root')addRoot();else if(k==='keys')openKeys();else if(k==='pres')presStart(true)});
 $('#bView').onclick=e=>{e.stopPropagation();openView($('#bView'))};
 function openTerms(){
@@ -4142,6 +4152,7 @@ function updateBar(){
  if(isJ(n)){['icon','hl','url','ins'].forEach(a=>{const b=q(a);if(b)b.hidden=true})}
  if(G){['sib','icon','hl','url','side'].forEach(a=>q(a).hidden=true);q('edit').textContent='グループ名';delTip('枠ごと削除 (Delete)')}else if(isJ(n)){q('edit').textContent='説明';delTip('枝を外す (Delete)・先のトピックは残ります')}else{q('edit').textContent='編集';delTip('削除 (Delete)')}$('#hlDot').style.background=n.hl||'transparent';
  $('#curDot').style.background=isR(n)?(n.color||ROOTC):col(n);
+ barXUpd(n);
  window.__barUpd&&requestAnimationFrame(window.__barUpd);
 }
 function closePops(){document.querySelectorAll('.pop').forEach(p=>p.hidden=true)}
@@ -4892,7 +4903,7 @@ function initPWA(){
  // an app left open for days keeps running the old version: look for a newer one when it comes back to the front
  if(location.protocol==='https:'){setTimeout(checkUpdate,4000);setInterval(checkUpdate,20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()})}
 }
-const APPV='mindmap-v90';
+const APPV='mindmap-v91';
 function checkUpdate(){
  if(document.hidden||$('#updBar'))return;
  fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const V = '([^']+)'/);if(m&&m[1]!==APPV)showUpdate()}).catch(()=>{});
@@ -5228,6 +5239,64 @@ function openStats(scope){
   c.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const o=D.hard[+b.dataset.h];$('#modal').hidden=true;c.innerHTML='';
    if(o.m.id!==curId&&!openMapById(o.m.id))return;const n=index[o.n.id];if(!n)return;if(revealNode(n))queueSave();sel=n.id;msel.clear();render();srCenter(n)})});
 }
+
+/* ---------- the bottom bar: which buttons it shows and in which order, chosen by the user (computer/tablet and phone separately) ---------- */
+const BARX=[['audio','🎙','音声','トピックに音声を付ける・再生する'],['ins','⤵','間に追加','親との間にトピックを入れる'],['branch','⑂','枝を伸ばす','新しい枝を伸ばす (Shift+Tab)'],['copy','⧉','コピー','コピー (Ctrl+C)'],['paste','📋','貼り付け','貼り付け (Ctrl+V)'],['dup','⧉','複製','複製 (Ctrl+D)'],['move','↪','移植','別の場所へ移植する'],['send','📤','別のマップへ','新しいマップ・今あるマップへ送る'],['root','◎','中心を追加','このページに中心トピックを足す'],['delall','🗑','下もまとめて削除','その下ごと削除 (Shift+Delete)']];
+const BARN={child:'＋ 子トピック',sib:'＋ 同じ階層',edit:'✎ 編集',color:'● 色',shape:'形(中心を選んだとき)',icon:'☺ アイコン',hl:'🖍 蛍光ペン',photo:'🖼 写真',url:'🔗 リンク',fold:'⊖ 折りたたむ',group:'▢ グループ化',ungroup:'⬚ 枠を外す(グループを選んだとき)',link:'→ 関連線',conv:'⇄ 枝にする / トピックにする',mask:'▬ マスク',tfold:'枝を残してたたむ',more:'⋯ その他(外せません)',del:'🗑 削除'};
+BARX.forEach(([a,ic,m,t])=>BARN[a]=ic+' '+m);
+const BARSYM={icon:'☺',hl:'🖍',fold:'⊖',shape:'◯',group:'▢',ungroup:'⬚',link:'↗',conv:'⇄',tfold:'◦'};
+{const mb=bar.querySelector('[data-a=more]');
+ BARX.forEach(([a,ic,m,t])=>{if(bar.querySelector(`[data-a="${a}"]`))return;const b=document.createElement('button');b.className='btn xb';b.dataset.a=a;b.dataset.m=m;b.dataset.s=ic;b.title=t;b.textContent=ic+' '+m;bar.insertBefore(b,mb)});
+ // short labels for the phone bar (the symbol above, the word below)
+ const BARM={shape:'形',icon:'アイコン',hl:'蛍光ペン',photo:'写真',url:'リンク',fold:'たたむ',group:'グループ',ungroup:'枠を外す',link:'関連線',conv:'枝⇄',tfold:'枝だけ'};
+ bar.querySelectorAll('[data-a]').forEach(b=>{if(!b.dataset.m&&BARM[b.dataset.a])b.dataset.m=BARM[b.dataset.a]});
+}
+const barDev=()=>matchMedia('(max-width:699px)').matches?'ph':'pc';
+const BARDEF={pc:['child','sib','color','shape','icon','hl','photo','url','fold','more','del'],ph:['child','sib','edit','color','more','del']};
+function barCfg(){try{const o=JSON.parse(localStorage.getItem('mm.barcfg')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+function barCfgSave(o){try{localStorage.setItem('mm.barcfg',JSON.stringify(o))}catch(e){}barApply()}
+function barApply(){
+ let st=document.getElementById('barCfgSt');if(!st){st=document.createElement('style');st.id='barCfgSt';document.head.appendChild(st)}
+ const cfg=barCfg(),css=[];
+ ['pc','ph'].forEach(k=>{const L=Array.isArray(cfg[k])?cfg[k].filter(a=>BARN[a]):null;if(!L)return;if(!L.includes('more'))L.push('more');
+  css.push(`@media(${k==='ph'?'max-width:699px':'min-width:700px'}){#bar>[data-a]{display:none!important}${L.map((a,i)=>`#bar>[data-a="${a}"]:not([hidden]){display:inline-flex!important;order:${i}}`).join('')}${k==='ph'?'#bar>.btn:not(.ic1){min-width:50px}':''}}`)});
+ st.textContent=css.join('\n');
+ if(typeof bar!=='undefined'&&!bar.hidden){updateBar();window.__barUpd&&window.__barUpd()}
+}
+function barXUpd(n){
+ const q=a=>bar.querySelector(`[data-a="${a}"]`),R0=isR(n),G=isG(n),J=isJ(n);
+ q('audio').hidden=R0||G;q('audio').textContent=n.au?'🔊 音声':'🎙 音声';
+ ['copy','dup','move','delall'].forEach(a=>q(a).hidden=R0||G);q('ins').hidden=R0||G||J;
+ q('paste').hidden=G;q('paste').disabled=!(CLIP&&CLIP.nodes&&CLIP.nodes.length);q('branch').hidden=G;
+}
+bar.addEventListener('click',e=>{const b=e.target.closest('[data-a]'),n=index[sel];if(!b||!n||!b.classList.contains('xb'))return;const a=b.dataset.a;
+ if(a==='audio')openAudio(n);else if(a==='branch')addBranch(n);else if(a==='copy')copySel(false);else if(a==='paste')pasteClip(n);else if(a==='dup')dupSel();
+ else if(a==='move')startMove();else if(a==='send')openSend();else if(a==='root')addRoot();else if(a==='delall')delTree()});
+function openBarCfg(dev){
+ closePops();if(editing)commit();dev=dev||barDev();
+ const cfg=barCfg(),cur=(Array.isArray(cfg[dev])?cfg[dev]:BARDEF[dev]).filter(a=>BARN[a]),all=Object.keys(BARN),rest=all.filter(a=>!cur.includes(a));
+ const row=(a,on)=>`<div class="bcr${on?' on':''}" data-a="${a}"><span class="bch" title="ドラッグで並べ替え" aria-hidden="true">⠿</span><label><input type="checkbox"${on?' checked':''}${a==='more'?' disabled':''}> ${esc(BARN[a])}</label><button class="ib2" data-mv="-1" aria-label="上へ">↑</button><button class="ib2" data-mv="1" aria-label="下へ">↓</button></div>`;
+ modal(`<h3>⚙ 下のバーのボタン</h3>
+  <p class="note">チェックしたボタンが、上から順に左から並びます。外したボタンも「⋯ その他」から使えます。設定はこの端末にだけ保存されます。</p>
+  <div class="seg" id="bcDev"><button class="opt" data-d="pc" aria-pressed="${dev==='pc'}">パソコン・タブレット</button><button class="opt" data-d="ph" aria-pressed="${dev==='ph'}">スマホ(幅の狭い画面)</button></div>
+  <div class="bcl" id="bcL">${cur.map(a=>row(a,true)).join('')}${rest.map(a=>row(a,false)).join('')}</div>
+  <div class="row"><button class="btn" id="bcReset">初期設定に戻す</button><span class="grow"></span><button class="btn pri" data-close>完了</button></div>`,c=>{
+  c.classList.add('barcfg');const L=c.querySelector('#bcL');
+  const save=()=>{const o=barCfg();o[dev]=[...L.querySelectorAll('.bcr')].filter(r=>r.querySelector('input').checked).map(r=>r.dataset.a);barCfgSave(o);L.querySelectorAll('.bcr').forEach(r=>r.classList.toggle('on',r.querySelector('input').checked))};
+  c.querySelector('#bcDev').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&b.dataset.d!==dev)openBarCfg(b.dataset.d)};
+  c.querySelector('#bcReset').onclick=()=>{const o=barCfg();delete o[dev];barCfgSave(o);openBarCfg(dev);toast('初期設定に戻しました')};
+  // a row switched on joins the end of the chosen ones; a row switched off goes to the top of the rest
+  L.addEventListener('change',e=>{const r=e.target.closest('.bcr');if(r){const on=[...L.querySelectorAll('.bcr')].filter(x=>x!==r&&x.querySelector('input').checked),last=on[on.length-1];L.insertBefore(r,last?last.nextElementSibling:L.firstElementChild);r.scrollIntoView({block:'nearest'})}save()});
+  L.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const r=b.closest('.bcr'),d=+b.dataset.mv,o=d<0?r.previousElementSibling:r.nextElementSibling;if(!o)return;d<0?L.insertBefore(r,o):L.insertBefore(o,r);save();b.focus()});
+  // drag the handle (mouse or finger) to move a row
+  L.addEventListener('pointerdown',e=>{const h=e.target.closest('.bch');if(!h)return;e.preventDefault();const r=h.closest('.bcr');r.classList.add('drag');
+   const mv=ev=>{const y=ev.clientY,lb=L.getBoundingClientRect();if(y<lb.top+28)L.scrollTop-=14;else if(y>lb.bottom-28)L.scrollTop+=14;const rows=[...L.querySelectorAll('.bcr')].filter(x=>x!==r);let at=null;for(const x of rows){const b=x.getBoundingClientRect();if(y<b.top+b.height/2){at=x;break}}if(at!==r.nextElementSibling||!at)L.insertBefore(r,at)};
+   // listen on the window: moving the row in the page would drop a pointer capture
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);r.classList.remove('drag');save()};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+ });
+}
+barApply();
 
 /* ---------- boot ---------- */
 new MutationObserver(()=>render()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
